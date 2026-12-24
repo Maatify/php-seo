@@ -11,6 +11,11 @@ use Maatify\Seo\Shared\DTO\SeoOverride\SeoOverrideDTO;
 interface SeoOverrideRepositoryInterface
 {
     public function create(CreateSeoOverrideCommand $command): int;
+
+    /**
+     * Returns true when an active row matched, even if its values were already the same,
+     * and false only when no active row has the given ID.
+     */
     public function update(UpdateSeoOverrideCommand $command): bool;
     public function findById(int $id): ?SeoOverrideDTO;
     public function findActiveForEntity(string $entityType, string $entityId, int $languageId): ?SeoOverrideDTO;

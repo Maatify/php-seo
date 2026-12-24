@@ -43,7 +43,19 @@ final readonly class PdoRedirectRepository implements RedirectRepositoryInterfac
         $stmt->bindValue('http_status', $command->httpStatus, PDO::PARAM_INT);
         $stmt->bindValue('id', $command->id, PDO::PARAM_INT);
         $stmt->execute();
-        return $stmt->rowCount() > 0;
+        return $stmt->rowCount() > 0 || $this->activeRowExists($command->id);
+    }
+
+    /**
+     * MySQL reports zero affected rows when an update leaves an existing row unchanged.
+     * The locking read sees current data even inside a Host transaction with an older snapshot.
+     */
+    private function activeRowExists(int $id): bool
+    {
+        $stmt = $this->pdo->prepare('SELECT id FROM maa_seo_redirects WHERE id = :id AND deleted_at IS NULL FOR UPDATE');
+        $stmt->bindValue('id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchColumn() !== false;
     }
 
     public function findById(int $id): ?RedirectDTO

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Composer\InstalledVersions;
 use Maatify\Seo\Shared\Command\GenerateMetaTagsCommand;
 use Maatify\Seo\Shared\Command\SeoOverride\CreateSeoOverrideCommand;
+use Maatify\Seo\Shared\Command\SeoOverride\UpdateSeoOverrideCommand;
 use Maatify\Seo\Shared\DTO\MetaTagsDTO;
 use Maatify\Seo\Shared\Infrastructure\Persistence\PdoSeoOverrideRepository;
 use Maatify\Seo\Shared\Service\MetaGeneratorService;
@@ -151,6 +152,13 @@ try {
     if ($overrideId < 1) {
         throw new RuntimeException('Creating an SEO override must return a positive inserted ID.');
     }
+
+    // Saving the same values again must not report the existing override as missing.
+    $commandService->update(new UpdateSeoOverrideCommand(
+        $overrideId,
+        'SEO Override <Title> & "Review"',
+        'Custom "description" & <details>',
+    ));
 
     $generationCommand = new GenerateMetaTagsCommand(
         entityType: 'article',
