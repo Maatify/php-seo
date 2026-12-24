@@ -29,6 +29,7 @@ Future planning
 
 Governance
 - docs/php-engineering-standards/**
+- docs/decisions/DECISIONS_INDEX.md
 ```
 
 ## Reading paths
