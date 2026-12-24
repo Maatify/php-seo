@@ -39,6 +39,14 @@ find tests \
   | xargs -0 -n1 php
 ```
 
+Check the formatting of PHP files changed since the base branch, including uncommitted and untracked files:
+
+```bash
+composer format:check
+```
+
+`composer format` applies the same rules. Both use `.php-cs-fixer.php` with the non-risky `@PER-CS3x0` ruleset and compare against local `main`; set `FORMAT_BASE` to use another revision. CI uses the event's base SHA. The check covers whole changed files only, because existing formatting drift is corrected as files are touched rather than through a repository-wide reformat.
+
 ## Lowest supported dependencies
 
 Resolve the lowest stable versions allowed by the package constraints, then run the platform, audit, static-analysis, and standalone-test gates:

@@ -42,7 +42,12 @@
         "php": "^8.2"
     },
     "require-dev": {
+        "php-cs-fixer/shim": "^3.95",
         "phpstan/phpstan": "^2.2"
+    },
+    "scripts": {
+        "format": "bash scripts/ci/format.sh fix",
+        "format:check": "bash scripts/ci/format.sh check"
     },
     "suggest": {
         "spatie/schema-org": "Optional integration for converting Spatie schema objects into Maatify JSON-LD DTOs."

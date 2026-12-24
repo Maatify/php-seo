@@ -81,6 +81,11 @@ jobs:
             exit 1
           fi
 
+      - name: Check formatting of changed PHP files
+        env:
+          FORMAT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: composer format:check
+
       - name: Analyze source and tests with PHPStan
         run: |
           set -euo pipefail
