@@ -10,7 +10,7 @@
 
 اتبع `docs/php-engineering-standards/standards/GITHUB_PHASE_STACK_WORKFLOW_AR.md` لدورة Branch وPR وMerge.
 
-عند تنفيذ Adoption أو Upgrade أو Manifest Validation فقط، اتبع `docs/php-engineering-standards/standards/STANDARDS_ADOPTION_STANDARD_AR.md`.
+طبّق `docs/php-engineering-standards/standards/STANDARDS_ADOPTION_STANDARD_AR.md` حسب نوع المهمة: §10.1 في المهمة العادية، و§10.2 و§16.6 عند Adoption أو Upgrade أو Manifest Validation.
 
 ## قواعد خاصة بالمستودع
 
