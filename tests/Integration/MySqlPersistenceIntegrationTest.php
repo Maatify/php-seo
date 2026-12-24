@@ -223,6 +223,17 @@ function mysqlPersistenceVerifyRedirects(PDO $pdo): void
     $updatedRedirect = $queries->getById($redirectId);
     mysqlPersistenceAssertSame('post-11', $updatedRedirect->targetEntityId, 'Redirect update persists changed target values.');
 
+    $unchangedRedirectUpdate = new UpdateRedirectCommand($redirectId, 'article', 'post-11', 301);
+    mysqlPersistenceAssertTrue($repository->update($unchangedRedirectUpdate), 'Unchanged redirect update reports a matched target');
+    $commands->update($unchangedRedirectUpdate);
+    mysqlPersistenceAssertThrows(
+        SeoNotFoundException::class,
+        static function () use ($commands): void {
+            $commands->update(new UpdateRedirectCommand(999999, 'article', 'post-11', 301));
+        },
+        'Updating a missing redirect reports a missing target',
+    );
+
     $goneId = $commands->create(new CreateRedirectCommand('article', 3, '/gone', null, null, 410));
     mysqlPersistenceAssertTrue($goneId > 0, '410 redirect creation returns a positive inserted ID.');
     $goneRedirect = $queries->getById($goneId);
@@ -250,6 +261,13 @@ function mysqlPersistenceVerifyRedirects(PDO $pdo): void
             $commands->softDelete($redirectId);
         },
         'Repeating redirect soft delete uses the service missing-target behavior',
+    );
+    mysqlPersistenceAssertThrows(
+        SeoNotFoundException::class,
+        static function () use ($commands, $unchangedRedirectUpdate): void {
+            $commands->update($unchangedRedirectUpdate);
+        },
+        'Updating a soft-deleted redirect reports a missing target',
     );
 
     $commands->hardDelete($redirectId);
@@ -302,6 +320,17 @@ function mysqlPersistenceVerifyOverrides(PDO $pdo): void
     mysqlPersistenceAssertSame('Updated article title', $updatedOverride->metaTitle, 'SEO override update persists a changed title.');
     mysqlPersistenceAssertSame('Updated description.', $updatedOverride->metaDescription, 'SEO override update persists a changed description.');
 
+    $unchangedOverrideUpdate = new UpdateSeoOverrideCommand($overrideId, 'Updated article title', 'Updated description.');
+    mysqlPersistenceAssertTrue($repository->update($unchangedOverrideUpdate), 'Unchanged SEO override update reports a matched target');
+    $commands->update($unchangedOverrideUpdate);
+    mysqlPersistenceAssertThrows(
+        SeoNotFoundException::class,
+        static function () use ($commands): void {
+            $commands->update(new UpdateSeoOverrideCommand(999999, 'Updated article title', null));
+        },
+        'Updating a missing SEO override reports a missing target',
+    );
+
     $commands->softDelete($overrideId);
     mysqlPersistenceAssertThrows(
         SeoNotFoundException::class,
@@ -315,6 +344,13 @@ function mysqlPersistenceVerifyOverrides(PDO $pdo): void
     mysqlPersistenceAssertSame(1, count($overridesIncludingDeleted), 'SEO override list can include deleted records.');
     mysqlPersistenceAssertSame($overrideId, $overridesIncludingDeleted[0]->id, 'Include-deleted SEO override list exposes the soft-deleted record.');
     mysqlPersistenceAssertTrue(is_string($overridesIncludingDeleted[0]->deletedAt), 'Soft-deleted SEO override has a deletion timestamp.');
+    mysqlPersistenceAssertThrows(
+        SeoNotFoundException::class,
+        static function () use ($commands, $unchangedOverrideUpdate): void {
+            $commands->update($unchangedOverrideUpdate);
+        },
+        'Updating a soft-deleted SEO override reports a missing target',
+    );
 
     $commands->hardDelete($overrideId);
     mysqlPersistenceAssertThrows(
@@ -326,6 +362,43 @@ function mysqlPersistenceVerifyOverrides(PDO $pdo): void
     );
 }
 
+/**
+ * A row deleted by another connection stays visible to plain reads in an older
+ * Host transaction snapshot, but an update must still report it as missing.
+ */
+function mysqlPersistenceVerifyUpdatesInsideOlderSnapshot(PDO $pdo, PDO $otherConnection): void
+{
+    $redirects = new PdoRedirectRepository($pdo);
+    $overrides = new PdoSeoOverrideRepository($pdo);
+    $redirectId = $redirects->create(new CreateRedirectCommand('snapshot', 1, '/snapshot', 'article', 'post-1'));
+    $overrideId = $overrides->create(new CreateSeoOverrideCommand('snapshot', 'article-1', 1, 'Title', 'Description'));
+
+    $pdo->exec('SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+    $pdo->beginTransaction();
+    try {
+        mysqlPersistenceAssertSame(null, $redirects->findById($redirectId)?->deletedAt, 'The snapshot starts with an active redirect.');
+        mysqlPersistenceAssertSame(null, $overrides->findById($overrideId)?->deletedAt, 'The snapshot starts with an active SEO override.');
+
+        mysqlPersistenceAssertTrue((new PdoRedirectRepository($otherConnection))->softDelete($redirectId), 'Another connection soft-deletes the redirect.');
+        mysqlPersistenceAssertTrue((new PdoSeoOverrideRepository($otherConnection))->softDelete($overrideId), 'Another connection soft-deletes the SEO override.');
+        mysqlPersistenceAssertSame(null, $redirects->findById($redirectId)?->deletedAt, 'The older snapshot still shows an active redirect.');
+        mysqlPersistenceAssertSame(null, $overrides->findById($overrideId)?->deletedAt, 'The older snapshot still shows an active SEO override.');
+
+        mysqlPersistenceAssertSame(
+            false,
+            $redirects->update(new UpdateRedirectCommand($redirectId, 'article', 'post-1', 301)),
+            'Redirect update reports a target deleted after the snapshot as missing',
+        );
+        mysqlPersistenceAssertSame(
+            false,
+            $overrides->update(new UpdateSeoOverrideCommand($overrideId, 'Title', 'Description')),
+            'SEO override update reports a target deleted after the snapshot as missing',
+        );
+    } finally {
+        $pdo->rollBack();
+    }
+}
+
 $dsn = mysqlPersistenceRequiredEnvironmentValue('MAATIFY_SEO_TEST_DB_DSN');
 $user = mysqlPersistenceRequiredEnvironmentValue('MAATIFY_SEO_TEST_DB_USER');
 $password = mysqlPersistenceRequiredEnvironmentValue('MAATIFY_SEO_TEST_DB_PASSWORD');
@@ -335,11 +408,12 @@ if (! in_array('mysql', PDO::getAvailableDrivers(), true)) {
     throw new RuntimeException('MySQL Integration requires the PDO MySQL driver (pdo_mysql).');
 }
 
-$pdo = new PDO($dsn, $user, $password, [
+$pdoOptions = [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_EMULATE_PREPARES => false,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-]);
+];
+$pdo = new PDO($dsn, $user, $password, $pdoOptions);
 
 mysqlPersistenceAssertSame('mysql', $pdo->getAttribute(PDO::ATTR_DRIVER_NAME), 'Integration connection uses PDO MySQL.');
 $versionStatement = $pdo->query('SELECT VERSION()');
@@ -375,6 +449,7 @@ try {
     mysqlPersistenceVerifySchemas($pdo);
     mysqlPersistenceVerifyRedirects($pdo);
     mysqlPersistenceVerifyOverrides($pdo);
+    mysqlPersistenceVerifyUpdatesInsideOlderSnapshot($pdo, new PDO($dsn, $user, $password, $pdoOptions));
 } finally {
     try {
         if ($pdo->inTransaction()) {

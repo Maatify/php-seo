@@ -11,6 +11,11 @@ use Maatify\Seo\Shared\DTO\RedirectDTO;
 interface RedirectRepositoryInterface
 {
     public function create(CreateRedirectCommand $command): int;
+
+    /**
+     * Returns true when an active row matched, even if its values were already the same,
+     * and false only when no active row has the given ID.
+     */
     public function update(UpdateRedirectCommand $command): bool;
     public function findById(int $id): ?RedirectDTO;
     public function findActiveByRequestedSlug(string $entityType, int $languageId, string $requestedSlug): ?RedirectDTO;
