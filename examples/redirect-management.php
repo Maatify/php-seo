@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use Maatify\Seo\Admin\Redirect\Command\CreateAdminRedirectCommand;
-use Maatify\Seo\Admin\Redirect\Command\UpdateAdminRedirectCommand;
-use Maatify\Seo\Admin\Redirect\Service\AdminRedirectCommandService;
-use Maatify\Seo\Admin\Redirect\Service\AdminRedirectQueryService;
-use Maatify\Seo\Shared\Command\CreateRedirectCommand;
-use Maatify\Seo\Shared\Command\UpdateRedirectCommand;
-use Maatify\Seo\Shared\Command\Redirect\ResolveRedirectCommand;
-use Maatify\Seo\Shared\Contract\HostUrlGeneratorInterface;
-use Maatify\Seo\Shared\Contract\RedirectRepositoryInterface;
-use Maatify\Seo\Shared\DTO\RedirectDTO;
-use Maatify\Seo\Shared\Service\RedirectCommandService;
-use Maatify\Seo\Shared\Service\RedirectManagerService;
-use Maatify\Seo\Shared\Service\RedirectQueryService;
+use Maatify\Seo\Redirect\Management\Command\CreateAdminRedirectCommand;
+use Maatify\Seo\Redirect\Management\Command\UpdateAdminRedirectCommand;
+use Maatify\Seo\Redirect\Management\Service\AdminRedirectCommandService;
+use Maatify\Seo\Redirect\Management\Service\AdminRedirectQueryService;
+use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
+use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
+use Maatify\Seo\Redirect\Command\ResolveRedirectCommand;
+use Maatify\Seo\Contract\HostUrlGeneratorInterface;
+use Maatify\Seo\Redirect\Repository\RedirectRepositoryInterface;
+use Maatify\Seo\Redirect\DTO\RedirectDTO;
+use Maatify\Seo\Redirect\Service\RedirectCommandService;
+use Maatify\Seo\Redirect\Service\RedirectManagerService;
+use Maatify\Seo\Redirect\Service\RedirectQueryService;
 
 final class InMemoryRedirectRepository implements RedirectRepositoryInterface
 {

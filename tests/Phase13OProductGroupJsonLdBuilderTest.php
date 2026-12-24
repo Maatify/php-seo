@@ -9,10 +9,10 @@ function phpstanRuntimeInstanceOfPhase13OProductGroupJsonLdBuilderTest(mixed $va
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\JsonLdBuilderInterface;
-use Maatify\Seo\Web\JsonLd\Builder\OrganizationJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ProductGroupJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 
 function assertSameValue13OProductGroup(string $label, mixed $expected, mixed $actual): void
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\WebSiteJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\WebSiteJsonLdBuilder;
 
 /** @return array<string, mixed> */
 function phase13FStringKeyedArray(mixed $value): array

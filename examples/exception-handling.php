@@ -21,11 +21,11 @@ if (is_file($autoload)) {
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Exception\SeoNotFoundException;
-use Maatify\Seo\Shared\Command\CreateRedirectCommand;
-use Maatify\Seo\Shared\Command\UpdateRedirectCommand;
-use Maatify\Seo\Shared\Contract\RedirectRepositoryInterface;
-use Maatify\Seo\Shared\DTO\RedirectDTO;
-use Maatify\Seo\Shared\Service\RedirectQueryService;
+use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
+use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
+use Maatify\Seo\Redirect\Repository\RedirectRepositoryInterface;
+use Maatify\Seo\Redirect\DTO\RedirectDTO;
+use Maatify\Seo\Redirect\Service\RedirectQueryService;
 
 $missingRowRepository = new class implements RedirectRepositoryInterface {
     public function create(CreateRedirectCommand $command): int { return 1; }

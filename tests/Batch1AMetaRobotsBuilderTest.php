@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-require_once __DIR__ . '/../src/Web/Robots/MetaRobotsBuilder.php';
+require_once __DIR__ . '/../src/Robots/Builder/MetaRobotsBuilder.php';
 require_once __DIR__ . '/../src/Exception/SeoErrorCode.php';
 require_once __DIR__ . '/../src/Exception/SeoExceptionInterface.php';
 require_once __DIR__ . '/../src/Exception/SeoInvalidArgumentException.php';
 
-use Maatify\Seo\Web\Robots\MetaRobotsBuilder;
+use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /**

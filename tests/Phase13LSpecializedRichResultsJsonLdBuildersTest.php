@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\RecipeJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\JobPostingJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\CourseJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\SoftwareApplicationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\JobPostingJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\CourseJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\SoftwareApplicationJsonLdBuilder;
 
 /** @param array<array-key, mixed> $array */
 function testPhase13LSpecializedRichResultsJsonLdBuildersTestRecursiveKsort(array &$array): void

@@ -4,24 +4,24 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use Maatify\Seo\Web\Validation\DTO\SeoValidationContextDTO;
-use Maatify\Seo\Web\Validation\Input\Hreflang\HreflangValidationClusterDTO;
-use Maatify\Seo\Web\Validation\Input\Hreflang\HreflangValidationLinkDTO;
-use Maatify\Seo\Web\Validation\Input\Hreflang\HreflangValidationPageDTO;
-use Maatify\Seo\Web\Validation\Input\RobotsMetaValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\RobotsTxtValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapImageValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapValidationDocumentDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapUrlValidationInputDTO;
-use Maatify\Seo\Web\Validation\Profile\GoogleCanonicalValidator;
-use Maatify\Seo\Web\Validation\Profile\GoogleHreflangClusterValidator;
-use Maatify\Seo\Web\Validation\Profile\GoogleImageSitemapValidator;
-use Maatify\Seo\Web\Validation\Profile\GoogleRobotsMetaValidator;
-use Maatify\Seo\Web\Validation\Profile\GoogleRobotsTxtValidator;
-use Maatify\Seo\Web\Validation\Profile\GoogleSitemapValidator;
-use Maatify\Seo\Web\Validation\Profile\OpenGraphProtocolValidator;
-use Maatify\Seo\Web\Validation\Profile\Rfc9309RobotsValidator;
-use Maatify\Seo\Web\Validation\Profile\SitemapProtocolValidator;
+use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
+use Maatify\Seo\Validation\DTO\HreflangValidationClusterDTO;
+use Maatify\Seo\Validation\DTO\HreflangValidationLinkDTO;
+use Maatify\Seo\Validation\DTO\HreflangValidationPageDTO;
+use Maatify\Seo\Validation\DTO\RobotsMetaValidationInputDTO;
+use Maatify\Seo\Validation\DTO\RobotsTxtValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SitemapImageValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SitemapValidationDocumentDTO;
+use Maatify\Seo\Validation\DTO\SitemapUrlValidationInputDTO;
+use Maatify\Seo\Validation\Service\GoogleCanonicalValidator;
+use Maatify\Seo\Validation\Service\GoogleHreflangClusterValidator;
+use Maatify\Seo\Validation\Service\GoogleImageSitemapValidator;
+use Maatify\Seo\Validation\Service\GoogleRobotsMetaValidator;
+use Maatify\Seo\Validation\Service\GoogleRobotsTxtValidator;
+use Maatify\Seo\Validation\Service\GoogleSitemapValidator;
+use Maatify\Seo\Validation\Service\OpenGraphProtocolValidator;
+use Maatify\Seo\Validation\Service\Rfc9309RobotsValidator;
+use Maatify\Seo\Validation\Service\SitemapProtocolValidator;
 
 $context = new SeoValidationContextDTO([
     'robots_meta.unavailable_after_recognizability' => 'unknown',

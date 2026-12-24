@@ -5,11 +5,11 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Shared\DTO\Schema\JsonLdSchemaDTO;
-use Maatify\Seo\Web\Page\ContentSeoPresetFactory;
-use Maatify\Seo\Web\Page\EcommerceSeoPresetFactory;
-use Maatify\Seo\Web\Page\LocalBusinessSeoPresetFactory;
-use Maatify\Seo\Web\Page\SeoPagePresetOutputDTO;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\Page\Factory\ContentSeoPresetFactory;
+use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
+use Maatify\Seo\Page\Factory\LocalBusinessSeoPresetFactory;
+use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 
 final class Batch1CTestFailureCounter { public static int $count = 0; }
 function assertSame1C(mixed $expected, mixed $actual, string $message): void { if ($expected !== $actual) { Batch1CTestFailureCounter::$count++; echo "FAIL: $message\nExpected: " . print_r($expected, true) . "\nActual: " . print_r($actual, true) . "\n"; } }

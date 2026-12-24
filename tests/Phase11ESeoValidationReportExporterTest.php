@@ -5,9 +5,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationReportDTO;
-use Maatify\Seo\Web\Validation\SeoValidationReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationReportExporter;
+use Maatify\Seo\Validation\DTO\SeoValidationReportDTO;
+use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;
+use Maatify\Seo\Validation\Mapper\SeoValidationReportExporter;
 
 function assertTrueValue11E(string $label, bool $actual): void
 {

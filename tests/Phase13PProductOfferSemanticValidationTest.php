@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\OfferJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ProductJsonLdBuilder;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationResultDTO;
-use Maatify\Seo\Web\Validation\SeoMetaValidator;
+use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
 
 function assertSameValue13PProductOffer(string $label, mixed $expected, mixed $actual): void
 {

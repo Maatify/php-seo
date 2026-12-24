@@ -19,7 +19,7 @@ if (is_file($autoload)) {
     });
 }
 
-use Maatify\Seo\Web\Builder\FluentSeoBuilder;
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
 
 function printSection(string $title, mixed $output): void
 {

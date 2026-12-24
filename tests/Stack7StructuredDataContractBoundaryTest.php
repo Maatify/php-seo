@@ -9,21 +9,21 @@ function phpstanRuntimeInstanceOfStack7StructuredDataContractBoundaryTest(mixed 
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Shared\DTO\Schema\GenericSchemaDTO;
-use Maatify\Seo\Shared\Service\SchemaGeneratorService;
-use Maatify\Seo\Web\JsonLd\Builder\ArticleJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\BookJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\CourseJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\JsonLdBuilderInterface;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationResultDTO;
-use Maatify\Seo\Web\Validation\JsonLd\JsonLdSemanticValidator;
-use Maatify\Seo\Web\Validation\SeoMetaValidator;
-use Maatify\Seo\Web\Validation\SeoValidationBatchReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationBatchReportExporter;
-use Maatify\Seo\Web\Validation\SeoValidationReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationReportExporter;
-use Maatify\Seo\Web\Validation\SeoValidationScoreCalculator;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\JsonLd\DTO\GenericSchemaDTO;
+use Maatify\Seo\JsonLd\Service\SchemaGeneratorService;
+use Maatify\Seo\JsonLd\Builder\ArticleJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\BookJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\CourseJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
+use Maatify\Seo\Validation\Service\JsonLdSemanticValidator;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
+use Maatify\Seo\Validation\Builder\SeoValidationBatchReportBuilder;
+use Maatify\Seo\Validation\Mapper\SeoValidationBatchReportExporter;
+use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;
+use Maatify\Seo\Validation\Mapper\SeoValidationReportExporter;
+use Maatify\Seo\Validation\Service\SeoValidationScoreCalculator;
 
 function stack7AssertSame(string $label, mixed $expected, mixed $actual): void
 {

@@ -11,11 +11,11 @@ require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoExceptionInterface;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Shared\DTO\Schema\JsonLdSchemaDTO;
-use Maatify\Seo\Web\Builder\FluentSeoBuilder;
-use Maatify\Seo\Web\DTO\SeoHeadHtmlDTO;
-use Maatify\Seo\Web\Render\SeoHeadHtmlRenderer;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+use Maatify\Seo\Page\DTO\SeoHeadHtmlDTO;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 
 function testPhase7CFluentSeoBuilderTestAssertSameValue(string $label, mixed $expected, mixed $actual): void
 {

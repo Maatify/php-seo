@@ -5,15 +5,15 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoNotFoundException;
-use Maatify\Seo\Shared\Command\SeoOverride\CreateSeoOverrideCommand;
-use Maatify\Seo\Shared\Command\SeoOverride\UpdateSeoOverrideCommand;
-use Maatify\Seo\Shared\Command\GenerateMetaTagsCommand;
-use Maatify\Seo\Shared\Contract\HostUrlGeneratorInterface;
-use Maatify\Seo\Shared\Contract\SeoOverrideRepositoryInterface;
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Shared\DTO\SeoOverride\SeoOverrideDTO;
-use Maatify\Seo\Shared\Service\MetaGeneratorService;
-use Maatify\Seo\Shared\Service\SeoOverrideQueryService;
+use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
+use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
+use Maatify\Seo\Contract\HostUrlGeneratorInterface;
+use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
+use Maatify\Seo\Metadata\Service\MetaGeneratorService;
+use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
 
 final class Phase24ContractCaseCounter { public static int $count = 0; }
 

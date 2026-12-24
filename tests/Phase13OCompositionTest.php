@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\JsonLdBuilderInterface;
-use Maatify\Seo\Web\JsonLd\Builder\OfferJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\OrganizationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 
 /** @return array<string, mixed> */
 function phase13OStringKeyedArray(mixed $value): array

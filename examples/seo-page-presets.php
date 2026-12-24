@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use Maatify\Seo\Web\Page\SeoPagePresetFactory;
-use Maatify\Seo\Web\Page\EcommerceSeoPresetFactory;
-use Maatify\Seo\Web\Page\ContentSeoPresetFactory;
-use Maatify\Seo\Web\Page\LocalBusinessSeoPresetFactory;
+use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
+use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
+use Maatify\Seo\Page\Factory\ContentSeoPresetFactory;
+use Maatify\Seo\Page\Factory\LocalBusinessSeoPresetFactory;
 
 echo "--- Generic SEO Preset ---\n";
 

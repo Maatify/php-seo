@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\EventJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\FAQPageJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\HowToJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ItemListJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\WebPageJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\EventJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\FAQPageJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\HowToJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ItemListJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\WebPageJsonLdBuilder;
 
 function assertSameValue13H(string $label, mixed $expected, mixed $actual): void
 {

@@ -3,6 +3,8 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+- **Changed (breaking):** Moved every class outside `Maatify\Seo\Exception` from the `Shared`, `Admin`, `Web`, and `Bootstrap` namespaces to capability-based namespaces, without aliases. See the [namespace migration guide](docs/guides/NAMESPACE_MIGRATION.md).
+- **Changed (breaking):** Merged the two `SitemapIndexEntryDTO` classes into `Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO`. A malformed URL now always reports `SeoErrorCode::INVALID_URL`.
 - **Fixed:** Updating a redirect or SEO override with its current values no longer throws `SeoNotFoundException`. `RedirectRepositoryInterface::update()` and `SeoOverrideRepositoryInterface::update()` now document that `false` means no active row has the given ID.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 

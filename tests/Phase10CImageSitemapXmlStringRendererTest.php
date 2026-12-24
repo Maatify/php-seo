@@ -6,10 +6,10 @@ require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoExceptionInterface;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapAlternateUrlDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapImageDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapUrlDTO;
-use Maatify\Seo\Web\Sitemap\SitemapXmlStringRenderer;
+use Maatify\Seo\Sitemap\DTO\SitemapAlternateUrlDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapImageDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
+use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
 
 function assertSameValue10C(string $label, mixed $expected, mixed $actual): void
 {

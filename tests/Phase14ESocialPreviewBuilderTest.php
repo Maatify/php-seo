@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/Web/Social/SocialMetaTag.php';
-require_once __DIR__ . '/../src/Web/Social/SocialImage.php';
-require_once __DIR__ . '/../src/Web/Social/SocialMetaCollection.php';
-require_once __DIR__ . '/../src/Web/Social/SocialMetaRenderOutput.php';
-require_once __DIR__ . '/../src/Web/Social/OpenGraphBuilder.php';
-require_once __DIR__ . '/../src/Web/Social/TwitterCardBuilder.php';
-require_once __DIR__ . '/../src/Web/Social/SocialPreviewBuilder.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaTag.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialImage.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaCollection.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaRenderOutput.php';
+require_once __DIR__ . '/../src/Social/Builder/OpenGraphBuilder.php';
+require_once __DIR__ . '/../src/Social/Builder/TwitterCardBuilder.php';
+require_once __DIR__ . '/../src/Social/Builder/SocialPreviewBuilder.php';
 
-use Maatify\Seo\Web\Social\OpenGraphBuilder;
-use Maatify\Seo\Web\Social\SocialPreviewBuilder;
-use Maatify\Seo\Web\Social\TwitterCardBuilder;
+use Maatify\Seo\Social\Builder\OpenGraphBuilder;
+use Maatify\Seo\Social\Builder\SocialPreviewBuilder;
+use Maatify\Seo\Social\Builder\TwitterCardBuilder;
 
 function phase14EIsInstanceOf(mixed $value, string $class): bool
 {
@@ -141,10 +141,10 @@ $builder->setDescription('Desc < > & "');
 
 // Collection and RenderOutput
 $collection = $builder->toCollection();
-testPhase14ESocialPreviewBuilderTestAssertSameValue('Maatify\Seo\Web\Social\SocialMetaCollection', get_class($collection), 'toCollection returns SocialMetaCollection');
+testPhase14ESocialPreviewBuilderTestAssertSameValue('Maatify\Seo\Social\ValueObject\SocialMetaCollection', get_class($collection), 'toCollection returns SocialMetaCollection');
 
 $renderOutput = $builder->toRenderOutput();
-testPhase14ESocialPreviewBuilderTestAssertSameValue('Maatify\Seo\Web\Social\SocialMetaRenderOutput', get_class($renderOutput), 'toRenderOutput returns SocialMetaRenderOutput');
+testPhase14ESocialPreviewBuilderTestAssertSameValue('Maatify\Seo\Social\ValueObject\SocialMetaRenderOutput', get_class($renderOutput), 'toRenderOutput returns SocialMetaRenderOutput');
 
 // Deduplication avoidance and order
 $array = $builder->toArray();

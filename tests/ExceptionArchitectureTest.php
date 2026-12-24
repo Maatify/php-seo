@@ -17,15 +17,15 @@ use Maatify\Seo\Exception\SeoConflictException;
 use Maatify\Seo\Exception\SeoExceptionInterface;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Exception\SeoNotFoundException;
-use Maatify\Seo\Web\Indexing\SearchConsole\Exception\SearchConsoleException;
-use Maatify\Seo\Web\Indexing\SearchConsole\Exception\SearchConsoleInvalidRequestException;
-use Maatify\Seo\Web\Indexing\SearchConsole\Exception\SearchConsoleMalformedResponseException;
-use Maatify\Seo\Web\Indexing\SearchConsole\Exception\SearchConsoleTransportException;
-use Maatify\Seo\Web\JsonLd\Builder\JsonLdBuildException;
-use Maatify\Seo\Web\MerchantCenter\Exception\MerchantCenterException;
-use Maatify\Seo\Web\MerchantCenter\Exception\MerchantCenterInvalidRequestException;
-use Maatify\Seo\Web\MerchantCenter\Exception\MerchantCenterMalformedResponseException;
-use Maatify\Seo\Web\MerchantCenter\Exception\MerchantCenterTransportException;
+use Maatify\Seo\SearchConsole\Exception\SearchConsoleException;
+use Maatify\Seo\SearchConsole\Exception\SearchConsoleInvalidRequestException;
+use Maatify\Seo\SearchConsole\Exception\SearchConsoleMalformedResponseException;
+use Maatify\Seo\SearchConsole\Exception\SearchConsoleTransportException;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
+use Maatify\Seo\MerchantCenter\Exception\MerchantCenterException;
+use Maatify\Seo\MerchantCenter\Exception\MerchantCenterInvalidRequestException;
+use Maatify\Seo\MerchantCenter\Exception\MerchantCenterMalformedResponseException;
+use Maatify\Seo\MerchantCenter\Exception\MerchantCenterTransportException;
 
 function testExceptionArchitectureTestAssertSameValue(mixed $expected, mixed $actual, string $message): void
 {

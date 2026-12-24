@@ -11,10 +11,10 @@ require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoExceptionInterface;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Shared\DTO\Schema\JsonLdSchemaDTO;
-use Maatify\Seo\Web\Builder\FluentSeoBuilder;
-use Maatify\Seo\Web\Render\SeoHeadHtmlRenderer;
-use Maatify\Seo\Web\Schema\SpatieSchemaAdapter;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
+use Maatify\Seo\JsonLd\Adapter\Spatie\SpatieSchemaAdapter;
 
 function testPhase7DSpatieSchemaAdapterTestAssertSameValue(string $label, mixed $expected, mixed $actual): void
 {
@@ -169,7 +169,7 @@ testPhase7DSpatieSchemaAdapterTestAssertSameValue(
 testPhase7DSpatieSchemaAdapterTestAssertSameValue(
     'Existing Phase 7A renderer behavior remains unchanged',
     '<script type="application/ld+json">{"@type":"WebPage"}</script>',
-    (new Maatify\Seo\Web\Render\JsonLdScriptRenderer())->render(new JsonLdSchemaDTO(['@type' => 'WebPage'])),
+    (new Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer())->render(new JsonLdSchemaDTO(['@type' => 'WebPage'])),
 );
 
 echo "Phase 7D Spatie schema adapter tests passed.\n";

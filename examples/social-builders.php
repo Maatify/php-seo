@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use Maatify\Seo\Web\Social\SocialPreviewBuilder;
-use Maatify\Seo\Web\Social\OpenGraphBuilder;
-use Maatify\Seo\Web\Social\TwitterCardBuilder;
+use Maatify\Seo\Social\Builder\SocialPreviewBuilder;
+use Maatify\Seo\Social\Builder\OpenGraphBuilder;
+use Maatify\Seo\Social\Builder\TwitterCardBuilder;
 
 echo "--- OpenGraph Builder ---\n";
 $og = new OpenGraphBuilder();

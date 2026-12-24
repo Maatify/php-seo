@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Shared\DTO\Schema\GenericSchemaDTO;
-use Maatify\Seo\Shared\Service\SchemaGeneratorService;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationResultDTO;
-use Maatify\Seo\Web\Validation\SeoMetaValidator;
+use Maatify\Seo\JsonLd\DTO\GenericSchemaDTO;
+use Maatify\Seo\JsonLd\Service\SchemaGeneratorService;
+use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
 
 function assertSameValue13P(string $label, mixed $expected, mixed $actual): void
 {

@@ -19,9 +19,9 @@ if (is_file($autoload)) {
     });
 }
 
-use Maatify\Seo\Shared\DTO\Schema\JsonLdSchemaDTO;
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
-use Maatify\Seo\Web\Schema\SpatieSchemaAdapter;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
+use Maatify\Seo\JsonLd\Adapter\Spatie\SpatieSchemaAdapter;
 
 function printSection(string $title, mixed $output): void
 {

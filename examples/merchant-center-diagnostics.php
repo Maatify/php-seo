@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use Maatify\Seo\Web\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
-use Maatify\Seo\Web\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
-use Maatify\Seo\Web\MerchantCenter\Mapper\MerchantCenterResponseMapper;
-use Maatify\Seo\Web\MerchantCenter\MerchantCenterDiagnosticsService;
-use Maatify\Seo\Web\MerchantCenter\MerchantCenterTransportInterface;
+use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
+use Maatify\Seo\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
+use Maatify\Seo\MerchantCenter\Mapper\MerchantCenterResponseMapper;
+use Maatify\Seo\MerchantCenter\Service\MerchantCenterDiagnosticsService;
+use Maatify\Seo\MerchantCenter\Contract\MerchantCenterTransportInterface;
 
 final class SampleMerchantCenterTransport implements MerchantCenterTransportInterface
 {
@@ -25,7 +25,7 @@ final class SampleMerchantCenterTransport implements MerchantCenterTransportInte
     }
 
     public function listAggregateProductStatuses(
-        \Maatify\Seo\Web\MerchantCenter\DTO\MerchantCenterAggregateRequestDTO $request,
+        \Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateRequestDTO $request,
     ): MerchantCenterTransportResponseDTO {
         return new MerchantCenterTransportResponseDTO(200, ['aggregateProductStatuses' => []]);
     }

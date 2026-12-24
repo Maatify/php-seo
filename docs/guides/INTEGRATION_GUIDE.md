@@ -42,7 +42,7 @@ Integrating without a framework is straightforward using Composer autoloading.
 // my-page.php
 require 'vendor/autoload.php';
 
-use Maatify\Seo\Web\Builder\FluentSeoBuilder;
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
 
 // 1. Build SEO output using the Fluent Builder
 $seoBuilder = (new FluentSeoBuilder())
@@ -84,7 +84,7 @@ Slim Framework integration relies on building the SEO content inside the route c
 ```php
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
-use Maatify\Seo\Web\Builder\FluentSeoBuilder;
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
 
 $app->get('/products/{id}', function (Request $request, Response $response, array $args) {
 
@@ -119,7 +119,7 @@ In Laravel, manage SEO inside Controllers, View Composers, or dedicated host-lev
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Maatify\Seo\Web\Builder\FluentSeoBuilder;
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
 use App\Models\Product;
 
 class ProductController extends Controller
@@ -215,12 +215,12 @@ Sitemaps require the host application to configure the route, set the correct HT
 
 ```php
 // Example in a basic framework or plain PHP
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapAlternateUrlDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapImageDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapVideoDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapNewsDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapUrlDTO;
-use Maatify\Seo\Web\Sitemap\SitemapXmlStringRenderer;
+use Maatify\Seo\Sitemap\DTO\SitemapAlternateUrlDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapImageDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapVideoDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapNewsDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
+use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
 
 // 1. Host app routing handles `/sitemap.xml`
 $sitemapUrls = [
@@ -276,8 +276,8 @@ or search enhancements.
 If you need to output a `sitemapindex`:
 
 ```php
-use Maatify\Seo\Web\Sitemap\SitemapIndexXmlStringRenderer;
-use Maatify\Seo\Web\Sitemap\DTO\SitemapIndexEntryDTO;
+use Maatify\Seo\Sitemap\Mapper\SitemapIndexXmlStringRenderer;
+use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
 
 $indexEntries = [
     new SitemapIndexEntryDTO('https://example.com/sitemap-products.xml', '2023-10-01'),
@@ -299,9 +299,9 @@ exit;
 Similar to sitemaps, rendering `robots.txt` files requires the host application to configure the route and output the correct headers. The library's renderer strictly returns a string and does not handle HTTP requests or responses.
 
 ```php
-use Maatify\Seo\Web\Robots\RobotsTxtRenderer;
-use Maatify\Seo\Web\Robots\DTO\RobotsTxtDTO;
-use Maatify\Seo\Web\Robots\DTO\RobotsRuleDTO;
+use Maatify\Seo\Robots\Mapper\RobotsTxtRenderer;
+use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
+use Maatify\Seo\Robots\DTO\RobotsRuleDTO;
 
 // 1. Host app routing handles `/robots.txt`
 $txt = new RobotsTxtDTO(
@@ -331,8 +331,8 @@ The `SeoMetaValidator` can be utilized by the host application to run audits on 
 You can build a script to scrape your own site's metadata (or catch it during generation) and run the array through the validator:
 
 ```php
-use Maatify\Seo\Web\Validation\SeoMetaValidator;
-use Maatify\Seo\Web\Validation\SeoValidationPreset;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
+use Maatify\Seo\Validation\Config\SeoValidationPreset;
 
 // Assume the host app generated the $meta array for a product page
 $meta = [
@@ -353,7 +353,7 @@ if ($result->hasWarnings) {
 }
 
 // Calculate an actionable score for the payload
-$scoreDto = \Maatify\Seo\Web\Validation\SeoValidationScoreCalculator::score($result, $preset['scoreOptions']);
+$scoreDto = \Maatify\Seo\Validation\Service\SeoValidationScoreCalculator::score($result, $preset['scoreOptions']);
 if (!$scoreDto->isHealthy) {
     HostLogger::error("Unhealthy SEO Score ({$scoreDto->score}/100) generated for product.", ['deductions' => $scoreDto->deductions]);
 }
@@ -388,10 +388,10 @@ Apply the package-owned SQL asset before constructing the selected repository:
 The representative redirect chain is `Host PDO -> PdoRedirectRepository -> RedirectCommandService / RedirectQueryService -> operation -> RedirectDTO`:
 
 ```php
-use Maatify\Seo\Shared\Command\CreateRedirectCommand;
-use Maatify\Seo\Shared\Infrastructure\Persistence\PdoRedirectRepository;
-use Maatify\Seo\Shared\Service\RedirectCommandService;
-use Maatify\Seo\Shared\Service\RedirectQueryService;
+use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
+use Maatify\Seo\Redirect\Repository\Pdo\PdoRedirectRepository;
+use Maatify\Seo\Redirect\Service\RedirectCommandService;
+use Maatify\Seo\Redirect\Service\RedirectQueryService;
 use PDO;
 
 // The Host owns these connection values and PDO lifecycle.
@@ -419,9 +419,9 @@ $redirect = $queries->getById($id);
 The same wiring pattern applies to the other stored domains:
 
 ```php
-use Maatify\Seo\Shared\Infrastructure\Persistence\PdoSeoOverrideRepository;
-use Maatify\Seo\Shared\Service\SeoOverrideCommandService;
-use Maatify\Seo\Shared\Service\SeoOverrideQueryService;
+use Maatify\Seo\SeoOverride\Repository\Pdo\PdoSeoOverrideRepository;
+use Maatify\Seo\SeoOverride\Service\SeoOverrideCommandService;
+use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
 
 $overrideRepository = new PdoSeoOverrideRepository($pdo);
 $overrideCommands = new SeoOverrideCommandService($overrideRepository);
@@ -467,7 +467,7 @@ canonical may remain `null`. See the [MetaGeneratorService contract](../SEO/libr
 for the exact trimming, fallback, exception, and output rules.
 
 ```php
-use Maatify\Seo\Shared\Command\GenerateMetaTagsCommand;
+use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
 
 $metaTags = $metaGeneratorService->generate(new GenerateMetaTagsCommand(
     entityType: 'product',
@@ -492,7 +492,7 @@ prints the selected title, description, canonical, and serialized result.
 For a common product page, a Host can use a domain preset and render its output:
 
 ```php
-use Maatify\Seo\Web\Page\EcommerceSeoPresetFactory;
+use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
 
 $preset = EcommerceSeoPresetFactory::productDetail(
     title: $product->name,
@@ -529,10 +529,10 @@ redirect resolution returns a `RedirectDecisionDTO` for the Host to apply. It
 remains the Host's responsibility to map that domain decision to an HTTP response.
 
 ```php
-use Maatify\Seo\Shared\DTO\Schema\JsonLdSchemaDTO;
-use Maatify\Seo\Web\JsonLd\Builder\ProductJsonLdBuilder;
-use Maatify\Seo\Web\Render\SeoHeadHtmlRenderer;
-use Maatify\Seo\Web\SeoRender\Command\RenderSeoPageCommand;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
+use Maatify\Seo\Page\Command\RenderSeoPageCommand;
 
 $productSchemaBuilder = (new ProductJsonLdBuilder())->setName($product->name);
 $productSchema = new JsonLdSchemaDTO($productSchemaBuilder->toArray());
@@ -569,15 +569,15 @@ The [canonical/robots example](../../examples/meta-robots-canonical.php) and
 
 ### 12.4 Admin-domain integration
 
-The Admin services are constructed around the Shared services, which use the same repository adapter described in [Persistence Integration](#11-persistence-integration-guidance). For redirects, the complete dependency chain is:
+The Admin services are constructed around the Redirect and SeoOverride services, which use the same repository adapter described in [Persistence Integration](#11-persistence-integration-guidance). For redirects, the complete dependency chain is:
 
 ```php
-use Maatify\Seo\Admin\Redirect\Command\CreateAdminRedirectCommand;
-use Maatify\Seo\Admin\Redirect\Service\AdminRedirectCommandService;
-use Maatify\Seo\Admin\Redirect\Service\AdminRedirectQueryService;
-use Maatify\Seo\Shared\Infrastructure\Persistence\PdoRedirectRepository;
-use Maatify\Seo\Shared\Service\RedirectCommandService;
-use Maatify\Seo\Shared\Service\RedirectQueryService;
+use Maatify\Seo\Redirect\Management\Command\CreateAdminRedirectCommand;
+use Maatify\Seo\Redirect\Management\Service\AdminRedirectCommandService;
+use Maatify\Seo\Redirect\Management\Service\AdminRedirectQueryService;
+use Maatify\Seo\Redirect\Repository\Pdo\PdoRedirectRepository;
+use Maatify\Seo\Redirect\Service\RedirectCommandService;
+use Maatify\Seo\Redirect\Service\RedirectQueryService;
 
 $redirectRepository = new PdoRedirectRepository($pdo);
 $adminRedirectCommands = new AdminRedirectCommandService(new RedirectCommandService($redirectRepository));
@@ -595,17 +595,17 @@ $redirect = $adminRedirectQueries->getById($redirectId); // AdminRedirectDTO
 
 `update()` returns `void`; query it again to obtain the updated `AdminRedirectDTO`. It cannot update a soft-deleted redirect because the repository update matches only rows with `deleted_at IS NULL`, so the command service throws `SeoNotFoundException`. `listByEntity()` returns `list<AdminRedirectDTO>`. `softDelete()` and `hardDelete()` return `void`: `softDelete()` throws `SeoNotFoundException` for a missing or already soft-deleted redirect; `hardDelete()` succeeds for an active or soft-deleted redirect and throws only when the row is missing or was already hard-deleted. The Admin redirect command/query example demonstrates `softDelete()`, querying the deleted DTO, successful `hardDelete()`, and `SeoNotFoundException` on the subsequent `getById()`. `AdminSeoOverrideCommandService` and `AdminSeoOverrideQueryService` follow the same pattern around `SeoOverrideCommandService` and `SeoOverrideQueryService`, returning an integer from `create()`, `void` from `update()`, and `AdminSeoOverrideDTO` / lists from queries. Other current Admin helpers include `SerpPreviewFactory`, `SocialPreviewFactory`, `SeoMetadataImporter`, and `SeoMetadataExporter`.
 
-The other Admin service constructors wrap their corresponding Shared services from the persistence wiring above:
+The other Admin service constructors wrap their corresponding SeoOverride services from the persistence wiring above:
 
 ```php
-use Maatify\Seo\Admin\SeoOverride\Service\AdminSeoOverrideCommandService;
-use Maatify\Seo\Admin\SeoOverride\Service\AdminSeoOverrideQueryService;
+use Maatify\Seo\SeoOverride\Management\Service\AdminSeoOverrideCommandService;
+use Maatify\Seo\SeoOverride\Management\Service\AdminSeoOverrideQueryService;
 
 $adminOverrideCommands = new AdminSeoOverrideCommandService($overrideCommands);
 $adminOverrideQueries = new AdminSeoOverrideQueryService($overrideQueries);
 ```
 
-`AdminSeoOverrideQueryService` manages stored override records. It does not generate page metadata: `MetaGeneratorService` later consumes the active override through `SeoOverrideQueryService` (the Shared lower-level contract) when the Host requests metadata generation. Redirect services store redirect intent and status independently of entity slug changes, and the Host emits the corresponding HTTP response. The Host remains responsible for when entity URLs and slugs change and for any relationship between those changes and redirect records. The services return DTOs, identifiers, validation errors, dry-run counts, or domain decisions for the Host to use. Preview factories return preview DTOs and missing-field warnings rather than an Admin screen or provider-rendered search result.
+`AdminSeoOverrideQueryService` manages stored override records. It does not generate page metadata: `MetaGeneratorService` later consumes the active override through `SeoOverrideQueryService` (the lower-level SeoOverride contract) when the Host requests metadata generation. Redirect services store redirect intent and status independently of entity slug changes, and the Host emits the corresponding HTTP response. The Host remains responsible for when entity URLs and slugs change and for any relationship between those changes and redirect records. The services return DTOs, identifiers, validation errors, dry-run counts, or domain decisions for the Host to use. Preview factories return preview DTOs and missing-field warnings rather than an Admin screen or provider-rendered search result.
 
 The Host owns Admin UI, routes/controllers, authentication, authorization,
 permissions, and application workflow. It decides who may invoke an operation,
@@ -677,7 +677,7 @@ Invalid command input and a duplicate stored identity have distinct catches. The
 ```php
 use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Shared\Command\CreateRedirectCommand;
+use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 
 try {
     $commands->create(new CreateRedirectCommand('article', 1, '/old', null, null, 302));
@@ -721,8 +721,8 @@ To maintain library integrity, ensure you **do not**:
 For a unified view, the host application can use the `SeoValidationReportBuilder` to combine the `SeoMetaValidator` and `SeoValidationScoreCalculator` into a single, comprehensive `SeoValidationReportDTO`. If you need to validate multiple items at once (e.g. for a bulk audit or CI report), you can use `SeoValidationBatchReportBuilder::build($items, $validationOptions = [], $scoreOptions = [], $sharedContext = [])`. This builder ensures existing validation and scoring behaviors remain completely unchanged. You can also use the `SeoValidationBatchReportExporter` to export these batch reports to arrays, JSON, summary arrays, and Markdown for external dashboards, QA tools, and CI environments.
 
 ```php
-use Maatify\Seo\Web\Validation\SeoValidationReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationPreset;
+use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;
+use Maatify\Seo\Validation\Config\SeoValidationPreset;
 
 $preset = SeoValidationPreset::standard();
 
@@ -742,7 +742,7 @@ The report builder is completely framework-neutral. It simply returns a DTO and 
 If you are exporting the report to external dashboards, QA tools, or CI environments, the `SeoValidationReportExporter` can provide the same data in JSON, compact summary arrays, or Markdown:
 
 ```php
-use Maatify\Seo\Web\Validation\SeoValidationReportExporter;
+use Maatify\Seo\Validation\Mapper\SeoValidationReportExporter;
 
 // For a dashboard API
 return new JsonResponse(SeoValidationReportExporter::toSummaryArray($report));

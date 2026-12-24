@@ -9,10 +9,10 @@ function phpstanRuntimeInstanceOfPhase13JMediaJsonLdBuildersTest(mixed $value, s
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\JsonLdBuilderInterface;
-use Maatify\Seo\Web\JsonLd\Builder\VideoObjectJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ImageObjectJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\AudioObjectJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+use Maatify\Seo\JsonLd\Builder\VideoObjectJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ImageObjectJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\AudioObjectJsonLdBuilder;
 
 function assertSameValue13J(string $label, mixed $expected, mixed $actual): void
 {

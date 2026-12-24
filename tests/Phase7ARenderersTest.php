@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Shared\DTO\Schema\JsonLdSchemaDTO;
-use Maatify\Seo\Web\DTO\SeoHeadHtmlDTO;
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
-use Maatify\Seo\Web\Render\MetaTagsHtmlRenderer;
-use Maatify\Seo\Web\Render\OpenGraphHtmlRenderer;
-use Maatify\Seo\Web\Render\SeoHeadHtmlRenderer;
-use Maatify\Seo\Web\Render\TwitterCardHtmlRenderer;
-use Maatify\Seo\Web\SeoRender\DTO\SeoPagePayloadDTO;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\Page\DTO\SeoHeadHtmlDTO;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
+use Maatify\Seo\Metadata\Mapper\MetaTagsHtmlRenderer;
+use Maatify\Seo\Metadata\Mapper\OpenGraphHtmlRenderer;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
+use Maatify\Seo\Metadata\Mapper\TwitterCardHtmlRenderer;
+use Maatify\Seo\Page\DTO\SeoPagePayloadDTO;
 
 function testPhase7ARenderersTestAssertSameValue(string $label, string $expected, string $actual): void
 {

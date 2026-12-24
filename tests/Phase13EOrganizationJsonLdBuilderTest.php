@@ -9,8 +9,8 @@ function phpstanRuntimeInstanceOfPhase13EOrganizationJsonLdBuilderTest(mixed $va
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\JsonLdBuilderInterface;
-use Maatify\Seo\Web\JsonLd\Builder\OrganizationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 
 function assertSameValue13E(string $label, mixed $expected, mixed $actual): void
 {

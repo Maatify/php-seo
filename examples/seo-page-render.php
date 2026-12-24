@@ -19,20 +19,20 @@ if (is_file($autoload)) {
     });
 }
 
-use Maatify\Seo\Shared\Command\SeoOverride\CreateSeoOverrideCommand;
-use Maatify\Seo\Shared\Command\SeoOverride\UpdateSeoOverrideCommand;
-use Maatify\Seo\Shared\Contract\HostUrlGeneratorInterface;
-use Maatify\Seo\Shared\Contract\SeoOverrideRepositoryInterface;
-use Maatify\Seo\Shared\DTO\SeoOverride\SeoOverrideDTO;
-use Maatify\Seo\Shared\DTO\Schema\JsonLdSchemaDTO;
-use Maatify\Seo\Shared\DTO\Schema\WebPageSchemaDTO;
-use Maatify\Seo\Shared\Service\MetaGeneratorService;
-use Maatify\Seo\Shared\Service\SchemaGeneratorService;
-use Maatify\Seo\Shared\Service\SeoOverrideQueryService;
-use Maatify\Seo\Web\SeoRender\Command\RenderSeoPageCommand;
-use Maatify\Seo\Web\SeoRender\Service\SeoPageRenderService;
-use Maatify\Seo\Web\JsonLd\Builder\ProductJsonLdBuilder;
-use Maatify\Seo\Web\Render\SeoHeadHtmlRenderer;
+use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
+use Maatify\Seo\Contract\HostUrlGeneratorInterface;
+use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
+use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\JsonLd\DTO\WebPageSchemaDTO;
+use Maatify\Seo\Metadata\Service\MetaGeneratorService;
+use Maatify\Seo\JsonLd\Service\SchemaGeneratorService;
+use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
+use Maatify\Seo\Page\Command\RenderSeoPageCommand;
+use Maatify\Seo\Page\Service\SeoPageRenderService;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 
 final class EmptySeoOverrideRepository implements SeoOverrideRepositoryInterface
 {

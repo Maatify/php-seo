@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Admin\DTO\SeoMetadataImportResultDTO;
-use Maatify\Seo\Admin\DTO\SerpPreviewDTO;
-use Maatify\Seo\Admin\DTO\SocialPreviewDTO;
-use Maatify\Seo\Admin\Export\SeoMetadataExporter;
-use Maatify\Seo\Admin\Import\SeoMetadataImporter;
-use Maatify\Seo\Admin\Preview\SerpPreviewFactory;
-use Maatify\Seo\Admin\Preview\SocialPreviewFactory;
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Shared\DTO\RedirectDTO;
-use Maatify\Seo\Shared\DTO\SeoOverride\SeoOverrideDTO;
-use Maatify\Seo\Web\Page\SeoPagePresetOutputDTO;
+use Maatify\Seo\MetadataTransfer\DTO\SeoMetadataImportResultDTO;
+use Maatify\Seo\Preview\DTO\SerpPreviewDTO;
+use Maatify\Seo\Preview\DTO\SocialPreviewDTO;
+use Maatify\Seo\MetadataTransfer\Service\SeoMetadataExporter;
+use Maatify\Seo\MetadataTransfer\Service\SeoMetadataImporter;
+use Maatify\Seo\Preview\Factory\SerpPreviewFactory;
+use Maatify\Seo\Preview\Factory\SocialPreviewFactory;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\Redirect\DTO\RedirectDTO;
+use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
+use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 
 final class Batch2TestFailureCounter { public static int $count = 0; }
 function ok(bool $value, string $message): void { if (!$value) { Batch2TestFailureCounter::$count++; echo "FAIL: $message\n"; } }
@@ -55,7 +55,7 @@ same(true, $dryRun->dryRun, 'Importer dry-run flag is preserved');
 $result = new SeoMetadataImportResultDTO(1, 2, 3, 4, ['err'], true);
 same(2, $result->toArray()['updated'], 'Import result DTO serializes updated count');
 
-$source = file_get_contents(__DIR__ . '/../src/Admin/Export/SeoMetadataExporter.php') . file_get_contents(__DIR__ . '/../src/Admin/Import/SeoMetadataImporter.php');
+$source = file_get_contents(__DIR__ . '/../src/MetadataTransfer/Service/SeoMetadataExporter.php') . file_get_contents(__DIR__ . '/../src/MetadataTransfer/Service/SeoMetadataImporter.php');
 ok(testRuntimeIsString($source) && !str_contains($source, 'Illuminate\\') && !str_contains($source, 'Symfony\\') && !str_contains($source, 'Response'), 'Admin migration helpers have no framework/HTTP coupling strings');
 
 echo "\n";

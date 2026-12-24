@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use Maatify\Seo\Admin\Export\SeoMetadataExporter;
-use Maatify\Seo\Admin\Import\SeoMetadataImporter;
+use Maatify\Seo\MetadataTransfer\Service\SeoMetadataExporter;
+use Maatify\Seo\MetadataTransfer\Service\SeoMetadataImporter;
 
 echo "--- SEO Metadata Export ---\n";
 

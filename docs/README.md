@@ -40,6 +40,8 @@ Governance (repository only, not included in package archives)
 - Follow the [usage guide](guides/USAGE_GUIDE.md) and
   [integration guide](guides/INTEGRATION_GUIDE.md) for maintained usage and host
   integration guidance.
+- Upgrading from `v1.0.0-rc.2`: see the
+  [namespace migration guide](guides/NAMESPACE_MIGRATION.md).
 - Use the [SEO library handbook](SEO/library/README.md) and its architecture
   contracts for detailed current behavior.
 - See [CI operations](CI.md) for local verification commands and configured

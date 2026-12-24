@@ -4,26 +4,25 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapIndexEntryDTO as SharedSitemapIndexEntryDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapUrlDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapVideoDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapVideoDTO;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Web\Sitemap\DTO\SitemapIndexEntryDTO as WebSitemapIndexEntryDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoCompanionValidationResultDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationContextDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapImageValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapIndexEntryValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapNewsValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapUrlValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapValidationDocumentDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapValidationLocationDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapVideoValidationInputDTO;
-use Maatify\Seo\Web\Validation\Profile\GoogleImageSitemapValidator;
-use Maatify\Seo\Web\Validation\Profile\GoogleNewsSitemapValidator;
-use Maatify\Seo\Web\Validation\Profile\GoogleSitemapValidator;
-use Maatify\Seo\Web\Validation\Profile\GoogleVideoSitemapValidator;
-use Maatify\Seo\Web\Validation\Profile\Internal\AbsoluteAuthorityUrlLexicalProfile;
-use Maatify\Seo\Web\Validation\Profile\SitemapProtocolValidator;
+use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
+use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
+use Maatify\Seo\Validation\DTO\SitemapImageValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SitemapIndexEntryValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SitemapNewsValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SitemapUrlValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SitemapValidationDocumentDTO;
+use Maatify\Seo\Validation\DTO\SitemapValidationLocationDTO;
+use Maatify\Seo\Validation\DTO\SitemapVideoValidationInputDTO;
+use Maatify\Seo\Validation\Service\GoogleImageSitemapValidator;
+use Maatify\Seo\Validation\Service\GoogleNewsSitemapValidator;
+use Maatify\Seo\Validation\Service\GoogleSitemapValidator;
+use Maatify\Seo\Validation\Service\GoogleVideoSitemapValidator;
+use Maatify\Seo\Validation\Service\AbsoluteAuthorityUrlLexicalProfile;
+use Maatify\Seo\Validation\Service\SitemapProtocolValidator;
 
 function stack4AssertTrue(string $label, bool $actual): void
 {
@@ -423,8 +422,7 @@ stack4AssertHasCode('long malformed loc also receives length boundary diagnostic
 $validFractional = '2026-07-01T10:00:00.123456789+00:00';
 stack4AssertSame('fractional seconds are accepted by the shared strict lastmod helper', true, SitemapUrlDTO::isValidLastmod($validFractional));
 stack4AssertInstanceOf(SitemapUrlDTO::class, new SitemapUrlDTO('https://example.com/fractional', $validFractional), 'strict URL DTO accepts fractional lastmod');
-stack4AssertInstanceOf(SharedSitemapIndexEntryDTO::class, new SharedSitemapIndexEntryDTO('https://example.com/fractional.xml', $validFractional), 'strict Shared index DTO accepts fractional lastmod');
-stack4AssertInstanceOf(WebSitemapIndexEntryDTO::class, new WebSitemapIndexEntryDTO('https://example.com/fractional.xml', $validFractional), 'strict Web index DTO accepts fractional lastmod');
+stack4AssertInstanceOf(SitemapIndexEntryDTO::class, new SitemapIndexEntryDTO('https://example.com/fractional.xml', $validFractional), 'strict index DTO accepts fractional lastmod');
 stack4AssertThrows('strict Video publication date keeps its no-fraction contract', static function () use ($validFractional): void {
     new SitemapVideoDTO(
         'https://cdn.example.com/thumb.jpg',
@@ -1238,7 +1236,7 @@ stack4AssertSame('optional News fields have no runtime diagnostics of their own'
     'google_news_name_exact_match_evidence',
     'google_news_freshness_evidence',
 ], stack4Codes($optionalNewsResult));
-$newsSource = (string) file_get_contents(__DIR__ . '/../src/Web/Validation/Profile/GoogleNewsSitemapValidator.php');
+$newsSource = (string) file_get_contents(__DIR__ . '/../src/Validation/Service/GoogleNewsSitemapValidator.php');
 stack4AssertTrue('Google News validator performs no clock arithmetic', !str_contains($newsSource, 'time(') && !str_contains($newsSource, 'now(') && !str_contains($newsSource, 'DateTime'));
 
 /** @var list<array{label: string, result: SeoCompanionValidationResultDTO, code: string, severity: string, field: string|null, evidenceState: string|null, scope: string, entryIndex: int|null, itemIndex: int|null}> $contractCases */
@@ -1297,19 +1295,19 @@ foreach ($contractCases as $contractCase) {
 }
 
 $facadeFiles = [
-    __DIR__ . '/../src/Web/Sitemap/SitemapXmlStringRenderer.php',
-    __DIR__ . '/../src/Web/Sitemap/SitemapIndexXmlStringRenderer.php',
+    __DIR__ . '/../src/Sitemap/Mapper/SitemapXmlStringRenderer.php',
+    __DIR__ . '/../src/Sitemap/Mapper/SitemapIndexXmlStringRenderer.php',
 ];
 foreach ($facadeFiles as $facadeFile) {
     stack4AssertTrue('public Sitemap facade does not own XMLWriter: ' . basename($facadeFile), !str_contains((string) file_get_contents($facadeFile), 'XMLWriter'));
 }
-$generatorSource = (string) file_get_contents(__DIR__ . '/../src/Shared/Service/SitemapGeneratorService.php');
-$canonicalSource = (string) file_get_contents(__DIR__ . '/../src/Shared/Service/Internal/SitemapCanonicalXmlWriter.php');
-stack4AssertTrue('SitemapGeneratorService has no Shared to Web dependency', !str_contains($generatorSource, 'Maatify\\Seo\\Web\\'));
-stack4AssertTrue('Shared canonical writer has no Shared to Web dependency', !str_contains($canonicalSource, 'Maatify\\Seo\\Web\\'));
-stack4AssertTrue('the canonical writer exists only under Shared internal', is_file(__DIR__ . '/../src/Shared/Service/Internal/SitemapCanonicalXmlWriter.php') && !is_file(__DIR__ . '/../src/Web/Sitemap/Internal/SitemapCanonicalXmlWriter.php'));
-$profileSources = glob(__DIR__ . '/../src/Web/Validation/Profile/{SitemapProtocolValidator.php,GoogleSitemapValidator.php,GoogleImageSitemapValidator.php,GoogleVideoSitemapValidator.php,GoogleNewsSitemapValidator.php}', GLOB_BRACE);
-if ($profileSources === false) {
+$generatorSource = (string) file_get_contents(__DIR__ . '/../src/Sitemap/Service/SitemapGeneratorService.php');
+$canonicalSource = (string) file_get_contents(__DIR__ . '/../src/Sitemap/Mapper/SitemapCanonicalXmlWriter.php');
+stack4AssertTrue('SitemapGeneratorService has no Page dependency', !str_contains($generatorSource, 'Maatify\\Seo\\Page\\'));
+stack4AssertTrue('canonical writer has no Page dependency', !str_contains($canonicalSource, 'Maatify\\Seo\\Page\\'));
+stack4AssertTrue('the canonical writer exists only under the Sitemap mapper responsibility', is_file(__DIR__ . '/../src/Sitemap/Mapper/SitemapCanonicalXmlWriter.php') && !is_file(__DIR__ . '/../src/Sitemap/Service/SitemapCanonicalXmlWriter.php'));
+$profileSources = glob(__DIR__ . '/../src/Validation/Service/{SitemapProtocolValidator.php,GoogleSitemapValidator.php,GoogleImageSitemapValidator.php,GoogleVideoSitemapValidator.php,GoogleNewsSitemapValidator.php}', GLOB_BRACE);
+if ($profileSources === false || count($profileSources) !== 5) {
     throw new RuntimeException('Could not list the Stack 4 validator source files.');
 }
 foreach ($profileSources as $profileSource) {

@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/Web/Social/SocialMetaTag.php';
-require_once __DIR__ . '/../src/Web/Social/SocialImage.php';
-require_once __DIR__ . '/../src/Web/Social/SocialMetaCollection.php';
-require_once __DIR__ . '/../src/Web/Social/SocialMetaRenderOutput.php';
-require_once __DIR__ . '/../src/Web/Social/OpenGraphBuilder.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaTag.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialImage.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaCollection.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaRenderOutput.php';
+require_once __DIR__ . '/../src/Social/Builder/OpenGraphBuilder.php';
 
-use Maatify\Seo\Web\Social\SocialMetaTag;
-use Maatify\Seo\Web\Social\SocialImage;
-use Maatify\Seo\Web\Social\SocialMetaCollection;
-use Maatify\Seo\Web\Social\SocialMetaRenderOutput;
-use Maatify\Seo\Web\Social\OpenGraphBuilder;
+use Maatify\Seo\Social\ValueObject\SocialMetaTag;
+use Maatify\Seo\Social\ValueObject\SocialImage;
+use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
+use Maatify\Seo\Social\ValueObject\SocialMetaRenderOutput;
+use Maatify\Seo\Social\Builder\OpenGraphBuilder;
 
 function phase14BIsInstanceOf(mixed $value, string $class): bool
 {

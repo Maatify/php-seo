@@ -5,17 +5,17 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Web\Robots\DTO\RobotsRuleDTO;
-use Maatify\Seo\Web\Robots\DTO\RobotsTxtDTO;
-use Maatify\Seo\Web\Robots\MetaRobotsBuilder;
-use Maatify\Seo\Web\Robots\RobotsTxtRenderer;
-use Maatify\Seo\Web\Validation\DTO\SeoCompanionValidationResultDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationContextDTO;
-use Maatify\Seo\Web\Validation\Input\RobotsMetaValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\RobotsTxtValidationInputDTO;
-use Maatify\Seo\Web\Validation\Profile\GoogleRobotsMetaValidator;
-use Maatify\Seo\Web\Validation\Profile\GoogleRobotsTxtValidator;
-use Maatify\Seo\Web\Validation\Profile\Rfc9309RobotsValidator;
+use Maatify\Seo\Robots\DTO\RobotsRuleDTO;
+use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
+use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
+use Maatify\Seo\Robots\Mapper\RobotsTxtRenderer;
+use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
+use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
+use Maatify\Seo\Validation\DTO\RobotsMetaValidationInputDTO;
+use Maatify\Seo\Validation\DTO\RobotsTxtValidationInputDTO;
+use Maatify\Seo\Validation\Service\GoogleRobotsMetaValidator;
+use Maatify\Seo\Validation\Service\GoogleRobotsTxtValidator;
+use Maatify\Seo\Validation\Service\Rfc9309RobotsValidator;
 
 function stack2ReflectionTypeName(?ReflectionType $type): ?string
 {
@@ -60,10 +60,10 @@ function stack2AssertValidatorSignature(string $label, string $class, string $in
     stack2AssertSame($label . ' input parameter name', 'input', $parameters[0]->getName());
     stack2AssertSame($label . ' input parameter type', $inputClass, stack2ReflectionTypeName($parameters[0]->getType()));
     stack2AssertSame($label . ' context parameter name', 'context', $parameters[1]->getName());
-    stack2AssertSame($label . ' context parameter type', 'Maatify\\Seo\\Web\\Validation\\DTO\\SeoValidationContextDTO', stack2ReflectionTypeName($parameters[1]->getType()));
+    stack2AssertSame($label . ' context parameter type', 'Maatify\\Seo\\Validation\\DTO\\SeoValidationContextDTO', stack2ReflectionTypeName($parameters[1]->getType()));
     stack2AssertTrue($label . ' context default is available', $parameters[1]->isDefaultValueAvailable());
     stack2AssertSame($label . ' context default', null, $parameters[1]->getDefaultValue());
-    stack2AssertSame($label . ' return type', 'Maatify\\Seo\\Web\\Validation\\DTO\\SeoCompanionValidationResultDTO', stack2ReflectionTypeName($method->getReturnType()));
+    stack2AssertSame($label . ' return type', 'Maatify\\Seo\\Validation\\DTO\\SeoCompanionValidationResultDTO', stack2ReflectionTypeName($method->getReturnType()));
 }
 
 /** @param list<array{code: string, severity: string, field: string, origin: string, profile: string, evidence_state: string|null, target: array{scope: string, entry_index: int|null, item_index: int|null, line: int|null}}> $expected */

@@ -19,10 +19,10 @@ if (is_file($autoload)) {
     });
 }
 
-use Maatify\Seo\Web\Validation\SeoValidationBatchReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationBatchReportExporter;
-use Maatify\Seo\Web\Validation\SeoValidationReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationReportExporter;
+use Maatify\Seo\Validation\Builder\SeoValidationBatchReportBuilder;
+use Maatify\Seo\Validation\Mapper\SeoValidationBatchReportExporter;
+use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;
+use Maatify\Seo\Validation\Mapper\SeoValidationReportExporter;
 
 $report = SeoValidationReportBuilder::build(
     meta: ['title' => '', 'description' => 'Short'],

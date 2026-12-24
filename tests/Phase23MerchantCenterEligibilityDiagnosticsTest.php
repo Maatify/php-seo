@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\MerchantCenter\DTO\MerchantCenterAggregateRequestDTO;
-use Maatify\Seo\Web\MerchantCenter\DTO\MerchantCenterAggregateStatusListResultDTO;
-use Maatify\Seo\Web\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
-use Maatify\Seo\Web\MerchantCenter\DTO\MerchantCenterProductStatusResultDTO;
-use Maatify\Seo\Web\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
-use Maatify\Seo\Web\MerchantCenter\Exception\MerchantCenterInvalidRequestException;
-use Maatify\Seo\Web\MerchantCenter\Exception\MerchantCenterMalformedResponseException;
-use Maatify\Seo\Web\MerchantCenter\Exception\MerchantCenterTransportException;
-use Maatify\Seo\Web\MerchantCenter\Mapper\MerchantCenterResponseMapper;
-use Maatify\Seo\Web\MerchantCenter\MerchantCenterDiagnosticsService;
-use Maatify\Seo\Web\MerchantCenter\MerchantCenterTransportInterface;
+use Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateRequestDTO;
+use Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateStatusListResultDTO;
+use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
+use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductStatusResultDTO;
+use Maatify\Seo\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
+use Maatify\Seo\MerchantCenter\Exception\MerchantCenterInvalidRequestException;
+use Maatify\Seo\MerchantCenter\Exception\MerchantCenterMalformedResponseException;
+use Maatify\Seo\MerchantCenter\Exception\MerchantCenterTransportException;
+use Maatify\Seo\MerchantCenter\Mapper\MerchantCenterResponseMapper;
+use Maatify\Seo\MerchantCenter\Service\MerchantCenterDiagnosticsService;
+use Maatify\Seo\MerchantCenter\Contract\MerchantCenterTransportInterface;
 
 function assertSameValue23(mixed $expected, mixed $actual, string $label): void
 {
@@ -370,7 +370,7 @@ assertSameValue23(
     'service depends only on merchant transport and mapper',
 );
 assertNotInstanceOf23(
-    \Maatify\Seo\Web\Validation\DTO\SeoValidationResultDTO::class,
+    \Maatify\Seo\Validation\DTO\SeoValidationResultDTO::class,
     $productResult,
     'merchant result is not a core validation DTO',
 );

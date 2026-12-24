@@ -82,8 +82,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/CI.md](docs/CI.md) for local se
 Create metadata and render the HTML head output through the public runtime API:
 
 ```php
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Web\Render\SeoHeadHtmlRenderer;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 
 $metaTags = new MetaTagsDTO(
     title: 'About Us',

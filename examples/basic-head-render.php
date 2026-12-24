@@ -19,8 +19,8 @@ if (is_file($autoload)) {
     });
 }
 
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Web\Render\SeoHeadHtmlRenderer;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 
 function printSection(string $title, mixed $output): void
 {

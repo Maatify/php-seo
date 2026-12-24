@@ -7,15 +7,15 @@ require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/../src/Exception/SeoErrorCode.php';
 require_once __DIR__ . '/../src/Exception/SeoExceptionInterface.php';
 require_once __DIR__ . '/../src/Exception/SeoInvalidArgumentException.php';
-require_once __DIR__ . '/../src/Web/Hreflang/HreflangLinkBuilder.php';
-require_once __DIR__ . '/../src/Web/Hreflang/HreflangLinkDTO.php';
-require_once __DIR__ . '/../src/Web/Hreflang/HreflangLinkRenderer.php';
-require_once __DIR__ . '/../src/Shared/Service/Internal/HreflangTagNormalizer.php';
+require_once __DIR__ . '/../src/Hreflang/Builder/HreflangLinkBuilder.php';
+require_once __DIR__ . '/../src/Hreflang/DTO/HreflangLinkDTO.php';
+require_once __DIR__ . '/../src/Hreflang/Mapper/HreflangLinkRenderer.php';
+require_once __DIR__ . '/../src/Hreflang/Mapper/HreflangTagNormalizer.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Web\Hreflang\HreflangLinkBuilder;
-use Maatify\Seo\Web\Hreflang\HreflangLinkDTO;
-use Maatify\Seo\Web\Hreflang\HreflangLinkRenderer;
+use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
+use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
+use Maatify\Seo\Hreflang\Mapper\HreflangLinkRenderer;
 
 function testBatch3HreflangHeadLinkBuilderTestAssertSameValue(mixed $expected, mixed $actual, string $message = ''): void
 {

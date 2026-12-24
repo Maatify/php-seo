@@ -5,26 +5,26 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapUrlDTO;
-use Maatify\Seo\Web\Robots\DTO\RobotsTxtDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoCompanionDiagnosticDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoCompanionValidationResultDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoDiagnosticTargetDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationContextDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationIssueDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationResultDTO;
-use Maatify\Seo\Web\Validation\Input\Hreflang\HreflangValidationClusterDTO;
-use Maatify\Seo\Web\Validation\Input\Hreflang\HreflangValidationLinkDTO;
-use Maatify\Seo\Web\Validation\Input\Hreflang\HreflangValidationPageDTO;
-use Maatify\Seo\Web\Validation\Input\RobotsMetaValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\RobotsTxtValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapImageValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapIndexEntryValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapNewsValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapUrlValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapValidationDocumentDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapValidationLocationDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapVideoValidationInputDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
+use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
+use Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO;
+use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
+use Maatify\Seo\Validation\DTO\SeoDiagnosticTargetDTO;
+use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
+use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
+use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
+use Maatify\Seo\Validation\DTO\HreflangValidationClusterDTO;
+use Maatify\Seo\Validation\DTO\HreflangValidationLinkDTO;
+use Maatify\Seo\Validation\DTO\HreflangValidationPageDTO;
+use Maatify\Seo\Validation\DTO\RobotsMetaValidationInputDTO;
+use Maatify\Seo\Validation\DTO\RobotsTxtValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SitemapImageValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SitemapIndexEntryValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SitemapNewsValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SitemapUrlValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SitemapValidationDocumentDTO;
+use Maatify\Seo\Validation\DTO\SitemapValidationLocationDTO;
+use Maatify\Seo\Validation\DTO\SitemapVideoValidationInputDTO;
 
 function stack1HasArrayKey(mixed $value, string $key): bool
 {

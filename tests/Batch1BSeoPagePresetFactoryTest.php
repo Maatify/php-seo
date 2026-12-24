@@ -5,10 +5,10 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Shared\DTO\Schema\JsonLdSchemaDTO;
-use Maatify\Seo\Web\Page\SeoPagePresetFactory;
-use Maatify\Seo\Web\Robots\MetaRobotsBuilder;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
+use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 
 $failures = 0;
 

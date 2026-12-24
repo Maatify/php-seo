@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Tests;
 
-use Maatify\Seo\Web\JsonLd\Builder\ReviewJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\AggregateRatingJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\OfferJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ServiceJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\LocalBusinessJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ReviewJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\AggregateRatingJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ServiceJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\LocalBusinessJsonLdBuilder;
 use RuntimeException;
 
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/JsonLdBuilderInterface.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/JsonLdBuilderTrait.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/AbstractJsonLdBuilder.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/ReviewJsonLdBuilder.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/AggregateRatingJsonLdBuilder.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/OfferJsonLdBuilder.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/ServiceJsonLdBuilder.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/LocalBusinessJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/JsonLdBuilderInterface.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/JsonLdBuilderTrait.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/AbstractJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/ReviewJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/AggregateRatingJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/OfferJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/ServiceJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/LocalBusinessJsonLdBuilder.php';
 
 function testPhase13ICommerceJsonLdBuildersTestAssertSameValue(mixed $expected, mixed $actual, string $message = ''): void {
     if ($expected !== $actual) {

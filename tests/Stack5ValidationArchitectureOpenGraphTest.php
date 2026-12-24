@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Web\Social\OpenGraphBuilder;
-use Maatify\Seo\Web\Social\SocialImage;
-use Maatify\Seo\Web\Validation\DTO\SeoCompanionValidationResultDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationContextDTO;
-use Maatify\Seo\Web\Validation\Profile\OpenGraphProtocolValidator;
-use Maatify\Seo\Web\Validation\SeoMetaValidator;
-use Maatify\Seo\Web\Validation\SeoValidationReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationScoreCalculator;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\Social\Builder\OpenGraphBuilder;
+use Maatify\Seo\Social\ValueObject\SocialImage;
+use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
+use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
+use Maatify\Seo\Validation\Service\OpenGraphProtocolValidator;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
+use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;
+use Maatify\Seo\Validation\Service\SeoValidationScoreCalculator;
 final class Stack5TestFailureCounter
 {
     public static int $count = 0;
@@ -213,7 +213,7 @@ stack5AssertMethodSignature(
         ['name' => 'meta', 'types' => ['array', 'object'], 'allowsNull' => false, 'hasDefault' => false, 'default' => null],
         ['name' => 'options', 'types' => ['array'], 'allowsNull' => false, 'hasDefault' => true, 'default' => []],
     ],
-    'Maatify\\Seo\\Web\\Validation\\DTO\\SeoValidationResultDTO',
+    'Maatify\\Seo\\Validation\\DTO\\SeoValidationResultDTO',
 );
 stack5AssertMethodSignature(
     'SeoMetaValidator::validateWithCompanion',
@@ -238,14 +238,14 @@ stack5AssertMethodSignature(
     SeoCompanionValidationResultDTO::class,
 );
 
-stack5AssertProfileSignature('RFC 9309 profile signature', 'Maatify\\Seo\\Web\\Validation\\Profile\\Rfc9309RobotsValidator', 'Maatify\\Seo\\Web\\Validation\\Input\\RobotsTxtValidationInputDTO');
-stack5AssertProfileSignature('Google robots.txt profile signature', 'Maatify\\Seo\\Web\\Validation\\Profile\\GoogleRobotsTxtValidator', 'Maatify\\Seo\\Web\\Validation\\Input\\RobotsTxtValidationInputDTO');
-stack5AssertProfileSignature('Google robots meta profile signature', 'Maatify\\Seo\\Web\\Validation\\Profile\\GoogleRobotsMetaValidator', 'Maatify\\Seo\\Web\\Validation\\Input\\RobotsMetaValidationInputDTO');
-stack5AssertProfileSignature('Sitemap protocol profile signature', 'Maatify\\Seo\\Web\\Validation\\Profile\\SitemapProtocolValidator', 'Maatify\\Seo\\Web\\Validation\\Input\\Sitemap\\SitemapValidationDocumentDTO', 'document');
-stack5AssertProfileSignature('Google Sitemap profile signature', 'Maatify\\Seo\\Web\\Validation\\Profile\\GoogleSitemapValidator', 'Maatify\\Seo\\Web\\Validation\\Input\\Sitemap\\SitemapValidationDocumentDTO', 'document');
-stack5AssertProfileSignature('Google Image profile signature', 'Maatify\\Seo\\Web\\Validation\\Profile\\GoogleImageSitemapValidator', 'Maatify\\Seo\\Web\\Validation\\Input\\Sitemap\\SitemapValidationDocumentDTO', 'document');
-stack5AssertProfileSignature('Google Video profile signature', 'Maatify\\Seo\\Web\\Validation\\Profile\\GoogleVideoSitemapValidator', 'Maatify\\Seo\\Web\\Validation\\Input\\Sitemap\\SitemapValidationDocumentDTO', 'document');
-stack5AssertProfileSignature('Google News profile signature', 'Maatify\\Seo\\Web\\Validation\\Profile\\GoogleNewsSitemapValidator', 'Maatify\\Seo\\Web\\Validation\\Input\\Sitemap\\SitemapValidationDocumentDTO', 'document');
+stack5AssertProfileSignature('RFC 9309 profile signature', 'Maatify\\Seo\\Validation\\Service\\Rfc9309RobotsValidator', 'Maatify\\Seo\\Validation\\DTO\\RobotsTxtValidationInputDTO');
+stack5AssertProfileSignature('Google robots.txt profile signature', 'Maatify\\Seo\\Validation\\Service\\GoogleRobotsTxtValidator', 'Maatify\\Seo\\Validation\\DTO\\RobotsTxtValidationInputDTO');
+stack5AssertProfileSignature('Google robots meta profile signature', 'Maatify\\Seo\\Validation\\Service\\GoogleRobotsMetaValidator', 'Maatify\\Seo\\Validation\\DTO\\RobotsMetaValidationInputDTO');
+stack5AssertProfileSignature('Sitemap protocol profile signature', 'Maatify\\Seo\\Validation\\Service\\SitemapProtocolValidator', 'Maatify\\Seo\\Validation\\DTO\\SitemapValidationDocumentDTO', 'document');
+stack5AssertProfileSignature('Google Sitemap profile signature', 'Maatify\\Seo\\Validation\\Service\\GoogleSitemapValidator', 'Maatify\\Seo\\Validation\\DTO\\SitemapValidationDocumentDTO', 'document');
+stack5AssertProfileSignature('Google Image profile signature', 'Maatify\\Seo\\Validation\\Service\\GoogleImageSitemapValidator', 'Maatify\\Seo\\Validation\\DTO\\SitemapValidationDocumentDTO', 'document');
+stack5AssertProfileSignature('Google Video profile signature', 'Maatify\\Seo\\Validation\\Service\\GoogleVideoSitemapValidator', 'Maatify\\Seo\\Validation\\DTO\\SitemapValidationDocumentDTO', 'document');
+stack5AssertProfileSignature('Google News profile signature', 'Maatify\\Seo\\Validation\\Service\\GoogleNewsSitemapValidator', 'Maatify\\Seo\\Validation\\DTO\\SitemapValidationDocumentDTO', 'document');
 
 // 2. Legacy result identity for array/object input and custom options.
 $arrayMeta = stack5ValidMeta(['openGraph' => ['title' => 'OG title']]);
