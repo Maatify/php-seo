@@ -24,7 +24,7 @@ Use PHP 8.2 or newer with `ext-json`, `ext-pdo`, and `ext-xmlwriter`, Composer 2
 
 ## Local Verification
 
-Run the non-mutating security audit, PHP syntax check, PHPStan, standalone test suite, workflow lint, and whitespace check:
+Run the non-mutating security audit, PHP syntax check, formatting check, PHPStan, standalone test suite, workflow lint, and whitespace check:
 
 ```bash
 set -euo pipefail
@@ -35,6 +35,7 @@ while IFS= read -r -d '' file; do
   php -l "$file"
 done < <(find src tests examples consumer-harness -type f -name '*.php' -print0 | sort -z)
 
+composer format:check
 vendor/bin/phpstan analyse
 find tests \
   -type f \
