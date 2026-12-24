@@ -83,7 +83,8 @@ foreach ([
     '- docs/roadmap/ROADMAP.md',
     '- active proposals only',
     'Governance',
-    '- docs/php-engineering-standards/**',
+    '- https://github.com/Maatify/php-seo/tree/main/docs/php-engineering-standards',
+    '- https://github.com/Maatify/php-seo/blob/main/docs/decisions/DECISIONS_INDEX.md',
 ] as $needle) {
     stack8AssertContains("docs index contains {$needle}", $docsIndex, $needle);
 }

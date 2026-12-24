@@ -1,0 +1,7 @@
+# Repository-development governance assets stay in Git but are not shipped in
+# distributed package archives.
+/.agents export-ignore
+/.gitattributes export-ignore
+/AGENTS.md export-ignore
+/docs/decisions export-ignore
+/docs/php-engineering-standards export-ignore

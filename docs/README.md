@@ -27,9 +27,9 @@ Future planning
 - docs/roadmap/ROADMAP.md
 - active proposals only
 
-Governance
-- docs/php-engineering-standards/**
-- docs/decisions/DECISIONS_INDEX.md
+Governance (repository only, not included in package archives)
+- https://github.com/Maatify/php-seo/tree/main/docs/php-engineering-standards
+- https://github.com/Maatify/php-seo/blob/main/docs/decisions/DECISIONS_INDEX.md
 ```
 
 ## Reading paths
