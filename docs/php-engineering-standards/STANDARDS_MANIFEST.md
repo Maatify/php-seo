@@ -81,5 +81,5 @@ Lifecycle and Public Contract Evolution, giving 13 unique candidates.
 
 All 13 candidates pass Stage 2. External Provider Verification applies because
 SEO implements provider-specific response mapping and failure semantics under
-`src/Web/Indexing/SearchConsole` and `src/Web/MerchantCenter`. The Host still
+`src/SearchConsole` and `src/MerchantCenter`. The Host still
 owns HTTP transport, OAuth, and credentials.

@@ -36,6 +36,29 @@ sort($expectedDirectories);
 topologyAssertSame('src/ holds only the declared capabilities and package-wide responsibilities', $expectedDirectories, $directories);
 topologyAssertSame('no PHP file sits directly under src/', [], glob($root . '/src/*.php'));
 
+// Canonical responsibility vocabulary; Management/ groups responsibilities of its owning capability.
+$responsibilities = [
+    'Adapter', 'Builder', 'Command', 'Config', 'Contract', 'Criteria', 'DTO', 'Enum', 'Exception', 'Facade',
+    'Factory', 'Mapper', 'Repository', 'Service', 'ValueObject',
+];
+foreach ($capabilities as $capability) {
+    foreach ([$capability, $capability . '/Management'] as $owner) {
+        topologyAssertSame('no PHP file sits directly under ' . $owner, [], glob($root . '/src/' . $owner . '/*.php'));
+        $allowed = $owner === $capability ? [...$responsibilities, 'Management'] : $responsibilities;
+        $children = array_map(basename(...), glob($root . '/src/' . $owner . '/*', GLOB_ONLYDIR) ?: []);
+        topologyAssertSame('only canonical responsibilities under ' . $owner, [], array_values(array_diff($children, $allowed)));
+    }
+}
+
+$remaining = $declaredUses;
+while ($remaining !== []) {
+    $independent = array_filter($remaining, static fn(array $uses): bool => array_intersect($uses, array_keys($remaining)) === []);
+    if ($independent === []) {
+        throw new RuntimeException('Declared dependencies contain a cycle among: ' . implode(', ', array_keys($remaining)) . '.');
+    }
+    $remaining = array_diff_key($remaining, $independent);
+}
+
 $actualUses = array_fill_keys($capabilities, []);
 $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/src', FilesystemIterator::SKIP_DOTS));
 foreach ($files as $file) {
@@ -49,11 +72,15 @@ foreach ($files as $file) {
         1,
         preg_match('/^namespace ' . preg_quote('Maatify\\Seo\\' . str_replace('/', '\\', dirname($relative)), '/') . ';$/m', $source),
     );
+    topologyAssertSame('no grouped package import, which would hide a dependency: ' . $relative, 0, preg_match('/^use\s+Maatify\\\\Seo\\\\\s*\{/m', $source));
     $capability = explode('/', $relative)[0];
+    preg_match_all('/Maatify\\\\Seo\\\\(\w+)/', $source, $matches);
+    if (in_array($capability, ['Contract', 'Exception'], true)) {
+        topologyAssertSame('package-wide type depends on no capability: ' . $relative, [], array_values(array_intersect($matches[1], $capabilities)));
+    }
     if (!isset($actualUses[$capability])) {
         continue;
     }
-    preg_match_all('/Maatify\\\\Seo\\\\(\w+)/', $source, $matches);
     foreach ($matches[1] as $used) {
         if ($used !== $capability && !in_array($used, ['Contract', 'Exception'], true)) {
             $actualUses[$capability][$used] = $used;

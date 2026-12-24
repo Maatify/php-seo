@@ -55,7 +55,7 @@ validators, and Admin utilities available.
 ## Possible Architecture
 
 If approved for implementation, the optional layer could sit above the current
-`Shared`, `Admin`, and `Web` services. It could accept package DTOs or mapped
+capability services. It could accept package DTOs or mapped
 Host values, coordinate existing operations, and return typed results for the
 Host to present or persist. Its design must preserve the current PDO repository
 and package-owned schema contracts where those are used; it must not require a
