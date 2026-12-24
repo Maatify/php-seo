@@ -1,0 +1,15 @@
+# Repository-development governance assets stay in Git but are not shipped in
+# distributed package archives.
+/.agents export-ignore
+/.gitattributes export-ignore
+/AGENTS.md export-ignore
+/docs/decisions export-ignore
+/docs/php-engineering-standards export-ignore
+
+# Local files that `composer archive` would otherwise pick up from a working
+# directory, because it does not apply .gitignore.
+/composer.lock export-ignore
+/vendor export-ignore
+.DS_Store export-ignore
+.idea export-ignore
+.vscode export-ignore
