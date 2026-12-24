@@ -12,6 +12,7 @@ use Maatify\Seo\Metadata\Service\MetaGeneratorService;
 use Maatify\Seo\SeoOverride\Service\SeoOverrideCommandService;
 use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
 use Maatify\Seo\Metadata\Mapper\MetaTagsHtmlRenderer;
+
 require __DIR__ . '/vendor/autoload.php';
 
 function consumerHarnessAssertSame(mixed $expected, mixed $actual, string $message): void

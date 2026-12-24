@@ -10,9 +10,7 @@ use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
 
 final readonly class SeoOverrideQueryService
 {
-    public function __construct(private SeoOverrideRepositoryInterface $repository)
-    {
-    }
+    public function __construct(private SeoOverrideRepositoryInterface $repository) {}
 
     public function getById(int $id): SeoOverrideDTO
     {

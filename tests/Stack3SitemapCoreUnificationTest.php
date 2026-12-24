@@ -166,15 +166,18 @@ stack3AssertTrue('extended URL output has all conditional namespaces in canonica
 foreach (['<xhtml:link', '<image:image>', '<video:video>', '<news:news>'] as $element) {
     stack3AssertTrue('extended URL output contains ' . $element, str_contains($rendererXml, $element));
 }
-stack3AssertTrue('canonical child order is alternates, images, videos, news',
+stack3AssertTrue(
+    'canonical child order is alternates, images, videos, news',
     strpos($rendererXml, '<xhtml:link') < strpos($rendererXml, '<image:image')
     && strpos($rendererXml, '<image:image') < strpos($rendererXml, '<video:video')
     && strpos($rendererXml, '<video:video') < strpos($rendererXml, '<news:news'),
 );
-stack3AssertTrue('multiple News DTOs preserve deterministic order',
+stack3AssertTrue(
+    'multiple News DTOs preserve deterministic order',
     strpos($rendererXml, '<news:title>First story &amp; more</news:title>') < strpos($rendererXml, '<news:title>ثاني خبر &lt;مميز&gt;</news:title>'),
 );
-stack3AssertTrue('XMLWriter escapes Unicode and XML special characters',
+stack3AssertTrue(
+    'XMLWriter escapes Unicode and XML special characters',
     str_contains($rendererXml, '<image:title>صورة &amp; &lt;featured&gt;</image:title>')
     && str_contains($rendererXml, '<video:title>Video &lt;main&gt;</video:title>')
     && str_contains($rendererXml, '<video:player_loc>https://example.com/player?id=1</video:player_loc>'),

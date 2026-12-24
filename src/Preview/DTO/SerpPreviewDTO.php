@@ -16,8 +16,7 @@ final readonly class SerpPreviewDTO implements \JsonSerializable
         public array $warnings = [],
         public ?int $score = null,
         public ?string $status = null,
-    ) {
-    }
+    ) {}
 
     /** @return array{title:string, description:?string, url:?string, display_url:?string, robots:string, warnings:list<string>, score:?int, status:?string} */
     public function toArray(): array

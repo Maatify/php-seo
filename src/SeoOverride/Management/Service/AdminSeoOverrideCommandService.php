@@ -12,9 +12,7 @@ use Maatify\Seo\SeoOverride\Service\SeoOverrideCommandService;
 
 final readonly class AdminSeoOverrideCommandService
 {
-    public function __construct(private SeoOverrideCommandService $commandService)
-    {
-    }
+    public function __construct(private SeoOverrideCommandService $commandService) {}
 
     public function create(AdminCreateSeoOverrideCommand $command): int
     {

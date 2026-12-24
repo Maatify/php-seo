@@ -16,6 +16,5 @@ final readonly class MerchantCenterDestinationStatusDTO
         public array $approvedCountries,
         public array $pendingCountries,
         public array $disapprovedCountries,
-    ) {
-    }
+    ) {}
 }

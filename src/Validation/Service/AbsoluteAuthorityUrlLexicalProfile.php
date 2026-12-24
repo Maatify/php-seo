@@ -212,7 +212,7 @@ final class AbsoluteAuthorityUrlLexicalProfile
     {
         return self::matches(
             $userinfo,
-            "A-Za-z0-9\\-._~!$&'()*+,;=:"
+            "A-Za-z0-9\\-._~!$&'()*+,;=:",
         );
     }
 
@@ -220,7 +220,7 @@ final class AbsoluteAuthorityUrlLexicalProfile
     {
         return $host !== '' && self::matches(
             $host,
-            "A-Za-z0-9\\-._~!$&'()*+,;="
+            "A-Za-z0-9\\-._~!$&'()*+,;=",
         );
     }
 
@@ -228,7 +228,7 @@ final class AbsoluteAuthorityUrlLexicalProfile
     {
         return self::matchesAsciiAndPercent(
             $host,
-            "A-Za-z0-9:._~!$&'()*+,;=\\-"
+            "A-Za-z0-9:._~!$&'()*+,;=\\-",
         );
     }
 
@@ -236,7 +236,7 @@ final class AbsoluteAuthorityUrlLexicalProfile
     {
         return self::matches(
             $path,
-            "A-Za-z0-9\\-._~!$&'()*+,;=:@/"
+            "A-Za-z0-9\\-._~!$&'()*+,;=:@/",
         );
     }
 
@@ -244,7 +244,7 @@ final class AbsoluteAuthorityUrlLexicalProfile
     {
         return self::matches(
             $value,
-            "A-Za-z0-9\\-._~!$&'()*+,;=:@/?"
+            "A-Za-z0-9\\-._~!$&'()*+,;=:@/?",
         );
     }
 

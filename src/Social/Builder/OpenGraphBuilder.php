@@ -24,9 +24,7 @@ final class OpenGraphBuilder
     /** @var list<SocialImage> */
     private array $images = [];
 
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     public function setTitle(string $title): static
     {

@@ -130,12 +130,12 @@ assertSameValue13B('full product schema', [
 assertSameValue13B(
     'single image remains a string',
     'https://example.com/image.jpg',
-    (new ProductJsonLdBuilder())->setImage('https://example.com/image.jpg')->get('image')
+    (new ProductJsonLdBuilder())->setImage('https://example.com/image.jpg')->get('image'),
 );
 assertSameValue13B(
     'toJson can encode product schema',
     '{"@context":"https://schema.org","@type":"Product","name":"Maatify Demo Product"}',
-    (new ProductJsonLdBuilder())->setName('Maatify Demo Product')->toJson(JSON_UNESCAPED_SLASHES)
+    (new ProductJsonLdBuilder())->setName('Maatify Demo Product')->toJson(JSON_UNESCAPED_SLASHES),
 );
 
 $productFields = (new ProductJsonLdBuilder())
@@ -165,7 +165,7 @@ assertSameValue13B(
         'price' => '19.99',
         'priceCurrency' => 'USD',
     ],
-    (new ProductJsonLdBuilder())->setOffers($typedOffer)->toArray()['offers']
+    (new ProductJsonLdBuilder())->setOffers($typedOffer)->toArray()['offers'],
 );
 assertSameValue13B(
     'setOffers accepts a single raw associative array',
@@ -176,7 +176,7 @@ assertSameValue13B(
     (new ProductJsonLdBuilder())->setOffers([
         '@type' => 'Offer',
         'price' => '29.99',
-    ])->toArray()['offers']
+    ])->toArray()['offers'],
 );
 assertSameValue13B(
     'setOffers flattens a numeric list argument',
@@ -199,7 +199,7 @@ assertSameValue13B(
             '@type' => 'Offer',
             'price' => '20.00',
         ],
-    ])->toArray()['offers']
+    ])->toArray()['offers'],
 );
 
 $builder1 = (new OfferJsonLdBuilder())->setPrice('31.00');
@@ -217,7 +217,7 @@ assertSameValue13B(
             'price' => '32.00',
         ],
     ],
-    (new ProductJsonLdBuilder())->setOffers([$builder1, $builder2])->toArray()['offers']
+    (new ProductJsonLdBuilder())->setOffers([$builder1, $builder2])->toArray()['offers'],
 );
 
 $variadicOffers = (new ProductJsonLdBuilder())->setOffers(
@@ -282,7 +282,7 @@ assertSameValue13B(
     (new ProductJsonLdBuilder())->addOffer([
         '@type' => 'Offer',
         'price' => '5.00',
-    ])->toArray()['offers']
+    ])->toArray()['offers'],
 );
 assertSameValue13B(
     'addOffer converts an object to a list',
@@ -299,7 +299,7 @@ assertSameValue13B(
     (new ProductJsonLdBuilder())
         ->addOffer(['@type' => 'Offer', 'price' => '5.00'])
         ->addOffer(['@type' => 'Offer', 'price' => '6.00'])
-        ->toArray()['offers']
+        ->toArray()['offers'],
 );
 assertSameValue13B(
     'addOffer appends to an existing list',
@@ -323,7 +323,7 @@ assertSameValue13B(
             ['@type' => 'Offer', 'price' => '6.00'],
         ])
         ->addOffer(['@type' => 'Offer', 'price' => '7.00'])
-        ->toArray()['offers']
+        ->toArray()['offers'],
 );
 
 $legacyChain = (new ProductJsonLdBuilder())
@@ -352,7 +352,7 @@ assertSameValue13B(
         ->setCurrency('USD')
         ->setPrice('10.00')
         ->setOffers(['@type' => 'Offer', 'price' => '99.99'])
-        ->toArray()['offers']
+        ->toArray()['offers'],
 );
 assertSameValue13B(
     'addOffer replaces a legacy implicit offer',
@@ -364,7 +364,7 @@ assertSameValue13B(
         ->setCurrency('USD')
         ->setPrice('10.00')
         ->addOffer(['@type' => 'Offer', 'price' => '88.88'])
-        ->toArray()['offers']
+        ->toArray()['offers'],
 );
 
 $setOffersThenLegacy = (new ProductJsonLdBuilder())->setOffers(['@type' => 'Offer']);
@@ -387,7 +387,7 @@ assertSameValue13B(
     (new ProductJsonLdBuilder())
         ->set('offers', ['@type' => 'Offer', 'priceCurrency' => 'USD'])
         ->setPrice('19.99')
-        ->toArray()['offers']
+        ->toArray()['offers'],
 );
 assertSameValue13B(
     'remove offers resets explicit state',
@@ -399,7 +399,7 @@ assertSameValue13B(
         ->setOffers(['@type' => 'Offer', 'price' => 99])
         ->remove('offers')
         ->setPrice(10)
-        ->toArray()['offers']
+        ->toArray()['offers'],
 );
 
 echo "Phase 13B product JSON-LD builder tests passed.\n";

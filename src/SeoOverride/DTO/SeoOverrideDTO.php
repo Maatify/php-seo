@@ -16,8 +16,7 @@ final readonly class SeoOverrideDTO implements \JsonSerializable
         public string $createdAt,
         public string $updatedAt,
         public ?string $deletedAt,
-    ) {
-    }
+    ) {}
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

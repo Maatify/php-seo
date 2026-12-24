@@ -9,8 +9,7 @@ final readonly class SearchConsoleRichResultIssueDTO implements \JsonSerializabl
     public function __construct(
         public string $issueMessage,
         public string $severity,
-    ) {
-    }
+    ) {}
 
     /** @return array{issue_message: string, severity: string} */
     public function jsonSerialize(): array

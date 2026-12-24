@@ -16,8 +16,7 @@ final readonly class SearchConsoleInspectionService
     public function __construct(
         private SearchConsoleTransportInterface $transport,
         private SearchConsoleResponseMapper $responseMapper,
-    ) {
-    }
+    ) {}
 
     public function inspect(SearchConsoleInspectionRequestDTO $request): SearchConsoleInspectionResultDTO
     {

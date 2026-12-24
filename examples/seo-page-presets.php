@@ -19,7 +19,7 @@ $genericPreset = SeoPagePresetFactory::generic(
         'imageUrl' => 'https://example.com/logo.png',
         'siteName' => 'MySite',
         'locale' => 'en_US',
-    ]
+    ],
 );
 
 echo "Title: " . $genericPreset->metaTags->title . "\n";
@@ -45,7 +45,7 @@ $productPreset = EcommerceSeoPresetFactory::productDetail(
         'canonicalUrl' => 'https://example.com/product/tshirt',
         'imageUrl' => 'https://example.com/tshirt.png',
         'siteName' => 'MySite',
-    ]
+    ],
 );
 
 echo "Title: " . $productPreset->metaTags->title . "\n";
@@ -68,7 +68,7 @@ $articlePreset = ContentSeoPresetFactory::article(
     ],
     [
         'canonicalUrl' => 'https://example.com/blog/how-to-write-code',
-    ]
+    ],
 );
 
 echo "Title: " . $articlePreset->metaTags->title . "\n";
@@ -89,12 +89,12 @@ $localBusinessPreset = LocalBusinessSeoPresetFactory::businessHome(
             'addressLocality' => 'Anytown',
             'addressRegion' => 'CA',
             'postalCode' => '12345',
-            'addressCountry' => 'US'
-        ]
+            'addressCountry' => 'US',
+        ],
     ],
     [
         'canonicalUrl' => 'https://example.com/',
-    ]
+    ],
 );
 
 echo "Title: " . $localBusinessPreset->metaTags->title . "\n";

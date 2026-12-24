@@ -11,9 +11,7 @@ use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
 
 final readonly class SeoOverrideCommandService
 {
-    public function __construct(private SeoOverrideRepositoryInterface $repository)
-    {
-    }
+    public function __construct(private SeoOverrideRepositoryInterface $repository) {}
 
     public function create(CreateSeoOverrideCommand $command): int
     {

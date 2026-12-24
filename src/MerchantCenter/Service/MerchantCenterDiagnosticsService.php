@@ -18,8 +18,7 @@ final readonly class MerchantCenterDiagnosticsService
     public function __construct(
         private MerchantCenterTransportInterface $transport,
         private MerchantCenterResponseMapper $responseMapper,
-    ) {
-    }
+    ) {}
 
     public function getProductDiagnostics(
         MerchantCenterProductRequestDTO $request,

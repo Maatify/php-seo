@@ -14,6 +14,5 @@ final readonly class SitemapVideoValidationInputDTO
         public ?string $playerLoc = null,
         public ?int $duration = null,
         public ?string $publicationDate = null,
-    ) {
-    }
+    ) {}
 }

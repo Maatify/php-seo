@@ -118,7 +118,7 @@ $rfcResult = $rfcValidator->validate(new RobotsTxtValidationInputDTO(
     . "Disallow: */private\n"
     . "Disallow: no-slash\n"
     . "User-agent: Googlebot-2\n"
-    . "Disallow: /valid\n"
+    . "Disallow: /valid\n",
 ));
 stack2AssertDiagnostics('RFC path/product diagnostics', $rfcResult, [
     [
@@ -179,13 +179,13 @@ $syntacticWhitespaceRfcResult = $rfcValidator->validate(new RobotsTxtValidationI
     "User-agent:\tBot\t\n"
     . "Allow:\t/path\n"
     . "Disallow:\t\n"
-    . "Allow: /path\t# comment\n"
+    . "Allow: /path\t# comment\n",
 ));
 stack2AssertDiagnostics('RFC SP/HTAB syntactic whitespace', $syntacticWhitespaceRfcResult, []);
 
 $internalTabRfcResult = $rfcValidator->validate(new RobotsTxtValidationInputDTO(
     "User-agent: ta\tb\n"
-    . "Disallow: /pa\tth\n"
+    . "Disallow: /pa\tth\n",
 ));
 stack2AssertDiagnostics('RFC internal HTAB control diagnostics', $internalTabRfcResult, [
     [
@@ -212,7 +212,7 @@ $googleValidator = new GoogleRobotsTxtValidator();
 $googleSyntacticWhitespace = $googleValidator->validate(new RobotsTxtValidationInputDTO(
     "User-agent:\tBot\t\n"
     . "Allow:\t/path\n"
-    . "Disallow:\t\n"
+    . "Disallow:\t\n",
 ));
 stack2AssertDiagnostics('Google ignores RFC syntactic HTAB around values', $googleSyntacticWhitespace, []);
 
@@ -275,7 +275,7 @@ $googleRulesAndSitemaps = $googleValidator->validate(new RobotsTxtValidationInpu
     . "Sitemap: https://example.com/path#fragment\n"
     . "Sitemap: data:text/plain,robots\n"
     . "Sitemap:   \n"
-    . "Sitemap: https://example.com/a b\n"
+    . "Sitemap: https://example.com/a b\n",
 ));
 stack2AssertDiagnostics('Google path and Sitemap contracts', $googleRulesAndSitemaps, [
     [
@@ -335,7 +335,7 @@ stack2AssertDiagnostics('Google path and Sitemap contracts', $googleRulesAndSite
 ]);
 
 $googleLocalhostSitemap = $googleValidator->validate(new RobotsTxtValidationInputDTO(
-    "Sitemap: https://localhost/sitemap.xml\n"
+    "Sitemap: https://localhost/sitemap.xml\n",
 ));
 stack2AssertDiagnostics('Google localhost Sitemap is lexical-only', $googleLocalhostSitemap, []);
 
@@ -354,7 +354,7 @@ $googleSitemapMatrix = $googleValidator->validate(new RobotsTxtValidationInputDT
     . "Sitemap: https://example.com/sitemap.xml#fragment\n"
     . "Sitemap: https://example.com:abc/sitemap.xml\n"
     . "Sitemap: https://example.com:65536/sitemap.xml\n"
-    . "Sitemap:\n"
+    . "Sitemap:\n",
 ));
 stack2AssertDiagnostics('Google Sitemap absolute-authority matrix', $googleSitemapMatrix, [
     [

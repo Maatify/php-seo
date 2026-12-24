@@ -18,13 +18,28 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    public function setName(string $name): static { return $this->set('name', $name); }
-    public function setUrl(string $url): static { return $this->set('url', $url); }
+    public function setName(string $name): static
+    {
+        return $this->set('name', $name);
+    }
+    public function setUrl(string $url): static
+    {
+        return $this->set('url', $url);
+    }
     /** @param string|array<int, string>|array<string, mixed> $image */
-    public function setImage(string|array $image): static { return $this->set('image', $image); }
-    public function setDescription(string $description): static { return $this->set('description', $description); }
+    public function setImage(string|array $image): static
+    {
+        return $this->set('image', $image);
+    }
+    public function setDescription(string $description): static
+    {
+        return $this->set('description', $description);
+    }
     /** @param string|array<string, mixed> $director */
-    public function setDirector(string|array $director): static { return $this->set('director', $this->normalizeTypedValue($director, 'Person', 'name')); }
+    public function setDirector(string|array $director): static
+    {
+        return $this->set('director', $this->normalizeTypedValue($director, 'Person', 'name'));
+    }
     /** @param array<int, string|array<string, mixed>> $actors */
     public function setActors(array $actors): static
     {
@@ -37,15 +52,33 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('actor', $normalizedActors);
     }
     /** @param string|array<string, mixed> $actor */
-    public function addActor(string|array $actor): static { return $this->appendValue('actor', $this->normalizePerson($actor)); }
+    public function addActor(string|array $actor): static
+    {
+        return $this->appendValue('actor', $this->normalizePerson($actor));
+    }
     /** @param string|array<string, mixed> $productionCompany */
-    public function setProductionCompany(string|array $productionCompany): static { return $this->set('productionCompany', $this->normalizeTypedValue($productionCompany, 'Organization', 'name')); }
-    public function setDatePublished(string $datePublished): static { return $this->set('datePublished', $datePublished); }
-    public function setDuration(string $duration): static { return $this->set('duration', $duration); }
+    public function setProductionCompany(string|array $productionCompany): static
+    {
+        return $this->set('productionCompany', $this->normalizeTypedValue($productionCompany, 'Organization', 'name'));
+    }
+    public function setDatePublished(string $datePublished): static
+    {
+        return $this->set('datePublished', $datePublished);
+    }
+    public function setDuration(string $duration): static
+    {
+        return $this->set('duration', $duration);
+    }
     /** @param string|array<int, string> $genre */
-    public function setGenre(string|array $genre): static { return $this->set('genre', $genre); }
+    public function setGenre(string|array $genre): static
+    {
+        return $this->set('genre', $genre);
+    }
     /** @param array<string, mixed> $aggregateRating */
-    public function setAggregateRating(array $aggregateRating): static { return $this->set('aggregateRating', $this->defaultTypedValue($aggregateRating, 'AggregateRating')); }
+    public function setAggregateRating(array $aggregateRating): static
+    {
+        return $this->set('aggregateRating', $this->defaultTypedValue($aggregateRating, 'AggregateRating'));
+    }
 
     /**
      * @param string|array<string, mixed> $person

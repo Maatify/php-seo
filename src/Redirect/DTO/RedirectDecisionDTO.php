@@ -13,8 +13,7 @@ final readonly class RedirectDecisionDTO implements \JsonSerializable
         public ?string $targetEntityId,
         public ?string $targetUrl,
         public ?RedirectDTO $redirect,
-    ) {
-    }
+    ) {}
 
     public static function noRedirect(): self
     {

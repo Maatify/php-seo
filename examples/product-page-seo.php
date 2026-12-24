@@ -68,7 +68,7 @@ $productSchema = new ProductSchemaDTO(
                 'name' => 'Example.com',
             ],
         ],
-    ]
+    ],
 );
 
 $renderer = new SeoHeadHtmlRenderer();

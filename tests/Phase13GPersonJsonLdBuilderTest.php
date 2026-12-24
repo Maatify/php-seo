@@ -126,7 +126,7 @@ $builder->setPostalAddress(
     'Anytown',
     'CA',
     '90210',
-    'USA'
+    'USA',
 );
 $data = $builder->toArray();
 testPhase13GPersonJsonLdBuilderTestAssertSameValue('PostalAddress', phase13GArrayField($data, 'address')['@type'] ?? null, 'setPostalAddress should set @type PostalAddress');
@@ -139,7 +139,7 @@ testPhase13GPersonJsonLdBuilderTestAssertSameValue('USA', phase13GArrayField($da
 // Partial postal address
 $builder->setPostalAddress(
     addressLocality: 'City',
-    addressCountry: 'Country'
+    addressCountry: 'Country',
 );
 $data = $builder->toArray();
 testPhase13GPersonJsonLdBuilderTestAssertSameValue('PostalAddress', phase13GArrayField($data, 'address')['@type'] ?? null, 'setPostalAddress should set @type PostalAddress');

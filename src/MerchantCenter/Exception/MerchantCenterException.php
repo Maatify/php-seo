@@ -7,6 +7,4 @@ namespace Maatify\Seo\MerchantCenter\Exception;
 use Maatify\Exceptions\Exception\MaatifyException;
 use Maatify\Seo\Exception\SeoExceptionInterface;
 
-abstract class MerchantCenterException extends MaatifyException implements SeoExceptionInterface
-{
-}
+abstract class MerchantCenterException extends MaatifyException implements SeoExceptionInterface {}

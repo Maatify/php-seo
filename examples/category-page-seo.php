@@ -41,15 +41,15 @@ $breadcrumbSchema = [
             '@type' => 'ListItem',
             'position' => 1,
             'name' => 'Home',
-            'item' => 'https://example.com'
+            'item' => 'https://example.com',
         ],
         [
             '@type' => 'ListItem',
             'position' => 2,
             'name' => 'Widgets',
-            'item' => 'https://example.com/widgets'
-        ]
-    ]
+            'item' => 'https://example.com/widgets',
+        ],
+    ],
 ];
 
 $itemListSchema = [
@@ -59,14 +59,14 @@ $itemListSchema = [
         [
             '@type' => 'ListItem',
             'position' => 1,
-            'url' => 'https://example.com/products/super-widget-pro'
+            'url' => 'https://example.com/products/super-widget-pro',
         ],
         [
             '@type' => 'ListItem',
             'position' => 2,
-            'url' => 'https://example.com/products/basic-widget'
-        ]
-    ]
+            'url' => 'https://example.com/products/basic-widget',
+        ],
+    ],
 ];
 
 $builder = (new FluentSeoBuilder())

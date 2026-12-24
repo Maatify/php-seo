@@ -11,8 +11,7 @@ final readonly class JsonLdSchemaDTO implements \JsonSerializable
      */
     public function __construct(
         private array $schema,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string, mixed>

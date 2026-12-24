@@ -11,9 +11,7 @@ use Maatify\Seo\Redirect\Repository\RedirectRepositoryInterface;
 
 final readonly class RedirectCommandService
 {
-    public function __construct(private RedirectRepositoryInterface $repository)
-    {
-    }
+    public function __construct(private RedirectRepositoryInterface $repository) {}
 
     public function create(CreateRedirectCommand $command): int
     {

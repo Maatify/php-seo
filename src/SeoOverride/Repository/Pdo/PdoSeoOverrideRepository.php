@@ -101,7 +101,7 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
 
         /** @var list<array<string, mixed>> $rows */
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        return array_map(static fn (array $row): SeoOverrideDTO => self::hydrate($row), $rows);
+        return array_map(static fn(array $row): SeoOverrideDTO => self::hydrate($row), $rows);
     }
 
     public function softDelete(int $id): bool
@@ -127,9 +127,21 @@ final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryIn
     }
 
     /** @param array<string, mixed> $row */
-    private static function stringValue(array $row, string $key): string { $value = $row[$key] ?? null; return is_string($value) ? $value : (is_int($value) ? (string) $value : ''); }
+    private static function stringValue(array $row, string $key): string
+    {
+        $value = $row[$key] ?? null;
+        return is_string($value) ? $value : (is_int($value) ? (string) $value : '');
+    }
     /** @param array<string, mixed> $row */
-    private static function nullableStringValue(array $row, string $key): ?string { $value = $row[$key] ?? null; return is_string($value) ? $value : null; }
+    private static function nullableStringValue(array $row, string $key): ?string
+    {
+        $value = $row[$key] ?? null;
+        return is_string($value) ? $value : null;
+    }
     /** @param array<string, mixed> $row */
-    private static function intValue(array $row, string $key): int { $value = $row[$key] ?? null; return is_int($value) ? $value : (is_string($value) && ctype_digit($value) ? (int) $value : 0); }
+    private static function intValue(array $row, string $key): int
+    {
+        $value = $row[$key] ?? null;
+        return is_int($value) ? $value : (is_string($value) && ctype_digit($value) ? (int) $value : 0);
+    }
 }

@@ -13,7 +13,10 @@ function phase14DIsInstanceOf(mixed $value, string $class): bool
     return $value instanceof $class;
 }
 
-final class Phase14DTestFailureCounter { public static int $count = 0; }
+final class Phase14DTestFailureCounter
+{
+    public static int $count = 0;
+}
 
 function testPhase14DSocialImageFactoryTestAssertSameValue(mixed $expected, mixed $actual, string $message): void
 {

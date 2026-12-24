@@ -8,9 +8,7 @@ use Maatify\Seo\Social\ValueObject\SocialImage;
 
 final class SocialImageFactory
 {
-    private function __construct()
-    {
-    }
+    private function __construct() {}
 
     public static function fromUrl(string $url): SocialImage
     {
@@ -53,7 +51,7 @@ final class SocialImageFactory
             self::fromUrl($url)
                 ->setWidth($width)
                 ->setHeight($height),
-            $alt
+            $alt,
         );
     }
 
@@ -61,7 +59,7 @@ final class SocialImageFactory
     {
         return self::withOptionalAlt(
             self::fromUrl($url)->setSecureUrl($secureUrl),
-            $alt
+            $alt,
         );
     }
 
@@ -72,7 +70,7 @@ final class SocialImageFactory
                 ->setType($type)
                 ->setWidth($width)
                 ->setHeight($height),
-            $alt
+            $alt,
         );
     }
 

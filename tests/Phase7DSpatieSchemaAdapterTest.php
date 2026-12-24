@@ -79,9 +79,7 @@ final class FakeScriptSchema
     }
 }
 
-final class FakeInvalidSchema
-{
-}
+final class FakeInvalidSchema {}
 
 final class FakeEmptyArraySchema
 {

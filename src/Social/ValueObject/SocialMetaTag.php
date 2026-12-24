@@ -10,8 +10,7 @@ final readonly class SocialMetaTag
         private string $name,
         private string $content,
         private string $attribute = 'property',
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

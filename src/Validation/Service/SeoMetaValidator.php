@@ -161,7 +161,7 @@ final class SeoMetaValidator
             }
         }
 
-        $directives = array_values(array_filter($directives, static fn (string $directive): bool => $directive !== ''));
+        $directives = array_values(array_filter($directives, static fn(string $directive): bool => $directive !== ''));
         if (in_array('index', $directives, true) && in_array('noindex', $directives, true)) {
             $issues[] = self::issue('robots_index_conflict', 'warning', 'Robots directives include conflicting index values.', 'robots');
         }

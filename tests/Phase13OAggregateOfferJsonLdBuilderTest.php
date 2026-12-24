@@ -63,7 +63,7 @@ assertSameValue13OAggregateOffer(
     (new AggregateOfferJsonLdBuilder())->setOffers([
         '@type' => 'Offer',
         'price' => '19.99',
-    ])->toArray()['offers']
+    ])->toArray()['offers'],
 );
 
 $rawOfferWithContext = [
@@ -74,7 +74,7 @@ $rawOfferWithContext = [
 assertSameValue13OAggregateOffer(
     'setOffers preserves raw offer arrays',
     $rawOfferWithContext,
-    (new AggregateOfferJsonLdBuilder())->setOffers($rawOfferWithContext)->toArray()['offers']
+    (new AggregateOfferJsonLdBuilder())->setOffers($rawOfferWithContext)->toArray()['offers'],
 );
 
 $singleOfferBuilder = (new OfferJsonLdBuilder())->setPrice('17.99')->setPriceCurrency('USD');
@@ -85,7 +85,7 @@ assertSameValue13OAggregateOffer(
         'price' => '17.99',
         'priceCurrency' => 'USD',
     ],
-    (new AggregateOfferJsonLdBuilder())->setOffers($singleOfferBuilder)->toArray()['offers']
+    (new AggregateOfferJsonLdBuilder())->setOffers($singleOfferBuilder)->toArray()['offers'],
 );
 
 assertSameValue13OAggregateOffer(
@@ -96,7 +96,7 @@ assertSameValue13OAggregateOffer(
     ],
     (new AggregateOfferJsonLdBuilder())->setOffers([
         ['@type' => 'Offer', 'price' => '16.99'],
-    ])->toArray()['offers']
+    ])->toArray()['offers'],
 );
 
 assertSameValue13OAggregateOffer(
@@ -114,7 +114,7 @@ assertSameValue13OAggregateOffer(
     (new AggregateOfferJsonLdBuilder())->setOffers([
         ['@type' => 'Offer', 'price' => '10.00'],
         ['@type' => 'Offer', 'price' => '20.00'],
-    ])->toArray()['offers']
+    ])->toArray()['offers'],
 );
 
 $builderOne = (new OfferJsonLdBuilder())->setPrice('11.00');
@@ -131,7 +131,7 @@ assertSameValue13OAggregateOffer(
             'price' => '22.00',
         ],
     ],
-    (new AggregateOfferJsonLdBuilder())->setOffers([$builderOne, $builderTwo])->toArray()['offers']
+    (new AggregateOfferJsonLdBuilder())->setOffers([$builderOne, $builderTwo])->toArray()['offers'],
 );
 
 $variadicOne = (new OfferJsonLdBuilder())->setPrice('12.00');
@@ -148,7 +148,7 @@ assertSameValue13OAggregateOffer(
             'price' => '24.00',
         ],
     ],
-    (new AggregateOfferJsonLdBuilder())->setOffers($variadicOne, $variadicTwo)->toArray()['offers']
+    (new AggregateOfferJsonLdBuilder())->setOffers($variadicOne, $variadicTwo)->toArray()['offers'],
 );
 
 $mixedBuilder = (new OfferJsonLdBuilder())->setPrice('13.00');
@@ -167,7 +167,7 @@ assertSameValue13OAggregateOffer(
     (new AggregateOfferJsonLdBuilder())->setOffers(
         $mixedBuilder,
         ['@type' => 'Offer', 'price' => '26.00'],
-    )->toArray()['offers']
+    )->toArray()['offers'],
 );
 
 $emptyOffers = new AggregateOfferJsonLdBuilder();
@@ -217,7 +217,7 @@ assertSameValue13OAggregateOffer(
         '@type' => 'Offer',
         'price' => '8.00',
     ],
-    (new AggregateOfferJsonLdBuilder())->addOffer($nestedOffer)->toArray()['offers']
+    (new AggregateOfferJsonLdBuilder())->addOffer($nestedOffer)->toArray()['offers'],
 );
 
 $exactProduct = (new ProductJsonLdBuilder())
@@ -271,7 +271,7 @@ assertSameValue13OAggregateOffer('aggregate offer keeps properties with nested o
 assertSameValue13OAggregateOffer(
     'aggregate offer toJson preserves the root context contract',
     '{"@context":"https://schema.org","@type":"AggregateOffer","lowPrice":"10.00"}',
-    (new AggregateOfferJsonLdBuilder())->setLowPrice('10.00')->toJson(JSON_UNESCAPED_SLASHES)
+    (new AggregateOfferJsonLdBuilder())->setLowPrice('10.00')->toJson(JSON_UNESCAPED_SLASHES),
 );
 
 echo "Phase 13O AggregateOffer JSON-LD builder tests passed.\n";

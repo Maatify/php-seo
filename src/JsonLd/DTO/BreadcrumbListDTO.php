@@ -53,7 +53,7 @@ final readonly class BreadcrumbListDTO implements \IteratorAggregate, \JsonSeria
             '@context' => 'https://schema.org',
             '@type' => 'BreadcrumbList',
             'itemListElement' => array_map(
-                static fn (BreadcrumbItemDTO $item): array => $item->jsonSerialize(),
+                static fn(BreadcrumbItemDTO $item): array => $item->jsonSerialize(),
                 $this->items,
             ),
         ];

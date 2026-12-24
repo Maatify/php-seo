@@ -12,6 +12,5 @@ final readonly class SitemapImageValidationInputDTO
         public ?string $caption = null,
         public ?string $geoLocation = null,
         public ?string $license = null,
-    ) {
-    }
+    ) {}
 }

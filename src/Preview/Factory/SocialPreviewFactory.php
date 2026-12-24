@@ -43,10 +43,18 @@ final class SocialPreviewFactory
     private static function warnings(string $title, ?string $description, ?string $imageUrl, ?string $url): array
     {
         $warnings = [];
-        if (trim($title) === '') $warnings[] = 'Missing title.';
-        if ($description === null || trim($description) === '') $warnings[] = 'Missing description.';
-        if ($imageUrl === null || trim($imageUrl) === '') $warnings[] = 'Missing image URL.';
-        if ($url === null || trim($url) === '') $warnings[] = 'Missing URL.';
+        if (trim($title) === '') {
+            $warnings[] = 'Missing title.';
+        }
+        if ($description === null || trim($description) === '') {
+            $warnings[] = 'Missing description.';
+        }
+        if ($imageUrl === null || trim($imageUrl) === '') {
+            $warnings[] = 'Missing image URL.';
+        }
+        if ($url === null || trim($url) === '') {
+            $warnings[] = 'Missing URL.';
+        }
         return $warnings;
     }
 }

@@ -25,8 +25,7 @@ final readonly class SeoPageRenderService
         private SchemaGeneratorService $schemaGeneratorService,
         private ?RedirectManagerService $redirectManagerService = null,
         private ?SitemapGeneratorService $sitemapGeneratorService = null,
-    ) {
-    }
+    ) {}
 
     public function render(RenderSeoPageCommand $command): SeoPagePayloadDTO
     {

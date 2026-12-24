@@ -17,8 +17,7 @@ final readonly class SeoMetadataExportDTO implements \JsonSerializable
         public string $exportedAt,
         public array $seoOverrides = [],
         public array $redirects = [],
-    ) {
-    }
+    ) {}
 
     /** @return array{schema_version:string, exported_at:string, data:array{seo_overrides:list<array<string, mixed>>, redirects:list<array<string, mixed>>}} */
     public function toArray(): array

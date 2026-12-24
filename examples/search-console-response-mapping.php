@@ -13,9 +13,7 @@ use Maatify\Seo\SearchConsole\Contract\SearchConsoleTransportInterface;
 final class SampleSearchConsoleTransport implements SearchConsoleTransportInterface
 {
     /** @param array<string, mixed> $samplePayload */
-    public function __construct(private array $samplePayload)
-    {
-    }
+    public function __construct(private array $samplePayload) {}
 
     public function inspect(SearchConsoleInspectionRequestDTO $request): SearchConsoleTransportResponseDTO
     {

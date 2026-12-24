@@ -15,8 +15,7 @@ final readonly class MetaGeneratorService
     public function __construct(
         private SeoOverrideQueryService $overrideQueryService,
         private ?HostUrlGeneratorInterface $urlGenerator = null,
-    ) {
-    }
+    ) {}
 
     /**
      * Builds host-agnostic meta tags from host-provided defaults.

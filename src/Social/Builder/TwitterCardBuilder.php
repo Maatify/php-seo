@@ -32,9 +32,7 @@ final class TwitterCardBuilder
     private ?string $appIdGoogleplay = null;
     private ?string $appUrlGoogleplay = null;
 
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     public function setCard(string $card): static
     {

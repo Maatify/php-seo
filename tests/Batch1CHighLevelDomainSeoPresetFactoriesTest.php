@@ -11,10 +11,30 @@ use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
 use Maatify\Seo\Page\Factory\LocalBusinessSeoPresetFactory;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 
-final class Batch1CTestFailureCounter { public static int $count = 0; }
-function assertSame1C(mixed $expected, mixed $actual, string $message): void { if ($expected !== $actual) { Batch1CTestFailureCounter::$count++; echo "FAIL: $message\nExpected: " . print_r($expected, true) . "\nActual: " . print_r($actual, true) . "\n"; } }
-function assertTrue1C(bool $actual, string $message): void { assertSame1C(true, $actual, $message); }
-function assertThrowsSeo1C(callable $callback, string $message): void { try { $callback(); } catch (SeoInvalidArgumentException) { return; } Batch1CTestFailureCounter::$count++; echo "FAIL: $message\nExpected SeoInvalidArgumentException.\n"; }
+final class Batch1CTestFailureCounter
+{
+    public static int $count = 0;
+}
+function assertSame1C(mixed $expected, mixed $actual, string $message): void
+{
+    if ($expected !== $actual) {
+        Batch1CTestFailureCounter::$count++;
+        echo "FAIL: $message\nExpected: " . print_r($expected, true) . "\nActual: " . print_r($actual, true) . "\n";
+    }
+}
+function assertTrue1C(bool $actual, string $message): void
+{
+    assertSame1C(true, $actual, $message);
+}
+function assertThrowsSeo1C(callable $callback, string $message): void
+{
+    try {
+        $callback();
+    } catch (SeoInvalidArgumentException) {
+        return;
+    } Batch1CTestFailureCounter::$count++;
+    echo "FAIL: $message\nExpected SeoInvalidArgumentException.\n";
+}
 
 /** @return array<string, mixed> */
 function schema1C(SeoPagePresetOutputDTO $output, int $index): array
@@ -113,11 +133,14 @@ assertSame1C('https://example.com/shirts?page=2', $passThrough->canonicalUrl, 'O
 assertSame1C('BreadcrumbList', schema1C($passThrough, 1)['@type'], 'Options pass-through preserves breadcrumbs');
 assertTrue1C(str_contains($passThrough->socialHtml, '@jane'), 'Options pass-through preserves social preview options');
 
-assertThrowsSeo1C(static fn () => EcommerceSeoPresetFactory::productDetail('Bad', null, []), 'Product detail requires product name');
-assertThrowsSeo1C(static fn () => ContentSeoPresetFactory::article('Bad', null, ['datePublished' => '2026-07-04']), 'Article requires author');
-assertThrowsSeo1C(static fn () => ContentSeoPresetFactory::blogPost('Bad', null, ['author' => 'Jane']), 'Blog post requires datePublished');
-assertThrowsSeo1C(static fn () => LocalBusinessSeoPresetFactory::businessHome('Bad', null, ['name' => 'Business']), 'Local business requires URL/canonical or page schema data');
+assertThrowsSeo1C(static fn() => EcommerceSeoPresetFactory::productDetail('Bad', null, []), 'Product detail requires product name');
+assertThrowsSeo1C(static fn() => ContentSeoPresetFactory::article('Bad', null, ['datePublished' => '2026-07-04']), 'Article requires author');
+assertThrowsSeo1C(static fn() => ContentSeoPresetFactory::blogPost('Bad', null, ['author' => 'Jane']), 'Blog post requires datePublished');
+assertThrowsSeo1C(static fn() => LocalBusinessSeoPresetFactory::businessHome('Bad', null, ['name' => 'Business']), 'Local business requires URL/canonical or page schema data');
 assertTrue1C(!str_contains($home->html . $service->html . $contact->html, 'Illuminate\\') && !str_contains($home->html . $service->html . $contact->html, 'Symfony\\') && !str_contains($home->html . $service->html . $contact->html, 'Response'), 'Domain presets have no framework or HTTP coupling');
 
-if (Batch1CTestFailureCounter::$count > 0) { echo "FAILED with " . Batch1CTestFailureCounter::$count . " errors.\n"; exit(1); }
+if (Batch1CTestFailureCounter::$count > 0) {
+    echo "FAILED with " . Batch1CTestFailureCounter::$count . " errors.\n";
+    exit(1);
+}
 echo "SUCCESS: All tests passed.\n";

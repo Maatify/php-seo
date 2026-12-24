@@ -26,8 +26,7 @@ final readonly class SeoValidationBatchReportDTO implements \JsonSerializable
         public int $maxScore,
         public array $reports,
         public array $summary,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{is_valid: bool, is_healthy: bool, total_count: int, valid_count: int, invalid_count: int, healthy_count: int, unhealthy_count: int, error_count: int, warning_count: int, info_count: int, average_score: float, min_score: int, max_score: int, reports: list<array{is_valid: bool, is_healthy: bool, score: int, grade: string, error_count: int, warning_count: int, info_count: int, issues: list<array{code: string, severity: string, message: string, field: string|null}>, errors: list<array{code: string, severity: string, message: string, field: string|null}>, warnings: list<array{code: string, severity: string, message: string, field: string|null}>, info: list<array{code: string, severity: string, message: string, field: string|null}>, deductions: list<array{code: string, severity: string, field: string|null, points: int}>, context: array<string, mixed>, summary: array{status: string, message: string}}>, summary: array{status: string, message: string}}
@@ -56,7 +55,7 @@ final readonly class SeoValidationBatchReportDTO implements \JsonSerializable
             'average_score' => $this->averageScore,
             'min_score' => $this->minScore,
             'max_score' => $this->maxScore,
-            'reports' => array_map(static fn (SeoValidationReportDTO $report): array => $report->toArray(), $this->reports),
+            'reports' => array_map(static fn(SeoValidationReportDTO $report): array => $report->toArray(), $this->reports),
             'summary' => $this->summary,
         ];
     }

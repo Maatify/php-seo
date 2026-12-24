@@ -11,6 +11,5 @@ final readonly class MerchantCenterAggregateStatisticsDTO
         public string $pendingCount,
         public string $disapprovedCount,
         public string $expiringCount,
-    ) {
-    }
+    ) {}
 }

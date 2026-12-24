@@ -19,8 +19,7 @@ final readonly class AdminSeoOverrideDTO implements \JsonSerializable
         public string $createdAt,
         public string $updatedAt,
         public ?string $deletedAt,
-    ) {
-    }
+    ) {}
 
     public static function fromShared(SeoOverrideDTO $dto): self
     {

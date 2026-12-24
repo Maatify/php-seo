@@ -12,6 +12,5 @@ final readonly class SearchConsoleTransportResponseDTO
     public function __construct(
         public int $httpStatus,
         public array $decodedBody,
-    ) {
-    }
+    ) {}
 }

@@ -29,7 +29,7 @@ $socialPreview = SocialPreviewFactory::fromArray([
     'url' => 'https://example.com/my-page',
     'image_url' => 'https://example.com/social-share.jpg',
     'site_name' => 'My Example Site',
-    'twitter_card' => 'summary_large_image'
+    'twitter_card' => 'summary_large_image',
 ]);
 
 // toArray() formats the DTO to an array

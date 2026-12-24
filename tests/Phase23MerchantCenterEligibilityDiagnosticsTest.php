@@ -191,8 +191,7 @@ final class Phase23FakeTransport implements MerchantCenterTransportInterface
     public function __construct(
         private ?MerchantCenterTransportResponseDTO $response,
         private ?\Throwable $failure = null,
-    ) {
-    }
+    ) {}
 
     public function getProduct(MerchantCenterProductRequestDTO $request): MerchantCenterTransportResponseDTO
     {

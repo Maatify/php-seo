@@ -18,10 +18,20 @@ final readonly class GenerateMetaTagsCommand
         public ?string $canonicalUrl = null,
         public string $robots = 'index,follow',
     ) {
-        if (trim($this->entityType) === '') throw SeoInvalidArgumentException::emptyField('entityType');
-        if (trim($this->entityId) === '') throw SeoInvalidArgumentException::emptyField('entityId');
-        if ($this->languageId < 1) throw SeoInvalidArgumentException::invalidId('languageId');
-        if (trim($this->defaultTitle) === '') throw SeoInvalidArgumentException::emptyField('defaultTitle');
-        if (trim($this->robots) === '') throw SeoInvalidArgumentException::emptyField('robots');
+        if (trim($this->entityType) === '') {
+            throw SeoInvalidArgumentException::emptyField('entityType');
+        }
+        if (trim($this->entityId) === '') {
+            throw SeoInvalidArgumentException::emptyField('entityId');
+        }
+        if ($this->languageId < 1) {
+            throw SeoInvalidArgumentException::invalidId('languageId');
+        }
+        if (trim($this->defaultTitle) === '') {
+            throw SeoInvalidArgumentException::emptyField('defaultTitle');
+        }
+        if (trim($this->robots) === '') {
+            throw SeoInvalidArgumentException::emptyField('robots');
+        }
     }
 }

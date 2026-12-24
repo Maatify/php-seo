@@ -65,10 +65,10 @@ final readonly class SeoValidationResultDTO implements \JsonSerializable
         return [
             'is_valid' => $this->isValid,
             'has_warnings' => $this->hasWarnings,
-            'errors' => array_map(static fn (SeoValidationIssueDTO $issue): array => $issue->toArray(), $this->errors),
-            'warnings' => array_map(static fn (SeoValidationIssueDTO $issue): array => $issue->toArray(), $this->warnings),
-            'info' => array_map(static fn (SeoValidationIssueDTO $issue): array => $issue->toArray(), $this->info),
-            'issues' => array_map(static fn (SeoValidationIssueDTO $issue): array => $issue->toArray(), $this->issues),
+            'errors' => array_map(static fn(SeoValidationIssueDTO $issue): array => $issue->toArray(), $this->errors),
+            'warnings' => array_map(static fn(SeoValidationIssueDTO $issue): array => $issue->toArray(), $this->warnings),
+            'info' => array_map(static fn(SeoValidationIssueDTO $issue): array => $issue->toArray(), $this->info),
+            'issues' => array_map(static fn(SeoValidationIssueDTO $issue): array => $issue->toArray(), $this->issues),
         ];
     }
 }

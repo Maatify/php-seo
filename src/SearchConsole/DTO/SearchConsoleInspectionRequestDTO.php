@@ -10,6 +10,5 @@ final readonly class SearchConsoleInspectionRequestDTO
         public string $inspectionUrl,
         public string $siteUrl,
         public ?string $languageCode = null,
-    ) {
-    }
+    ) {}
 }

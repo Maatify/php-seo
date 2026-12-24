@@ -30,8 +30,7 @@ final readonly class SeoValidationReportDTO implements \JsonSerializable
         public array $deductions,
         public array $context,
         public array $summary,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{is_valid: bool, is_healthy: bool, score: int, grade: string, error_count: int, warning_count: int, info_count: int, issues: list<array{code: string, severity: string, message: string, field: string|null}>, errors: list<array{code: string, severity: string, message: string, field: string|null}>, warnings: list<array{code: string, severity: string, message: string, field: string|null}>, info: list<array{code: string, severity: string, message: string, field: string|null}>, deductions: list<array{code: string, severity: string, field: string|null, points: int}>, context: array<string, mixed>, summary: array{status: string, message: string}}

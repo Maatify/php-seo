@@ -16,7 +16,7 @@ final class JsonLdBuildException extends SystemMaatifyException implements SeoEx
         return new self(
             'JSON-LD schema encoding failed: ' . $exception->getMessage(),
             $exception->getCode(),
-            $exception
+            $exception,
         );
     }
 

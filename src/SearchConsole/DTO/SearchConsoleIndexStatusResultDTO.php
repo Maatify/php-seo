@@ -16,8 +16,7 @@ final readonly class SearchConsoleIndexStatusResultDTO implements \JsonSerializa
         public ?string $googleCanonical,
         public ?string $userCanonical,
         public ?string $crawledAs,
-    ) {
-    }
+    ) {}
 
     /** @return array<string, ?string> */
     public function jsonSerialize(): array

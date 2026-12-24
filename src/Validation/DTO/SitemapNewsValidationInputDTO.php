@@ -15,6 +15,5 @@ final readonly class SitemapNewsValidationInputDTO
         public ?string $genres = null,
         public ?string $keywords = null,
         public ?string $stockTickers = null,
-    ) {
-    }
+    ) {}
 }

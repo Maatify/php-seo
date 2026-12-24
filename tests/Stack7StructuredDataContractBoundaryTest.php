@@ -106,7 +106,7 @@ $semanticReflection = new ReflectionMethod(JsonLdSemanticValidator::class, 'vali
 stack7AssertTrue('JsonLdSemanticValidator::validate is public', $semanticReflection->isPublic());
 stack7AssertTrue('JsonLdSemanticValidator::validate is static', $semanticReflection->isStatic());
 stack7AssertSame('JsonLdSemanticValidator parameter names', ['node', 'field', 'issues'], array_map(
-    static fn (ReflectionParameter $parameter): string => $parameter->getName(),
+    static fn(ReflectionParameter $parameter): string => $parameter->getName(),
     $semanticReflection->getParameters(),
 ));
 stack7AssertSame('JsonLdSemanticValidator node type', 'array', stack7TypeName($semanticReflection->getParameters()[0]->getType()));
@@ -119,7 +119,7 @@ $legacyReflection = new ReflectionMethod(SeoMetaValidator::class, 'validate');
 stack7AssertTrue('SeoMetaValidator::validate is public', $legacyReflection->isPublic());
 stack7AssertTrue('SeoMetaValidator::validate is static', $legacyReflection->isStatic());
 stack7AssertSame('SeoMetaValidator parameter names', ['meta', 'options'], array_map(
-    static fn (ReflectionParameter $parameter): string => $parameter->getName(),
+    static fn(ReflectionParameter $parameter): string => $parameter->getName(),
     $legacyReflection->getParameters(),
 ));
 stack7AssertSame('SeoMetaValidator legacy input union', ['array', 'object'], stack7TypeNames($legacyReflection->getParameters()[0]->getType()));

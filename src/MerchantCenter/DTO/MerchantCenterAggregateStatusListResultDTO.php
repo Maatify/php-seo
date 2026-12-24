@@ -12,6 +12,5 @@ final readonly class MerchantCenterAggregateStatusListResultDTO
     public function __construct(
         public array $statuses,
         public ?string $nextPageToken,
-    ) {
-    }
+    ) {}
 }

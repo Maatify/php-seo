@@ -6,7 +6,10 @@ require_once __DIR__ . '/../src/Metadata/Builder/CanonicalUrlBuilder.php';
 
 use Maatify\Seo\Metadata\Builder\CanonicalUrlBuilder;
 
-final class Phase15ATestFailureCounter { public static int $count = 0; }
+final class Phase15ATestFailureCounter
+{
+    public static int $count = 0;
+}
 
 function phase15AIsString(mixed $value): bool
 {

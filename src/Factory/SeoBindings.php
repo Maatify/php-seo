@@ -48,27 +48,27 @@ final class SeoBindings
     public static function shared(): array
     {
         return [
-            PdoSeoOverrideRepository::class => static fn (array $services): PdoSeoOverrideRepository => new PdoSeoOverrideRepository(self::get($services, PDO::class)),
-            SeoOverrideRepositoryInterface::class => static fn (array $services): SeoOverrideRepositoryInterface => self::get($services, PdoSeoOverrideRepository::class),
-            SeoOverrideCommandService::class => static fn (array $services): SeoOverrideCommandService => new SeoOverrideCommandService(self::get($services, SeoOverrideRepositoryInterface::class)),
-            SeoOverrideQueryService::class => static fn (array $services): SeoOverrideQueryService => new SeoOverrideQueryService(self::get($services, SeoOverrideRepositoryInterface::class)),
+            PdoSeoOverrideRepository::class => static fn(array $services): PdoSeoOverrideRepository => new PdoSeoOverrideRepository(self::get($services, PDO::class)),
+            SeoOverrideRepositoryInterface::class => static fn(array $services): SeoOverrideRepositoryInterface => self::get($services, PdoSeoOverrideRepository::class),
+            SeoOverrideCommandService::class => static fn(array $services): SeoOverrideCommandService => new SeoOverrideCommandService(self::get($services, SeoOverrideRepositoryInterface::class)),
+            SeoOverrideQueryService::class => static fn(array $services): SeoOverrideQueryService => new SeoOverrideQueryService(self::get($services, SeoOverrideRepositoryInterface::class)),
 
-            PdoRedirectRepository::class => static fn (array $services): PdoRedirectRepository => new PdoRedirectRepository(self::get($services, PDO::class)),
-            RedirectRepositoryInterface::class => static fn (array $services): RedirectRepositoryInterface => self::get($services, PdoRedirectRepository::class),
-            RedirectCommandService::class => static fn (array $services): RedirectCommandService => new RedirectCommandService(self::get($services, RedirectRepositoryInterface::class)),
-            RedirectQueryService::class => static fn (array $services): RedirectQueryService => new RedirectQueryService(self::get($services, RedirectRepositoryInterface::class)),
+            PdoRedirectRepository::class => static fn(array $services): PdoRedirectRepository => new PdoRedirectRepository(self::get($services, PDO::class)),
+            RedirectRepositoryInterface::class => static fn(array $services): RedirectRepositoryInterface => self::get($services, PdoRedirectRepository::class),
+            RedirectCommandService::class => static fn(array $services): RedirectCommandService => new RedirectCommandService(self::get($services, RedirectRepositoryInterface::class)),
+            RedirectQueryService::class => static fn(array $services): RedirectQueryService => new RedirectQueryService(self::get($services, RedirectRepositoryInterface::class)),
 
-            MetaGeneratorService::class => static fn (array $services): MetaGeneratorService => new MetaGeneratorService(
+            MetaGeneratorService::class => static fn(array $services): MetaGeneratorService => new MetaGeneratorService(
                 self::get($services, SeoOverrideQueryService::class),
                 self::getOptional($services, HostUrlGeneratorInterface::class),
             ),
-            SchemaGeneratorService::class => static fn (): SchemaGeneratorService => new SchemaGeneratorService(),
-            RedirectManagerService::class => static fn (array $services): RedirectManagerService => new RedirectManagerService(
+            SchemaGeneratorService::class => static fn(): SchemaGeneratorService => new SchemaGeneratorService(),
+            RedirectManagerService::class => static fn(array $services): RedirectManagerService => new RedirectManagerService(
                 self::get($services, RedirectQueryService::class),
                 self::getOptional($services, RedirectCommandService::class),
                 self::getOptional($services, HostUrlGeneratorInterface::class),
             ),
-            SitemapGeneratorService::class => static fn (): SitemapGeneratorService => new SitemapGeneratorService(),
+            SitemapGeneratorService::class => static fn(): SitemapGeneratorService => new SitemapGeneratorService(),
         ];
     }
 
@@ -76,10 +76,10 @@ final class SeoBindings
     public static function admin(): array
     {
         return [
-            AdminSeoOverrideCommandService::class => static fn (array $services): AdminSeoOverrideCommandService => new AdminSeoOverrideCommandService(self::get($services, SeoOverrideCommandService::class)),
-            AdminSeoOverrideQueryService::class => static fn (array $services): AdminSeoOverrideQueryService => new AdminSeoOverrideQueryService(self::get($services, SeoOverrideQueryService::class)),
-            AdminRedirectCommandService::class => static fn (array $services): AdminRedirectCommandService => new AdminRedirectCommandService(self::get($services, RedirectCommandService::class)),
-            AdminRedirectQueryService::class => static fn (array $services): AdminRedirectQueryService => new AdminRedirectQueryService(self::get($services, RedirectQueryService::class)),
+            AdminSeoOverrideCommandService::class => static fn(array $services): AdminSeoOverrideCommandService => new AdminSeoOverrideCommandService(self::get($services, SeoOverrideCommandService::class)),
+            AdminSeoOverrideQueryService::class => static fn(array $services): AdminSeoOverrideQueryService => new AdminSeoOverrideQueryService(self::get($services, SeoOverrideQueryService::class)),
+            AdminRedirectCommandService::class => static fn(array $services): AdminRedirectCommandService => new AdminRedirectCommandService(self::get($services, RedirectCommandService::class)),
+            AdminRedirectQueryService::class => static fn(array $services): AdminRedirectQueryService => new AdminRedirectQueryService(self::get($services, RedirectQueryService::class)),
         ];
     }
 
@@ -87,7 +87,7 @@ final class SeoBindings
     public static function web(): array
     {
         return [
-            SeoPageRenderService::class => static fn (array $services): SeoPageRenderService => new SeoPageRenderService(
+            SeoPageRenderService::class => static fn(array $services): SeoPageRenderService => new SeoPageRenderService(
                 self::get($services, MetaGeneratorService::class),
                 self::get($services, SchemaGeneratorService::class),
                 self::getOptional($services, RedirectManagerService::class),

@@ -15,8 +15,14 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    public function setName(string $name): static { return $this->set('name', $name); }
-    public function setDescription(string $description): static { return $this->set('description', $description); }
+    public function setName(string $name): static
+    {
+        return $this->set('name', $name);
+    }
+    public function setDescription(string $description): static
+    {
+        return $this->set('description', $description);
+    }
 
     /** @param string|array<string, mixed> $item */
     public function addItem(string|array $item, ?string $name = null): static
@@ -44,7 +50,10 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('itemListElement', $normalized);
     }
 
-    public function clearItems(): static { return $this->set('itemListElement', []); }
+    public function clearItems(): static
+    {
+        return $this->set('itemListElement', []);
+    }
 
     /**
      * @param string|array<string, mixed> $item
@@ -54,18 +63,24 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
     {
         if (is_string($item)) {
             $listItem = ['@type' => 'ListItem', 'position' => $position, 'item' => $item];
-            if ($name !== null) { $listItem['name'] = $name; }
+            if ($name !== null) {
+                $listItem['name'] = $name;
+            }
             return $listItem;
         }
 
         if (($item['@type'] ?? null) === 'ListItem') {
             $item['position'] = $position;
-            if ($name !== null && !isset($item['name'])) { $item['name'] = $name; }
+            if ($name !== null && !isset($item['name'])) {
+                $item['name'] = $name;
+            }
             return $item;
         }
 
         $listItem = ['@type' => 'ListItem', 'position' => $position, 'item' => $item];
-        if ($name !== null) { $listItem['name'] = $name; }
+        if ($name !== null) {
+            $listItem['name'] = $name;
+        }
         return $listItem;
     }
 }

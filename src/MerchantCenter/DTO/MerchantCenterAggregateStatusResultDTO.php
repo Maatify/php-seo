@@ -15,6 +15,5 @@ final readonly class MerchantCenterAggregateStatusResultDTO
         public string $country,
         public ?MerchantCenterAggregateStatisticsDTO $stats,
         public array $itemLevelIssues,
-    ) {
-    }
+    ) {}
 }

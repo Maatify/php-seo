@@ -16,8 +16,7 @@ final readonly class RedirectDTO implements \JsonSerializable
         public int $httpStatus,
         public string $createdAt,
         public ?string $deletedAt,
-    ) {
-    }
+    ) {}
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

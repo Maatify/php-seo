@@ -18,8 +18,7 @@ final readonly class RedirectManagerService
         private RedirectQueryService $redirectQueryService,
         private ?RedirectCommandService $redirectCommandService = null,
         private ?HostUrlGeneratorInterface $urlGenerator = null,
-    ) {
-    }
+    ) {}
 
     public function resolve(ResolveRedirectCommand $command): RedirectDecisionDTO
     {

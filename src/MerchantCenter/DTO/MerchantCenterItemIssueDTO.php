@@ -19,6 +19,5 @@ final readonly class MerchantCenterItemIssueDTO
         public ?string $detail,
         public ?string $documentation,
         public array $applicableCountries,
-    ) {
-    }
+    ) {}
 }

@@ -44,7 +44,7 @@ final readonly class SeoCompanionValidationResultDTO implements \JsonSerializabl
         return [
             'legacy' => $this->legacy?->toArray(),
             'diagnostics' => array_map(
-                static fn (SeoCompanionDiagnosticDTO $diagnostic): array => $diagnostic->toArray(),
+                static fn(SeoCompanionDiagnosticDTO $diagnostic): array => $diagnostic->toArray(),
                 $this->diagnostics,
             ),
         ];

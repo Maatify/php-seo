@@ -71,7 +71,7 @@ $schema = $builder
         addressLocality: 'Demo City',
         addressRegion: 'CA',
         postalCode: '90210',
-        addressCountry: 'US'
+        addressCountry: 'US',
     )
     ->toArray();
 
@@ -91,7 +91,7 @@ assertSameValue13E('full organization schema', [
             'telephone' => '+1-800-555-1212',
             'contactType' => 'customer service',
             '@type' => 'ContactPoint',
-        ]
+        ],
     ],
     'address' => [
         '@type' => 'PostalAddress',
@@ -100,7 +100,7 @@ assertSameValue13E('full organization schema', [
         'addressRegion' => 'CA',
         'postalCode' => '90210',
         'addressCountry' => 'US',
-    ]
+    ],
 ], $schema);
 
 // Test changing type
@@ -110,11 +110,11 @@ assertSameValue13E('changed type to LocalBusiness', 'LocalBusiness', $builder->g
 // Test setting whole address array
 $builder->setAddress([
     '@type' => 'PostalAddress',
-    'addressCountry' => 'UK'
+    'addressCountry' => 'UK',
 ]);
 assertSameValue13E('set address directly', [
     '@type' => 'PostalAddress',
-    'addressCountry' => 'UK'
+    'addressCountry' => 'UK',
 ], $builder->get('address'));
 
 echo "Phase 13E organization JSON-LD builder tests passed.\n";

@@ -8,8 +8,7 @@ final readonly class SocialMetaRenderOutput
 {
     public function __construct(
         private SocialMetaCollection $collection,
-    ) {
-    }
+    ) {}
 
     public function getCollection(): SocialMetaCollection
     {

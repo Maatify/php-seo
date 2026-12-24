@@ -90,7 +90,7 @@ final class SeoPagePresetFactory
             self::robots($options),
             [new JsonLdSchemaDTO($builder->toArray())],
             $options,
-            'product'
+            'product',
         );
     }
 
@@ -131,7 +131,7 @@ final class SeoPagePresetFactory
             self::robots($options),
             [new JsonLdSchemaDTO($builder->toArray())],
             $options,
-            'website'
+            'website',
         );
     }
 
@@ -186,7 +186,7 @@ final class SeoPagePresetFactory
             self::robots($options),
             [new JsonLdSchemaDTO($builder->toArray())],
             $options,
-            'article'
+            'article',
         );
     }
 
@@ -214,7 +214,7 @@ final class SeoPagePresetFactory
             self::robots($options),
             [new JsonLdSchemaDTO($builder->toArray())],
             $options,
-            'website'
+            'website',
         );
     }
 

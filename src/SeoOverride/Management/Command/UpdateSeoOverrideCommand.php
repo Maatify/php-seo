@@ -13,6 +13,8 @@ final readonly class UpdateSeoOverrideCommand
         public ?string $metaTitle,
         public ?string $metaDescription,
     ) {
-        if ($this->id < 1) throw SeoInvalidArgumentException::invalidId('id');
+        if ($this->id < 1) {
+            throw SeoInvalidArgumentException::invalidId('id');
+        }
     }
 }

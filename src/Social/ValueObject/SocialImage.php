@@ -14,8 +14,7 @@ final class SocialImage
 
     public function __construct(
         private readonly string $url,
-    ) {
-    }
+    ) {}
 
     public function setSecureUrl(string $secureUrl): static
     {

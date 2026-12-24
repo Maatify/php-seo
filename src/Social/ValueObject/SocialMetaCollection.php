@@ -34,12 +34,12 @@ final class SocialMetaCollection
      */
     public function toArray(): array
     {
-        return array_map(static fn (SocialMetaTag $tag): array => $tag->toArray(), $this->tags);
+        return array_map(static fn(SocialMetaTag $tag): array => $tag->toArray(), $this->tags);
     }
 
     public function toHtml(string $separator = "\n"): string
     {
-        return implode($separator, array_map(static fn (SocialMetaTag $tag): string => $tag->toHtml(), $this->tags));
+        return implode($separator, array_map(static fn(SocialMetaTag $tag): string => $tag->toHtml(), $this->tags));
     }
 
     public function isEmpty(): bool

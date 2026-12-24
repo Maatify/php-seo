@@ -19,8 +19,7 @@ final readonly class SeoHeadHtmlRenderer
         private OpenGraphHtmlRenderer $openGraphHtmlRenderer = new OpenGraphHtmlRenderer(),
         private TwitterCardHtmlRenderer $twitterCardHtmlRenderer = new TwitterCardHtmlRenderer(),
         private JsonLdScriptRenderer $jsonLdScriptRenderer = new JsonLdScriptRenderer(),
-    ) {
-    }
+    ) {}
 
     /** @param array<mixed> $schemas */
     public function render(MetaTagsDTO $metaTags, array $schemas = []): string
@@ -63,6 +62,6 @@ final readonly class SeoHeadHtmlRenderer
     /** @param list<string> $sections */
     private function joinSections(array $sections): string
     {
-        return implode("\n", array_values(array_filter($sections, static fn (string $section): bool => $section !== '')));
+        return implode("\n", array_values(array_filter($sections, static fn(string $section): bool => $section !== '')));
     }
 }

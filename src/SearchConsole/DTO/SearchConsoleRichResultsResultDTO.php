@@ -12,8 +12,7 @@ final readonly class SearchConsoleRichResultsResultDTO implements \JsonSerializa
     public function __construct(
         public string $verdict,
         public array $detectedItems,
-    ) {
-    }
+    ) {}
 
     /** @return array{verdict: string, detected_items: list<array<string, mixed>>} */
     public function jsonSerialize(): array
@@ -21,7 +20,7 @@ final readonly class SearchConsoleRichResultsResultDTO implements \JsonSerializa
         return [
             'verdict' => $this->verdict,
             'detected_items' => array_map(
-                static fn (SearchConsoleDetectedItemDTO $item): array => $item->jsonSerialize(),
+                static fn(SearchConsoleDetectedItemDTO $item): array => $item->jsonSerialize(),
                 $this->detectedItems,
             ),
         ];

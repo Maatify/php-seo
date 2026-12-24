@@ -65,7 +65,7 @@ assertSameValue13J('Video builder full schema', [
     'embedUrl' => 'https://example.com/embed/video',
     'publisher' => [
         '@type' => 'Organization',
-        'name' => 'Demo Org'
+        'name' => 'Demo Org',
     ],
     'transcript' => 'This is a transcript.',
     'regionsAllowed' => ['US', 'CA', 'UK'],
@@ -121,11 +121,11 @@ assertSameValue13J('Image builder full schema', [
     'uploadDate' => '2023-10-02',
     'creator' => [
         '@type' => 'Person',
-        'name' => 'John Doe'
+        'name' => 'John Doe',
     ],
     'copyrightHolder' => [
         '@type' => 'Organization',
-        'name' => 'Acme Corp'
+        'name' => 'Acme Corp',
     ],
     'license' => 'https://creativecommons.org/licenses/by/4.0/',
 ], $imageSchema);
@@ -171,11 +171,11 @@ assertSameValue13J('Audio builder full schema', [
     'encodingFormat' => 'audio/mpeg',
     'creator' => [
         '@type' => 'Person',
-        'name' => 'Podcast Host'
+        'name' => 'Podcast Host',
     ],
     'publisher' => [
         '@type' => 'Organization',
-        'name' => 'Podcast Network'
+        'name' => 'Podcast Network',
     ],
 ], $audioSchema);
 

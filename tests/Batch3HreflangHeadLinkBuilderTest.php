@@ -64,7 +64,7 @@ testBatch3HreflangHeadLinkBuilderTestAssertSameValue(
         ['hreflang' => 'de', 'url' => 'https://example.com/de/page'],
     ],
     $builder->toArray(),
-    'Many links creation'
+    'Many links creation',
 );
 
 $builder->xDefault('https://example.com/page');
@@ -89,7 +89,7 @@ $builder->add('en', 'https://example.com/en/page')->add('ar', 'https://example.c
 testBatch3HreflangHeadLinkBuilderTestAssertSameValue(
     '<link rel="alternate" hreflang="en" href="https://example.com/en/page">' . "\n" . '<link rel="alternate" hreflang="ar" href="https://example.com/ar/page">',
     $builder->render(),
-    'Builder render should output head link tags'
+    'Builder render should output head link tags',
 );
 
 testBatch3HreflangHeadLinkBuilderTestAssertSameValue(true, trim($builder->render()) !== "" && !class_exists('Illuminate\\Http\\Response') && !class_exists('Symfony\\Component\\HttpFoundation\\Response'), 'No framework/HTTP coupling');

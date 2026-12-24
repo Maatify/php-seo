@@ -24,7 +24,7 @@ final class SerpPreviewFactory
             $previewUrl,
             self::displayUrl($previewUrl),
             $robots ?? $metaTags->robots,
-            self::warnings($metaTags->title, $metaTags->description, $previewUrl)
+            self::warnings($metaTags->title, $metaTags->description, $previewUrl),
         );
     }
 

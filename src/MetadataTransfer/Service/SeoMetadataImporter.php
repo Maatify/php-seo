@@ -16,8 +16,7 @@ final class SeoMetadataImporter
     public function __construct(
         private ?SeoOverrideRepositoryInterface $seoOverrideRepository = null,
         private ?RedirectRepositoryInterface $redirectRepository = null,
-    ) {
-    }
+    ) {}
 
     public function importJson(string $json, bool $dryRun = false): SeoMetadataImportResultDTO
     {
@@ -65,7 +64,7 @@ final class SeoMetadataImporter
                     $row['entity_id'],
                     $row['language_id'],
                     $row['meta_title'],
-                    $row['meta_description']
+                    $row['meta_description'],
                 );
                 $this->seoOverrideRepository->create($command);
                 $created++;
@@ -92,7 +91,7 @@ final class SeoMetadataImporter
                     $row['requested_slug'],
                     $row['target_entity_type'],
                     $row['target_entity_id'],
-                    $row['http_status']
+                    $row['http_status'],
                 );
                 $this->redirectRepository->create($command);
                 $created++;

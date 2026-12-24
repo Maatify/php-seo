@@ -121,8 +121,7 @@ final class Phase22FakeTransport implements SearchConsoleTransportInterface
     public function __construct(
         private ?SearchConsoleTransportResponseDTO $response,
         private ?\Throwable $failure = null,
-    ) {
-    }
+    ) {}
 
     public function inspect(SearchConsoleInspectionRequestDTO $request): SearchConsoleTransportResponseDTO
     {

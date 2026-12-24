@@ -89,34 +89,34 @@ testBatch1BSeoPagePresetFactoryTestAssertSameValue('Thing', $productSchemas[1]['
 $category = SeoPagePresetFactory::category('Shirts', 'All shirts', [
     ['url' => 'https://example.com/products/blue-shirt', 'name' => 'Blue Shirt'],
 ]);
-testBatch1BSeoPagePresetFactoryTestAssertSameValue('ItemList', ((array)((array)$category->toArray()['schemas'])[0])['@type'], 'Category preset includes ItemList JSON-LD schema');
+testBatch1BSeoPagePresetFactoryTestAssertSameValue('ItemList', ((array) ((array) $category->toArray()['schemas'])[0])['@type'], 'Category preset includes ItemList JSON-LD schema');
 
 $article = SeoPagePresetFactory::article('Launch News', 'Product launch', [
     'author' => 'Jane Doe',
     'datePublished' => '2026-07-04',
     'publisher' => 'Example',
 ], ['canonicalUrl' => 'https://example.com/news/launch']);
-testBatch1BSeoPagePresetFactoryTestAssertSameValue('Article', ((array)((array)$article->toArray()['schemas'])[0])['@type'], 'Article preset includes Article JSON-LD schema');
+testBatch1BSeoPagePresetFactoryTestAssertSameValue('Article', ((array) ((array) $article->toArray()['schemas'])[0])['@type'], 'Article preset includes Article JSON-LD schema');
 
 $home = SeoPagePresetFactory::home('Example', 'Homepage', ['canonicalUrl' => 'https://example.com']);
-testBatch1BSeoPagePresetFactoryTestAssertSameValue('WebSite', ((array)((array)$home->toArray()['schemas'])[0])['@type'], 'Home preset includes WebSite JSON-LD schema');
+testBatch1BSeoPagePresetFactoryTestAssertSameValue('WebSite', ((array) ((array) $home->toArray()['schemas'])[0])['@type'], 'Home preset includes WebSite JSON-LD schema');
 
 $breadcrumb = SeoPagePresetFactory::breadcrumb('Blue Shirt', 'Cotton shirt', [
     ['name' => 'Home', 'url' => 'https://example.com'],
     ['name' => 'Shirts', 'url' => 'https://example.com/shirts'],
 ]);
-testBatch1BSeoPagePresetFactoryTestAssertSameValue('BreadcrumbList', ((array)((array)$breadcrumb->toArray()['schemas'])[1])['@type'], 'Breadcrumb-enabled preset includes BreadcrumbList JSON-LD schema');
+testBatch1BSeoPagePresetFactoryTestAssertSameValue('BreadcrumbList', ((array) ((array) $breadcrumb->toArray()['schemas'])[1])['@type'], 'Breadcrumb-enabled preset includes BreadcrumbList JSON-LD schema');
 
-assertThrowsSeoInvalidArgument(static fn () => SeoPagePresetFactory::generic('', 'Missing title'), 'Empty title is rejected');
-assertThrowsSeoInvalidArgument(static fn () => SeoPagePresetFactory::product('Bad Product', null, []), 'Broken product required data is rejected');
-assertThrowsSeoInvalidArgument(static fn () => SeoPagePresetFactory::article('Bad Article', null, ['author' => 'Jane']), 'Broken article required data is rejected');
+assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::generic('', 'Missing title'), 'Empty title is rejected');
+assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::product('Bad Product', null, []), 'Broken product required data is rejected');
+assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::article('Bad Article', null, ['author' => 'Jane']), 'Broken article required data is rejected');
 /** @phpstan-ignore argument.type */
-assertThrowsSeoInvalidArgument(static fn () => SeoPagePresetFactory::breadcrumb('Bad Breadcrumb', null, [['name' => 'Home']]), 'Invalid breadcrumb shape is rejected');
-assertThrowsSeoInvalidArgument(static fn () => SeoPagePresetFactory::generic('Bad Query', null, ['canonicalBaseUrl' => 'https://example.com', 'queryParams' => ['nested' => ['bad']]]), 'Invalid canonical query parameter values are rejected');
-assertThrowsSeoInvalidArgument(static fn () => SeoPagePresetFactory::generic('Bad Allowed Query', null, ['canonicalBaseUrl' => 'https://example.com', 'allowedQueryParams' => ['page', 1]]), 'Invalid allowed query parameter lists are rejected');
-assertThrowsSeoInvalidArgument(static fn () => SeoPagePresetFactory::product('Bad Image Product', null, ['name' => 'Product', 'image' => ['ok.jpg', 123]]), 'Invalid product image lists are rejected');
-assertThrowsSeoInvalidArgument(static fn () => SeoPagePresetFactory::article('Bad Publisher', null, ['author' => 'Jane', 'datePublished' => '2026-07-04', 'publisher' => []]), 'Invalid article publisher data is rejected');
-assertThrowsSeoInvalidArgument(static fn () => SeoPagePresetFactory::article('Bad Article Image', null, ['author' => 'Jane', 'datePublished' => '2026-07-04', 'image' => ['ok.jpg', 123]]), 'Invalid article image lists are rejected');
+assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::breadcrumb('Bad Breadcrumb', null, [['name' => 'Home']]), 'Invalid breadcrumb shape is rejected');
+assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::generic('Bad Query', null, ['canonicalBaseUrl' => 'https://example.com', 'queryParams' => ['nested' => ['bad']]]), 'Invalid canonical query parameter values are rejected');
+assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::generic('Bad Allowed Query', null, ['canonicalBaseUrl' => 'https://example.com', 'allowedQueryParams' => ['page', 1]]), 'Invalid allowed query parameter lists are rejected');
+assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::product('Bad Image Product', null, ['name' => 'Product', 'image' => ['ok.jpg', 123]]), 'Invalid product image lists are rejected');
+assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::article('Bad Publisher', null, ['author' => 'Jane', 'datePublished' => '2026-07-04', 'publisher' => []]), 'Invalid article publisher data is rejected');
+assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::article('Bad Article Image', null, ['author' => 'Jane', 'datePublished' => '2026-07-04', 'image' => ['ok.jpg', 123]]), 'Invalid article image lists are rejected');
 
 testBatch1BSeoPagePresetFactoryTestAssertTrueValue(!str_contains($generic->html, 'Illuminate\\') && !str_contains($generic->html, 'Symfony\\') && !str_contains($generic->html, 'Response'), 'Preset output has no framework or HTTP coupling');
 

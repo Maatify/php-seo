@@ -42,7 +42,7 @@ final class SeoMetadataExporter
     {
         return json_encode(
             $export instanceof SeoMetadataExportDTO ? $export->toArray() : $export,
-            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES,
         );
     }
 

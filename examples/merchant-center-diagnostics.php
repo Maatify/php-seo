@@ -13,9 +13,7 @@ use Maatify\Seo\MerchantCenter\Contract\MerchantCenterTransportInterface;
 final class SampleMerchantCenterTransport implements MerchantCenterTransportInterface
 {
     /** @param array<string, mixed> $samplePayload */
-    public function __construct(private array $samplePayload)
-    {
-    }
+    public function __construct(private array $samplePayload) {}
 
     public function getProduct(MerchantCenterProductRequestDTO $request): MerchantCenterTransportResponseDTO
     {
@@ -71,7 +69,7 @@ echo "Mapped package DTO fields:\n";
 echo json_encode([
     'productName' => $result->productName,
     'destinationStatuses' => array_map(
-        static fn ($status): array => [
+        static fn($status): array => [
             'reportingContext' => $status->reportingContext,
             'approvedCountries' => $status->approvedCountries,
             'pendingCountries' => $status->pendingCountries,
@@ -80,7 +78,7 @@ echo json_encode([
         $result->destinationStatuses,
     ),
     'itemLevelIssues' => array_map(
-        static fn ($issue): array => [
+        static fn($issue): array => [
             'code' => $issue->code,
             'severity' => $issue->severity,
             'resolution' => $issue->resolution,

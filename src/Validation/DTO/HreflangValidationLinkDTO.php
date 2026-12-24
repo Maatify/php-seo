@@ -9,6 +9,5 @@ final readonly class HreflangValidationLinkDTO
     public function __construct(
         public ?string $hreflang = null,
         public ?string $url = null,
-    ) {
-    }
+    ) {}
 }

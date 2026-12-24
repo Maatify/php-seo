@@ -15,8 +15,14 @@ final readonly class CreateSeoOverrideCommand
         public ?string $metaTitle,
         public ?string $metaDescription,
     ) {
-        if (trim($this->entityType) === '') throw SeoInvalidArgumentException::emptyField('entityType');
-        if (trim($this->entityId) === '') throw SeoInvalidArgumentException::emptyField('entityId');
-        if ($this->languageId < 1) throw SeoInvalidArgumentException::invalidId('languageId');
+        if (trim($this->entityType) === '') {
+            throw SeoInvalidArgumentException::emptyField('entityType');
+        }
+        if (trim($this->entityId) === '') {
+            throw SeoInvalidArgumentException::emptyField('entityId');
+        }
+        if ($this->languageId < 1) {
+            throw SeoInvalidArgumentException::invalidId('languageId');
+        }
     }
 }

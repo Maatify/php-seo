@@ -17,6 +17,5 @@ final readonly class MerchantCenterProductStatusResultDTO
         public ?string $creationDate,
         public ?string $lastUpdateDate,
         public ?string $googleExpirationDate,
-    ) {
-    }
+    ) {}
 }

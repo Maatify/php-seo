@@ -90,8 +90,8 @@ final class HreflangLinkBuilder
     public function toArray(): array
     {
         return array_map(
-            static fn (HreflangLinkDTO $link): array => $link->toArray(),
-            $this->all()
+            static fn(HreflangLinkDTO $link): array => $link->toArray(),
+            $this->all(),
         );
     }
 

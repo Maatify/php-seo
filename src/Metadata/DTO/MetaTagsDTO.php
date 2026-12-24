@@ -20,8 +20,7 @@ final readonly class MetaTagsDTO implements \JsonSerializable
         public ?string $openGraphImage = null,
         public ?string $twitterCard = null,
         public ?string $twitterImage = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string, mixed>

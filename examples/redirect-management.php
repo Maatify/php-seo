@@ -91,7 +91,7 @@ final class InMemoryRedirectRepository implements RedirectRepositoryInterface
     {
         return array_values(array_filter(
             $this->records,
-            static fn (RedirectDTO $record): bool => $record->entityType === $entityType
+            static fn(RedirectDTO $record): bool => $record->entityType === $entityType
                 && ($languageId === null || $record->languageId === $languageId)
                 && ($includeDeleted || $record->deletedAt === null),
         ));

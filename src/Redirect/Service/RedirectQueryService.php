@@ -10,9 +10,7 @@ use Maatify\Seo\Redirect\Repository\RedirectRepositoryInterface;
 
 final readonly class RedirectQueryService
 {
-    public function __construct(private RedirectRepositoryInterface $repository)
-    {
-    }
+    public function __construct(private RedirectRepositoryInterface $repository) {}
 
     public function getById(int $id): RedirectDTO
     {

@@ -50,7 +50,7 @@ final class SeoValidationReportBuilder
      */
     private static function issuesToArray(array $issues): array
     {
-        return array_map(static fn (SeoValidationIssueDTO $issue): array => $issue->toArray(), $issues);
+        return array_map(static fn(SeoValidationIssueDTO $issue): array => $issue->toArray(), $issues);
     }
 
     /** @return array{status: string, message: string} */

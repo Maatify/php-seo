@@ -28,9 +28,7 @@ final class MetaRobotsBuilder
     /** @var list<string> */
     private array $directives = [];
 
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     /**
      * Allow search engines to index the page and remove any noindex directive.
@@ -173,7 +171,7 @@ final class MetaRobotsBuilder
     {
         $this->directives = array_values(array_filter(
             $this->directives,
-            static fn (string $existing): bool => $existing !== $directive
+            static fn(string $existing): bool => $existing !== $directive,
         ));
 
         return $this;
@@ -258,7 +256,7 @@ final class MetaRobotsBuilder
     {
         $this->directives = array_values(array_filter(
             $this->directives,
-            static fn (string $existing): bool => !str_starts_with($existing, $prefix)
+            static fn(string $existing): bool => !str_starts_with($existing, $prefix),
         ));
 
         return $this->addUnique($directive);

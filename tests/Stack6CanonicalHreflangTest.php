@@ -18,7 +18,10 @@ use Maatify\Seo\Validation\DTO\HreflangValidationPageDTO;
 use Maatify\Seo\Validation\Service\GoogleCanonicalValidator;
 use Maatify\Seo\Validation\Service\GoogleHreflangClusterValidator;
 
-final class Stack6TestFailureCounter { public static int $count = 0; }
+final class Stack6TestFailureCounter
+{
+    public static int $count = 0;
+}
 
 function stack6ReflectionTypeName(?ReflectionType $type): ?string
 {
@@ -47,7 +50,7 @@ function stack6AssertFalse(string $label, bool $actual): void
 function stack6Codes(SeoCompanionValidationResultDTO $result): array
 {
     return array_map(
-        static fn ($diagnostic): string => $diagnostic->code,
+        static fn($diagnostic): string => $diagnostic->code,
         $result->diagnostics,
     );
 }
@@ -66,7 +69,7 @@ function stack6AssertDiagnostic(
 ): void {
     $matches = array_values(array_filter(
         $result->toArray()['diagnostics'],
-        static fn (array $diagnostic): bool => $diagnostic['code'] === $code,
+        static fn(array $diagnostic): bool => $diagnostic['code'] === $code,
     ));
 
     stack6AssertSame("{$code} exact occurrence count", 1, count($matches));

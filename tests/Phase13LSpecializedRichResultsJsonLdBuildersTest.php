@@ -56,7 +56,7 @@ $recipe->setName('Pancakes')
     ->addRecipeIngredient('Eggs')
     ->setRecipeInstructions([
         'Mix ingredients',
-        ['@type' => 'HowToStep', 'text' => 'Cook on pan']
+        ['@type' => 'HowToStep', 'text' => 'Cook on pan'],
     ])
     ->addRecipeInstruction('Serve hot')
     ->setNutrition(['calories' => '250 calories'])
@@ -80,7 +80,7 @@ testPhase13LSpecializedRichResultsJsonLdBuildersTestAssertSameValue(['Flour', 'M
 testPhase13LSpecializedRichResultsJsonLdBuildersTestAssertSameValue([
     ['@type' => 'HowToStep', 'text' => 'Mix ingredients'],
     ['@type' => 'HowToStep', 'text' => 'Cook on pan'],
-    ['@type' => 'HowToStep', 'text' => 'Serve hot']
+    ['@type' => 'HowToStep', 'text' => 'Serve hot'],
 ], $recipeOutput['recipeInstructions'] ?? null, 'Recipe instructions normalized');
 testPhase13LSpecializedRichResultsJsonLdBuildersTestAssertSameValue(['calories' => '250 calories', '@type' => 'NutritionInformation'], $recipeOutput['nutrition'] ?? null, 'Recipe nutrition normalized');
 testPhase13LSpecializedRichResultsJsonLdBuildersTestAssertSameValue(['ratingValue' => '5', '@type' => 'AggregateRating'], $recipeOutput['aggregateRating'] ?? null, 'Recipe aggregateRating normalized');
@@ -136,7 +136,7 @@ testPhase13LSpecializedRichResultsJsonLdBuildersTestAssertSameValue('CS101', $co
 testPhase13LSpecializedRichResultsJsonLdBuildersTestAssertSameValue('Certificate', $courseOutput['educationalCredentialAwarded'] ?? null, 'Course credential');
 testPhase13LSpecializedRichResultsJsonLdBuildersTestAssertSameValue([
     ['courseMode' => 'online', '@type' => 'CourseInstance'],
-    ['courseMode' => 'onsite', '@type' => 'CourseInstance']
+    ['courseMode' => 'onsite', '@type' => 'CourseInstance'],
 ], $courseOutput['hasCourseInstance'] ?? null, 'Course instances normalized');
 testPhase13LSpecializedRichResultsJsonLdBuildersTestAssertSameValue([['@type' => 'Offer', 'price' => '100.00']], $courseOutput['offers'] ?? null, 'Course offers');
 testPhase13LSpecializedRichResultsJsonLdBuildersTestAssertSameValue(['ratingValue' => '4.5', '@type' => 'AggregateRating'], $courseOutput['aggregateRating'] ?? null, 'Course aggregateRating normalized');

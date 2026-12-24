@@ -74,7 +74,7 @@ $report = SeoValidationReportBuilder::build(
 $reportData = SeoValidationReportExporter::toArray($report);
 $structuredDataFindings = array_filter(
     $reportData['issues'],
-    static fn (array $issue): bool => is_string($issue['field']) && str_starts_with($issue['field'], 'jsonLd'),
+    static fn(array $issue): bool => is_string($issue['field']) && str_starts_with($issue['field'], 'jsonLd'),
 );
 
 echo "\n==============================\n";

@@ -14,8 +14,7 @@ final readonly class SeoMetadataImportResultDTO implements \JsonSerializable
         public int $failed = 0,
         public array $errors = [],
         public bool $dryRun = false,
-    ) {
-    }
+    ) {}
 
     /** @return array{created:int, updated:int, skipped:int, failed:int, errors:list<string>, dry_run:bool} */
     public function toArray(): array

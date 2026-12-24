@@ -14,14 +14,35 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    public function setName(string $name): static { return $this->set('name', $name); }
-    public function setUrl(string $url): static { return $this->set('url', $url); }
-    public function setLogo(string $logo): static { return $this->set('logo', $logo); }
+    public function setName(string $name): static
+    {
+        return $this->set('name', $name);
+    }
+    public function setUrl(string $url): static
+    {
+        return $this->set('url', $url);
+    }
+    public function setLogo(string $logo): static
+    {
+        return $this->set('logo', $logo);
+    }
     /** @param string|array<int, string>|array<string, mixed> $image */
-    public function setImage(string|array $image): static { return $this->set('image', $image); }
-    public function setDescription(string $description): static { return $this->set('description', $description); }
-    public function setTelephone(string $telephone): static { return $this->set('telephone', $telephone); }
-    public function setEmail(string $email): static { return $this->set('email', $email); }
+    public function setImage(string|array $image): static
+    {
+        return $this->set('image', $image);
+    }
+    public function setDescription(string $description): static
+    {
+        return $this->set('description', $description);
+    }
+    public function setTelephone(string $telephone): static
+    {
+        return $this->set('telephone', $telephone);
+    }
+    public function setEmail(string $email): static
+    {
+        return $this->set('email', $email);
+    }
 
     /** @param array<string, mixed> $address */
     public function setAddress(array $address): static
@@ -38,11 +59,21 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
     ): static {
         $address = ['@type' => 'PostalAddress'];
 
-        if ($streetAddress !== null) { $address['streetAddress'] = $streetAddress; }
-        if ($addressLocality !== null) { $address['addressLocality'] = $addressLocality; }
-        if ($addressRegion !== null) { $address['addressRegion'] = $addressRegion; }
-        if ($postalCode !== null) { $address['postalCode'] = $postalCode; }
-        if ($addressCountry !== null) { $address['addressCountry'] = $addressCountry; }
+        if ($streetAddress !== null) {
+            $address['streetAddress'] = $streetAddress;
+        }
+        if ($addressLocality !== null) {
+            $address['addressLocality'] = $addressLocality;
+        }
+        if ($addressRegion !== null) {
+            $address['addressRegion'] = $addressRegion;
+        }
+        if ($postalCode !== null) {
+            $address['postalCode'] = $postalCode;
+        }
+        if ($addressCountry !== null) {
+            $address['addressCountry'] = $addressCountry;
+        }
 
         return $this->setAddress($address);
     }
@@ -76,10 +107,16 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->setOpeningHours($normalizedHours);
     }
 
-    public function setPriceRange(string $priceRange): static { return $this->set('priceRange', $priceRange); }
+    public function setPriceRange(string $priceRange): static
+    {
+        return $this->set('priceRange', $priceRange);
+    }
 
     /** @param array<int, string> $sameAs */
-    public function setSameAs(array $sameAs): static { return $this->set('sameAs', $sameAs); }
+    public function setSameAs(array $sameAs): static
+    {
+        return $this->set('sameAs', $sameAs);
+    }
 
     public function addSameAs(string $url): static
     {

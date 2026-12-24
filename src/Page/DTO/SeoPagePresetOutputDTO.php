@@ -21,8 +21,7 @@ final readonly class SeoPagePresetOutputDTO implements \JsonSerializable
         public string $socialHtml = '',
         public array $schemas = [],
         public string $html = '',
-    ) {
-    }
+    ) {}
 
     /** @return array<string, mixed> */
     public function toArray(): array
@@ -40,8 +39,8 @@ final readonly class SeoPagePresetOutputDTO implements \JsonSerializable
             'social_tags' => $this->socialTags,
             'social_html' => $this->socialHtml,
             'schemas' => array_map(
-                static fn (JsonLdSchemaDTO $schema): array => $schema->jsonSerialize(),
-                $this->schemas
+                static fn(JsonLdSchemaDTO $schema): array => $schema->jsonSerialize(),
+                $this->schemas,
             ),
             'html' => $this->html,
         ];

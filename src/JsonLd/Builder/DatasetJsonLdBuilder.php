@@ -18,19 +18,46 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    public function setName(string $name): static { return $this->set('name', $name); }
-    public function setUrl(string $url): static { return $this->set('url', $url); }
-    public function setDescription(string $description): static { return $this->set('description', $description); }
+    public function setName(string $name): static
+    {
+        return $this->set('name', $name);
+    }
+    public function setUrl(string $url): static
+    {
+        return $this->set('url', $url);
+    }
+    public function setDescription(string $description): static
+    {
+        return $this->set('description', $description);
+    }
     /** @param string|array<string, mixed> $creator */
-    public function setCreator(string|array $creator): static { return $this->set('creator', $this->normalizeTypedValue($creator, 'Person', 'name')); }
+    public function setCreator(string|array $creator): static
+    {
+        return $this->set('creator', $this->normalizeTypedValue($creator, 'Person', 'name'));
+    }
     /** @param string|array<string, mixed> $publisher */
-    public function setPublisher(string|array $publisher): static { return $this->set('publisher', $this->normalizeTypedValue($publisher, 'Organization', 'name')); }
-    public function setDatePublished(string $datePublished): static { return $this->set('datePublished', $datePublished); }
-    public function setDateModified(string $dateModified): static { return $this->set('dateModified', $dateModified); }
+    public function setPublisher(string|array $publisher): static
+    {
+        return $this->set('publisher', $this->normalizeTypedValue($publisher, 'Organization', 'name'));
+    }
+    public function setDatePublished(string $datePublished): static
+    {
+        return $this->set('datePublished', $datePublished);
+    }
+    public function setDateModified(string $dateModified): static
+    {
+        return $this->set('dateModified', $dateModified);
+    }
     /** @param string|array<string, mixed> $license */
-    public function setLicense(string|array $license): static { return $this->set('license', $license); }
+    public function setLicense(string|array $license): static
+    {
+        return $this->set('license', $license);
+    }
     /** @param string|array<int, string> $keywords */
-    public function setKeywords(string|array $keywords): static { return $this->set('keywords', $keywords); }
+    public function setKeywords(string|array $keywords): static
+    {
+        return $this->set('keywords', $keywords);
+    }
     /** @param array<string, mixed>|list<array<string, mixed>> $distribution */
     public function setDistribution(array $distribution): static
     {
@@ -52,10 +79,19 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('distribution', $normalizedDistribution);
     }
     /** @param array<string, mixed> $distribution */
-    public function addDistribution(array $distribution): static { return $this->appendValue('distribution', $this->normalizeDistribution($distribution)); }
+    public function addDistribution(array $distribution): static
+    {
+        return $this->appendValue('distribution', $this->normalizeDistribution($distribution));
+    }
     /** @param string|array<string, mixed> $spatialCoverage */
-    public function setSpatialCoverage(string|array $spatialCoverage): static { return $this->set('spatialCoverage', $this->normalizeTypedValue($spatialCoverage, 'Place', 'name')); }
-    public function setTemporalCoverage(string $temporalCoverage): static { return $this->set('temporalCoverage', $temporalCoverage); }
+    public function setSpatialCoverage(string|array $spatialCoverage): static
+    {
+        return $this->set('spatialCoverage', $this->normalizeTypedValue($spatialCoverage, 'Place', 'name'));
+    }
+    public function setTemporalCoverage(string $temporalCoverage): static
+    {
+        return $this->set('temporalCoverage', $temporalCoverage);
+    }
 
     /**
      * @param array<string, mixed> $distribution

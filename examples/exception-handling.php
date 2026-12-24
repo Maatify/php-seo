@@ -28,13 +28,34 @@ use Maatify\Seo\Redirect\DTO\RedirectDTO;
 use Maatify\Seo\Redirect\Service\RedirectQueryService;
 
 $missingRowRepository = new class implements RedirectRepositoryInterface {
-    public function create(CreateRedirectCommand $command): int { return 1; }
-    public function update(UpdateRedirectCommand $command): bool { return false; }
-    public function findById(int $id): ?RedirectDTO { return null; }
-    public function findActiveByRequestedSlug(string $entityType, int $languageId, string $requestedSlug): ?RedirectDTO { return null; }
-    public function findByEntity(string $entityType, ?int $languageId = null, bool $includeDeleted = false): array { return []; }
-    public function softDelete(int $id): bool { return false; }
-    public function hardDelete(int $id): bool { return false; }
+    public function create(CreateRedirectCommand $command): int
+    {
+        return 1;
+    }
+    public function update(UpdateRedirectCommand $command): bool
+    {
+        return false;
+    }
+    public function findById(int $id): ?RedirectDTO
+    {
+        return null;
+    }
+    public function findActiveByRequestedSlug(string $entityType, int $languageId, string $requestedSlug): ?RedirectDTO
+    {
+        return null;
+    }
+    public function findByEntity(string $entityType, ?int $languageId = null, bool $includeDeleted = false): array
+    {
+        return [];
+    }
+    public function softDelete(int $id): bool
+    {
+        return false;
+    }
+    public function hardDelete(int $id): bool
+    {
+        return false;
+    }
 };
 
 try {

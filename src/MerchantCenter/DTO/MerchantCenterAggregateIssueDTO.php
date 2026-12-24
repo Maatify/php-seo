@@ -15,6 +15,5 @@ final readonly class MerchantCenterAggregateIssueDTO
         public ?string $detail,
         public ?string $documentationUri,
         public ?string $productCount,
-    ) {
-    }
+    ) {}
 }

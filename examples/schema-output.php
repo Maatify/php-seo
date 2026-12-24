@@ -40,7 +40,7 @@ $arraySchema = [
     '@context' => 'https://schema.org',
     '@type' => 'Organization',
     'name' => 'My Company',
-    'url' => 'https://example.com'
+    'url' => 'https://example.com',
 ];
 
 // 2. JsonLdSchemaDTO
@@ -48,16 +48,18 @@ $dtoSchema = new JsonLdSchemaDTO([
     '@context' => 'https://schema.org',
     '@type' => 'WebSite',
     'name' => 'My Website',
-    'url' => 'https://example.com'
+    'url' => 'https://example.com',
 ]);
 
 // 3. Fake Spatie Schema object (mimics spatie/schema-org without depending on it)
-class FakeSpatieSchema {
-    public function toArray(): array {
+class FakeSpatieSchema
+{
+    public function toArray(): array
+    {
         return [
             '@context' => 'https://schema.org',
             '@type' => 'Person',
-            'name' => 'John Doe'
+            'name' => 'John Doe',
         ];
     }
 }

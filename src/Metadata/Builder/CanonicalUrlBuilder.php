@@ -71,8 +71,8 @@ final class CanonicalUrlBuilder
 
         $this->queryParams = array_filter(
             $this->queryParams,
-            static fn (string $key): bool => isset($allowed[$key]),
-            ARRAY_FILTER_USE_KEY
+            static fn(string $key): bool => isset($allowed[$key]),
+            ARRAY_FILTER_USE_KEY,
         );
 
         return $this;

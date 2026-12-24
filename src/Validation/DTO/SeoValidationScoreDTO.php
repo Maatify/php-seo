@@ -17,8 +17,7 @@ final readonly class SeoValidationScoreDTO implements \JsonSerializable
         public int $infoCount,
         public array $deductions,
         public bool $isHealthy,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{score: int, grade: string, error_count: int, warning_count: int, info_count: int, deductions: list<array{code: string, severity: string, field: string|null, points: int}>, is_healthy: bool}

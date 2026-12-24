@@ -18,18 +18,45 @@ final class MusicAlbumJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    public function setName(string $name): static { return $this->set('name', $name); }
-    public function setUrl(string $url): static { return $this->set('url', $url); }
+    public function setName(string $name): static
+    {
+        return $this->set('name', $name);
+    }
+    public function setUrl(string $url): static
+    {
+        return $this->set('url', $url);
+    }
     /** @param string|array<int, string>|array<string, mixed> $image */
-    public function setImage(string|array $image): static { return $this->set('image', $image); }
-    public function setDescription(string $description): static { return $this->set('description', $description); }
+    public function setImage(string|array $image): static
+    {
+        return $this->set('image', $image);
+    }
+    public function setDescription(string $description): static
+    {
+        return $this->set('description', $description);
+    }
     /** @param string|array<string, mixed> $artist */
-    public function setByArtist(string|array $artist): static { return $this->set('byArtist', $this->normalizeTypedValue($artist, 'MusicGroup', 'name')); }
-    public function setAlbumProductionType(string $albumProductionType): static { return $this->set('albumProductionType', $albumProductionType); }
-    public function setAlbumReleaseType(string $albumReleaseType): static { return $this->set('albumReleaseType', $albumReleaseType); }
-    public function setDatePublished(string $datePublished): static { return $this->set('datePublished', $datePublished); }
+    public function setByArtist(string|array $artist): static
+    {
+        return $this->set('byArtist', $this->normalizeTypedValue($artist, 'MusicGroup', 'name'));
+    }
+    public function setAlbumProductionType(string $albumProductionType): static
+    {
+        return $this->set('albumProductionType', $albumProductionType);
+    }
+    public function setAlbumReleaseType(string $albumReleaseType): static
+    {
+        return $this->set('albumReleaseType', $albumReleaseType);
+    }
+    public function setDatePublished(string $datePublished): static
+    {
+        return $this->set('datePublished', $datePublished);
+    }
     /** @param string|array<int, string> $genre */
-    public function setGenre(string|array $genre): static { return $this->set('genre', $genre); }
+    public function setGenre(string|array $genre): static
+    {
+        return $this->set('genre', $genre);
+    }
     /** @param array<int, string|array<string, mixed>> $tracks */
     public function setTracks(array $tracks): static
     {
@@ -42,8 +69,14 @@ final class MusicAlbumJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('track', $normalizedTracks);
     }
     /** @param string|array<string, mixed> $track */
-    public function addTrack(string|array $track): static { return $this->appendValue('track', $this->normalizeTrack($track)); }
-    public function setNumTracks(int $numTracks): static { return $this->set('numTracks', $numTracks); }
+    public function addTrack(string|array $track): static
+    {
+        return $this->appendValue('track', $this->normalizeTrack($track));
+    }
+    public function setNumTracks(int $numTracks): static
+    {
+        return $this->set('numTracks', $numTracks);
+    }
 
     /**
      * @param string|array<string, mixed> $track

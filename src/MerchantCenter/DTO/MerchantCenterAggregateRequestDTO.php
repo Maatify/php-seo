@@ -11,6 +11,5 @@ final readonly class MerchantCenterAggregateRequestDTO
         public ?int $pageSize = null,
         public ?string $pageToken = null,
         public ?string $filter = null,
-    ) {
-    }
+    ) {}
 }

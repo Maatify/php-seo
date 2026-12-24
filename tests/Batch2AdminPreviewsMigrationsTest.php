@@ -16,9 +16,21 @@ use Maatify\Seo\Redirect\DTO\RedirectDTO;
 use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 
-final class Batch2TestFailureCounter { public static int $count = 0; }
-function ok(bool $value, string $message): void { if (!$value) { Batch2TestFailureCounter::$count++; echo "FAIL: $message\n"; } }
-function same(mixed $expected, mixed $actual, string $message): void { ok($expected === $actual, $message); }
+final class Batch2TestFailureCounter
+{
+    public static int $count = 0;
+}
+function ok(bool $value, string $message): void
+{
+    if (!$value) {
+        Batch2TestFailureCounter::$count++;
+        echo "FAIL: $message\n";
+    }
+}
+function same(mixed $expected, mixed $actual, string $message): void
+{
+    ok($expected === $actual, $message);
+}
 
 echo "Running Batch 2 Admin Previews & Migrations Tests...\n\n";
 
@@ -38,7 +50,7 @@ same('OG Title', SocialPreviewFactory::fromPreset($preset, 'Example')->title, 'S
 $exporter = new SeoMetadataExporter();
 $export = $exporter->export(
     [new SeoOverrideDTO(1, 'product', '10', 1, 'Meta', 'Desc', '2026-01-01', '2026-01-01', null)],
-    [new RedirectDTO(1, 'product', 1, 'old', 'product', '10', 301, '2026-01-01', null)]
+    [new RedirectDTO(1, 'product', 1, 'old', 'product', '10', 301, '2026-01-01', null)],
 );
 same('2.0', $export->toArray()['schema_version'], 'Exporter produces the current versioned output');
 same(1, count($export->toArray()['data']['redirects']), 'Exporter includes redirects');
@@ -59,5 +71,9 @@ $source = file_get_contents(__DIR__ . '/../src/MetadataTransfer/Service/SeoMetad
 ok(testRuntimeIsString($source) && !str_contains($source, 'Illuminate\\') && !str_contains($source, 'Symfony\\') && !str_contains($source, 'Response'), 'Admin migration helpers have no framework/HTTP coupling strings');
 
 echo "\n";
-if (Batch2TestFailureCounter::$count > 0) { echo "FAILED with " . Batch2TestFailureCounter::$count . " errors.\n"; exit(1); }
-echo "SUCCESS: All tests passed.\n"; exit(0);
+if (Batch2TestFailureCounter::$count > 0) {
+    echo "FAILED with " . Batch2TestFailureCounter::$count . " errors.\n";
+    exit(1);
+}
+echo "SUCCESS: All tests passed.\n";
+exit(0);

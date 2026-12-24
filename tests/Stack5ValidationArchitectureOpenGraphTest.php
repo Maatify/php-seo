@@ -13,6 +13,7 @@ use Maatify\Seo\Validation\Service\OpenGraphProtocolValidator;
 use Maatify\Seo\Validation\Service\SeoMetaValidator;
 use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;
 use Maatify\Seo\Validation\Service\SeoValidationScoreCalculator;
+
 final class Stack5TestFailureCounter
 {
     public static int $count = 0;
@@ -329,25 +330,25 @@ $asciiBoundary = SeoMetaValidator::validate(
     ['title' => 'AB', 'description' => 'CD'],
     ['titleMinLength' => 2, 'titleMaxLength' => 2, 'descriptionMinLength' => 2, 'descriptionMaxLength' => 2],
 );
-stack5AssertSame('ASCII exact byte boundaries produce no length issue', [], array_values(array_filter(array_map(static fn ($issue): string => $issue->code, $asciiBoundary->issues), static fn (string $code): bool => str_contains($code, '_too_'))));
+stack5AssertSame('ASCII exact byte boundaries produce no length issue', [], array_values(array_filter(array_map(static fn($issue): string => $issue->code, $asciiBoundary->issues), static fn(string $code): bool => str_contains($code, '_too_'))));
 
 $unicodeBoundary = SeoMetaValidator::validate(
     ['title' => 'م', 'description' => 'م'],
     ['titleMinLength' => 2, 'titleMaxLength' => 2, 'descriptionMinLength' => 2, 'descriptionMaxLength' => 2],
 );
-stack5AssertSame('Arabic exact byte boundaries produce no length issue', [], array_values(array_filter(array_map(static fn ($issue): string => $issue->code, $unicodeBoundary->issues), static fn (string $code): bool => str_contains($code, '_too_'))));
+stack5AssertSame('Arabic exact byte boundaries produce no length issue', [], array_values(array_filter(array_map(static fn($issue): string => $issue->code, $unicodeBoundary->issues), static fn(string $code): bool => str_contains($code, '_too_'))));
 
 $unicodeTitleShort = SeoMetaValidator::validate(
     ['title' => 'م', 'description' => 'م'],
     ['titleMinLength' => 3, 'titleMaxLength' => 3, 'descriptionMinLength' => 2, 'descriptionMaxLength' => 2],
 );
-stack5AssertTrue('Arabic title uses byte measurement at custom boundary', in_array('title_too_short', array_map(static fn ($issue): string => $issue->code, $unicodeTitleShort->issues), true));
+stack5AssertTrue('Arabic title uses byte measurement at custom boundary', in_array('title_too_short', array_map(static fn($issue): string => $issue->code, $unicodeTitleShort->issues), true));
 
 $unicodeDescriptionShort = SeoMetaValidator::validate(
     ['title' => 'م', 'description' => 'م'],
     ['titleMinLength' => 2, 'titleMaxLength' => 2, 'descriptionMinLength' => 3, 'descriptionMaxLength' => 3],
 );
-stack5AssertTrue('Arabic description uses byte measurement at custom boundary', in_array('description_too_short', array_map(static fn ($issue): string => $issue->code, $unicodeDescriptionShort->issues), true));
+stack5AssertTrue('Arabic description uses byte measurement at custom boundary', in_array('description_too_short', array_map(static fn($issue): string => $issue->code, $unicodeDescriptionShort->issues), true));
 
 $oneWarning = SeoMetaValidator::validate(['title' => 'A', 'description' => 'CD'], ['titleMinLength' => 2, 'titleMaxLength' => 10, 'descriptionMinLength' => 2, 'descriptionMaxLength' => 2]);
 stack5AssertSame('existing default warning deduction remains five points', 95, SeoValidationScoreCalculator::score($oneWarning)->score);
@@ -465,7 +466,7 @@ $newOnlyLegacy = SeoMetaValidator::validate($newOnlyMeta);
 $newOnlyCompanion = SeoMetaValidator::validateWithCompanion($newOnlyMeta);
 stack5AssertTrue('new OGP diagnostics keep legacy valid', $newOnlyCompanion->legacy !== null && $newOnlyCompanion->legacy->isValid);
 stack5AssertFalse('new OGP diagnostics keep legacy warning flag false', $newOnlyCompanion->legacy === null || $newOnlyCompanion->legacy->hasWarnings);
-stack5AssertSame('new OGP diagnostics are absent from legacy issue codes', [], array_values(array_filter(array_column($newOnlyCompanion->legacy?->toArray()['issues'] ?? [], 'code'), static fn (mixed $code): bool => in_array($code, ['missing_og_type', 'missing_og_url'], true))));
+stack5AssertSame('new OGP diagnostics are absent from legacy issue codes', [], array_values(array_filter(array_column($newOnlyCompanion->legacy?->toArray()['issues'] ?? [], 'code'), static fn(mixed $code): bool => in_array($code, ['missing_og_type', 'missing_og_url'], true))));
 stack5AssertSame('new OGP diagnostics do not affect score', 100, SeoValidationScoreCalculator::score($newOnlyLegacy)->score);
 $newOnlyReport = SeoValidationReportBuilder::build($newOnlyMeta);
 stack5AssertTrue('new OGP diagnostics keep report valid', $newOnlyReport->isValid);
@@ -537,8 +538,8 @@ $metaTags = new MetaTagsDTO(
 stack5AssertSame('MetaTagsDTO JSON shape remains unchanged', '{"title":"A <Title> & \\"Quote\\"","description":"Desc <b>bold<\\/b> & \\"quoted\\"","canonical_url":"https:\\/\\/example.com\\/page?a=1&b=<x>","robots":"noindex,nofollow","open_graph_title":"OG <Title>","open_graph_description":"OG desc & details","open_graph_url":"https:\\/\\/example.com\\/og?x=1&y=2","twitter_title":"Twitter <Title>","twitter_description":"Twitter desc & details","open_graph_type":"article","open_graph_image":"https:\\/\\/example.com\\/image.jpg?name=<hero>&size=large","twitter_card":"summary_large_image","twitter_image":"https:\\/\\/example.com\\/twitter.jpg?name=<hero>&size=large"}', json_encode($metaTags, JSON_THROW_ON_ERROR));
 
 $twitterLegacy = SeoMetaValidator::validate(stack5ValidMeta(['twitter' => ['card' => 'summary']]));
-stack5AssertTrue('existing Twitter missing title behavior remains', in_array('missing_twitter_title', array_map(static fn ($issue): string => $issue->code, $twitterLegacy->issues), true));
-stack5AssertTrue('existing Twitter missing description behavior remains', in_array('missing_twitter_description', array_map(static fn ($issue): string => $issue->code, $twitterLegacy->issues), true));
+stack5AssertTrue('existing Twitter missing title behavior remains', in_array('missing_twitter_title', array_map(static fn($issue): string => $issue->code, $twitterLegacy->issues), true));
+stack5AssertTrue('existing Twitter missing description behavior remains', in_array('missing_twitter_description', array_map(static fn($issue): string => $issue->code, $twitterLegacy->issues), true));
 
 if (Stack5TestFailureCounter::$count > 0) {
     fwrite(STDERR, "Stack 5 validation architecture/Open Graph tests failed with " . Stack5TestFailureCounter::$count . " failures.\n");

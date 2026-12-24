@@ -11,8 +11,7 @@ final readonly class SearchConsoleInspectionResultDTO implements \JsonSerializab
         public ?string $inspectionResultLink,
         public SearchConsoleIndexStatusResultDTO $indexStatusResult,
         public ?SearchConsoleRichResultsResultDTO $richResultsResult,
-    ) {
-    }
+    ) {}
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

@@ -8,6 +8,5 @@ final readonly class MerchantCenterProductRequestDTO
 {
     public function __construct(
         public string $name,
-    ) {
-    }
+    ) {}
 }

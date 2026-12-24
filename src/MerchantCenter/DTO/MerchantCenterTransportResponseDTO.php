@@ -12,6 +12,5 @@ final readonly class MerchantCenterTransportResponseDTO
     public function __construct(
         public int $httpStatus,
         public array $decodedBody,
-    ) {
-    }
+    ) {}
 }

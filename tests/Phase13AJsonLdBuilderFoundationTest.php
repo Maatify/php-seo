@@ -14,9 +14,7 @@ use Maatify\Seo\JsonLd\Builder\AbstractJsonLdBuilder;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 
-final class Phase13ATestBuilder extends AbstractJsonLdBuilder
-{
-}
+final class Phase13ATestBuilder extends AbstractJsonLdBuilder {}
 
 function assertSameValue13A(string $label, mixed $expected, mixed $actual): void
 {
@@ -60,12 +58,12 @@ assertSameValue13A('remove deletes key', false, $builder->has('name'));
 assertSameValue13A(
     'toJson returns encoded schema with flags',
     '{"@context":"https:\/\/schema.org","@type":"Thing"}',
-    $builder->toJson()
+    $builder->toJson(),
 );
 assertSameValue13A(
     'toJson honors caller flags',
     '{"@context":"https://schema.org","@type":"Thing"}',
-    $builder->toJson(JSON_UNESCAPED_SLASHES)
+    $builder->toJson(JSON_UNESCAPED_SLASHES),
 );
 
 $resource = fopen('php://memory', 'rb');

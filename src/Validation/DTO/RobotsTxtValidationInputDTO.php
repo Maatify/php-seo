@@ -8,6 +8,5 @@ final readonly class RobotsTxtValidationInputDTO
 {
     public function __construct(
         public string $content,
-    ) {
-    }
+    ) {}
 }

@@ -12,8 +12,7 @@ final readonly class SeoHeadHtmlDTO implements \JsonSerializable
         public string $twitterCardHtml,
         public string $jsonLdHtml,
         public string $fullHtml,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{meta_html: string, open_graph_html: string, twitter_card_html: string, json_ld_html: string, full_html: string}

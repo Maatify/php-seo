@@ -19,7 +19,10 @@ function phase14CIsInstanceOf(mixed $value, string $class): bool
     return $value instanceof $class;
 }
 
-final class Phase14CTestFailureCounter { public static int $count = 0; }
+final class Phase14CTestFailureCounter
+{
+    public static int $count = 0;
+}
 
 function testPhase14CTwitterCardBuilderTestAssertSameValue(mixed $expected, mixed $actual, string $message): void
 {
@@ -73,23 +76,23 @@ $expectedArray = [
 
 testPhase14CTwitterCardBuilderTestAssertSameValue($expectedArray, $builder->toArray(), 'TwitterCardBuilder scalar tags toArray');
 
-$expectedHtml = '<meta name="twitter:card" content="summary_large_image">' . "\n" .
-                '<meta name="twitter:site" content="@site_handle">' . "\n" .
-                '<meta name="twitter:creator" content="@creator_handle">' . "\n" .
-                '<meta name="twitter:title" content="Test Title">' . "\n" .
-                '<meta name="twitter:description" content="Test Description">' . "\n" .
-                '<meta name="twitter:player" content="https://example.com/player">' . "\n" .
-                '<meta name="twitter:player:width" content="800">' . "\n" .
-                '<meta name="twitter:player:height" content="600">' . "\n" .
-                '<meta name="twitter:app:name:iphone" content="App iPhone">' . "\n" .
-                '<meta name="twitter:app:id:iphone" content="id_iphone">' . "\n" .
-                '<meta name="twitter:app:url:iphone" content="url_iphone">' . "\n" .
-                '<meta name="twitter:app:name:ipad" content="App iPad">' . "\n" .
-                '<meta name="twitter:app:id:ipad" content="id_ipad">' . "\n" .
-                '<meta name="twitter:app:url:ipad" content="url_ipad">' . "\n" .
-                '<meta name="twitter:app:name:googleplay" content="App GooglePlay">' . "\n" .
-                '<meta name="twitter:app:id:googleplay" content="id_googleplay">' . "\n" .
-                '<meta name="twitter:app:url:googleplay" content="url_googleplay">';
+$expectedHtml = '<meta name="twitter:card" content="summary_large_image">' . "\n"
+                . '<meta name="twitter:site" content="@site_handle">' . "\n"
+                . '<meta name="twitter:creator" content="@creator_handle">' . "\n"
+                . '<meta name="twitter:title" content="Test Title">' . "\n"
+                . '<meta name="twitter:description" content="Test Description">' . "\n"
+                . '<meta name="twitter:player" content="https://example.com/player">' . "\n"
+                . '<meta name="twitter:player:width" content="800">' . "\n"
+                . '<meta name="twitter:player:height" content="600">' . "\n"
+                . '<meta name="twitter:app:name:iphone" content="App iPhone">' . "\n"
+                . '<meta name="twitter:app:id:iphone" content="id_iphone">' . "\n"
+                . '<meta name="twitter:app:url:iphone" content="url_iphone">' . "\n"
+                . '<meta name="twitter:app:name:ipad" content="App iPad">' . "\n"
+                . '<meta name="twitter:app:id:ipad" content="id_ipad">' . "\n"
+                . '<meta name="twitter:app:url:ipad" content="url_ipad">' . "\n"
+                . '<meta name="twitter:app:name:googleplay" content="App GooglePlay">' . "\n"
+                . '<meta name="twitter:app:id:googleplay" content="id_googleplay">' . "\n"
+                . '<meta name="twitter:app:url:googleplay" content="url_googleplay">';
 
 testPhase14CTwitterCardBuilderTestAssertSameValue($expectedHtml, $builder->toHtml(), 'TwitterCardBuilder scalar tags toHtml');
 
@@ -147,8 +150,8 @@ $expectedArray = [
 ];
 testPhase14CTwitterCardBuilderTestAssertSameValue($expectedArray, $builder->toArray(), 'TwitterCardBuilder escaping array format');
 
-$expectedHtmlEscaped = '<meta name="twitter:title" content="Title &quot;with&quot; quotes &lt;&amp;&gt;">' . "\n" .
-                       '<meta name="twitter:image" content="https://example.com/img.jpg">';
+$expectedHtmlEscaped = '<meta name="twitter:title" content="Title &quot;with&quot; quotes &lt;&amp;&gt;">' . "\n"
+                       . '<meta name="twitter:image" content="https://example.com/img.jpg">';
 testPhase14CTwitterCardBuilderTestAssertSameValue($expectedHtmlEscaped, $builder->toHtml(), 'TwitterCardBuilder escaping HTML format');
 
 $collection = $builder->toCollection();

@@ -10,9 +10,7 @@ use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
 
 final readonly class AdminSeoOverrideQueryService
 {
-    public function __construct(private SeoOverrideQueryService $queryService)
-    {
-    }
+    public function __construct(private SeoOverrideQueryService $queryService) {}
 
     public function getById(int $id): AdminSeoOverrideDTO
     {
@@ -27,6 +25,6 @@ final readonly class AdminSeoOverrideQueryService
     /** @return list<AdminSeoOverrideDTO> */
     public function listByEntity(string $entityType, string $entityId, ?int $languageId = null, bool $includeDeleted = false): array
     {
-        return array_map(static fn (SeoOverrideDTO $dto): AdminSeoOverrideDTO => AdminSeoOverrideDTO::fromShared($dto), $this->queryService->listByEntity($entityType, $entityId, $languageId, $includeDeleted));
+        return array_map(static fn(SeoOverrideDTO $dto): AdminSeoOverrideDTO => AdminSeoOverrideDTO::fromShared($dto), $this->queryService->listByEntity($entityType, $entityId, $languageId, $includeDeleted));
     }
 }

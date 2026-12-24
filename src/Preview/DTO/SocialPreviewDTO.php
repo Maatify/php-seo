@@ -16,8 +16,7 @@ final readonly class SocialPreviewDTO implements \JsonSerializable
         public ?string $siteName = null,
         public ?string $twitterCard = null,
         public array $warnings = [],
-    ) {
-    }
+    ) {}
 
     /** @return array{title:string, description:?string, image_url:?string, url:?string, type:string, site_name:?string, twitter_card:?string, warnings:list<string>} */
     public function toArray(): array

@@ -12,7 +12,10 @@ use Maatify\Seo\Social\ValueObject\SocialImage;
 use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
 use Maatify\Seo\Social\ValueObject\SocialMetaRenderOutput;
 
-final class Phase14ATestFailureCounter { public static int $count = 0; }
+final class Phase14ATestFailureCounter
+{
+    public static int $count = 0;
+}
 
 function testPhase14ASocialMetaFoundationTestAssertSameValue(mixed $expected, mixed $actual, string $message): void
 {
