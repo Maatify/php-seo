@@ -189,6 +189,22 @@ This optional boundary maps URL Inspection API results. It is not a live page fe
 
 This boundary maps product and aggregate product-status diagnostics from already-decoded provider response data. The Host supplies HTTP, OAuth, and credential handling. Provider results remain separate from core SEO validation; unknown provider values are preserved, missing values remain null or empty as modeled, and no synthetic overall eligibility verdict is derived. No retry behavior is promised.
 
+**Provider verification status**
+
+The package owns the mapping from decoded Google responses to its DTOs and exceptions, so External Provider Verification applies to both boundaries.
+
+| Boundary | Provider contract | Deterministic verification | Controlled live verification |
+| --- | --- | --- | --- |
+| Search Console | URL Inspection API v1, `urlInspection.index.inspect` | tests/Phase22SearchConsoleExternalVerificationTest.php | Outstanding: not performed |
+| Merchant Center | Merchant API v1, `products.get` and `aggregateProductStatuses.list` | tests/Phase23MerchantCenterEligibilityDiagnosticsTest.php | Outstanding: not performed |
+
+- **Fixtures:** The payloads in these tests and in the provider examples are classified as `SYNTHETIC_CONTRACT_CASE`. They use placeholder identifiers such as `example.com` and `accounts/123`, and no captured provider response is recorded for them (`contains_real_secrets = false`).
+- **Documentation check (2026-12-25):** The names and JSON types of the fields read by both mappers match the official Google references for [URL Inspection results](https://developers.google.com/webmaster-tools/v1/urlInspection.index/UrlInspectionResult), [products](https://developers.google.com/merchant/api/reference/rest/products_v1/accounts.products), and [aggregate product statuses](https://developers.google.com/merchant/api/reference/rest/issueresolution_v1/accounts.aggregateProductStatuses). This is a documentation comparison, not an observed provider response.
+- **Why live verification is needed:** The mappers reject a response that lacks a field they require, but the Google references do not say whether every such field is always present. Examples are the four aggregate `stats` counts and the `items` list of each Search Console detected item. Only a real response can confirm that Google always sends them.
+- **What blocks it:** A live check needs a Google account with a verified Search Console property and a Merchant Center account, OAuth credentials, and authorization for that account and scenario. No such execution path is currently authorized, so the gap stays open.
+
+Baseline CI does not call Google. Repeat the affected checks when Google changes one of these contracts or the package changes its mapping.
+
 ### Implementation-only details
 
 The runtime contains supporting types that are not presented here as consumer contracts: types below a namespace/path containing Internal, validation-profile support classes, the JSON-LD normalization concern, JsonLdBuilderTrait, and the factory-only DomainSeoPresetFactoryHelper. The Json-LD interface and abstract/concrete builders are the documented builder extension and consumption surface; implementation traits and helper mechanics are not primary API.
