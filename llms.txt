@@ -1,0 +1,18 @@
+# Maatify SEO
+
+> A standalone, framework-agnostic PHP library for SEO metadata, structured data, sitemaps, robots output, validation, and host-integrated persistence.
+
+Use this file only as a consumer navigation layer for `maatify/php-seo`. The supported package contract is defined by the consumer documentation linked below. Repository internals, `src/` implementation details, undocumented classes, tests, fixtures, contributor-only files, `AGENTS.md`, and internal Engineering Standards are not a Supported Consumer Contract merely because they are visible in the repository. If the consumer documentation does not support a claim, do not infer that contract from implementation internals.
+
+## Primary Documentation
+
+- [Package Reference](SEO_PACKAGE_REFERENCE.md): Canonical stable public, runtime, and behavioral contract, with the complete Public Runtime API inventory.
+- [Usage Guide](docs/guides/USAGE_GUIDE.md): Consumer workflows, capability decisions, and package boundaries.
+- [Integration Guide](docs/guides/INTEGRATION_GUIDE.md): Host wiring, schema setup, and persistence and provider integration.
+- [Examples](examples/): Maintained examples that use the documented Public API.
+- [README](README.md): Package overview, requirements, installation, Quick Usage, and Public Runtime API overview.
+
+## Release and Support
+
+- [Changelog](CHANGELOG.md): Release history and notable changes.
+- [Security Policy](SECURITY.md): Supported versions and vulnerability reporting.
