@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\AggregateOfferJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ProductGroupJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ProductJsonLdBuilder;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationResultDTO;
-use Maatify\Seo\Web\Validation\SeoMetaValidator;
+use Maatify\Seo\JsonLd\Builder\AggregateOfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
 
 function assertSameValue13PAggregateProductGroup(string $label, mixed $expected, mixed $actual): void
 {
@@ -89,7 +89,7 @@ $validAggregateOffer = [
 ];
 assertNoIssues13PAggregateProductGroup(
     'valid AggregateOffer catalog and offers relationships',
-    SeoMetaValidator::validate(validMeta13PAggregateProductGroup($validAggregateOffer))
+    SeoMetaValidator::validate(validMeta13PAggregateProductGroup($validAggregateOffer)),
 );
 
 $validProductGroup = [
@@ -125,7 +125,7 @@ $validProductGroup = [
 ];
 assertNoIssues13PAggregateProductGroup(
     'valid ProductGroup catalog and variant relationships',
-    SeoMetaValidator::validate(validMeta13PAggregateProductGroup($validProductGroup))
+    SeoMetaValidator::validate(validMeta13PAggregateProductGroup($validProductGroup)),
 );
 
 assertNoIssues13PAggregateProductGroup(
@@ -136,7 +136,7 @@ assertNoIssues13PAggregateProductGroup(
             '@type' => 'Organization',
             'name' => 'Maatify',
         ],
-    ]))
+    ])),
 );
 
 $aggregateInvalidCases = [
@@ -157,7 +157,7 @@ foreach ($aggregateInvalidCases as $property => $value) {
         'invalid AggregateOffer property ' . $property . ' has deterministic path',
         $result,
         'json_ld_invalid_property',
-        'jsonLd.' . $property
+        'jsonLd.' . $property,
     );
 }
 
@@ -172,7 +172,7 @@ assertIssue13PAggregateProductGroup(
     'invalid AggregateOffer offers relationship has deterministic path',
     $invalidAggregateOfferRelationship,
     'json_ld_invalid_relationship',
-    'jsonLd.offers'
+    'jsonLd.offers',
 );
 
 $aggregateOfferListPath = SeoMetaValidator::validate(validMeta13PAggregateProductGroup([
@@ -192,7 +192,7 @@ assertIssue13PAggregateProductGroup(
     'invalid AggregateOffer offers list item preserves order and path',
     $aggregateOfferListPath,
     'json_ld_invalid_relationship',
-    'jsonLd.offers.1'
+    'jsonLd.offers.1',
 );
 
 $aggregateOfferEmptyNode = SeoMetaValidator::validate(validMeta13PAggregateProductGroup([
@@ -206,7 +206,7 @@ assertIssue13PAggregateProductGroup(
     'empty AggregateOffer offer node has deterministic path',
     $aggregateOfferEmptyNode,
     'json_ld_invalid_property',
-    'jsonLd.offers.0'
+    'jsonLd.offers.0',
 );
 
 $productGroupInvalidCases = [
@@ -227,7 +227,7 @@ foreach ($productGroupInvalidCases as $property => $value) {
         'invalid ProductGroup property ' . $property . ' has deterministic path',
         $result,
         'json_ld_invalid_property',
-        'jsonLd.' . $property
+        'jsonLd.' . $property,
     );
 }
 
@@ -242,7 +242,7 @@ assertIssue13PAggregateProductGroup(
     'invalid ProductGroup brand relationship has deterministic path',
     $invalidProductGroupBrand,
     'json_ld_invalid_relationship',
-    'jsonLd.brand'
+    'jsonLd.brand',
 );
 
 $invalidProductGroupVariantRelationship = SeoMetaValidator::validate(validMeta13PAggregateProductGroup([
@@ -256,7 +256,7 @@ assertIssue13PAggregateProductGroup(
     'invalid ProductGroup hasVariant relationship has deterministic path',
     $invalidProductGroupVariantRelationship,
     'json_ld_invalid_relationship',
-    'jsonLd.hasVariant'
+    'jsonLd.hasVariant',
 );
 
 $productGroupVariantListPath = SeoMetaValidator::validate(validMeta13PAggregateProductGroup([
@@ -276,7 +276,7 @@ assertIssue13PAggregateProductGroup(
     'invalid ProductGroup variant list item preserves order and path',
     $productGroupVariantListPath,
     'json_ld_invalid_relationship',
-    'jsonLd.hasVariant.1'
+    'jsonLd.hasVariant.1',
 );
 
 $productGroupEmptyVariantNode = SeoMetaValidator::validate(validMeta13PAggregateProductGroup([
@@ -290,7 +290,7 @@ assertIssue13PAggregateProductGroup(
     'empty ProductGroup variant node has deterministic path',
     $productGroupEmptyVariantNode,
     'json_ld_invalid_property',
-    'jsonLd.hasVariant.0'
+    'jsonLd.hasVariant.0',
 );
 
 $nestedProductInvalid = SeoMetaValidator::validate(validMeta13PAggregateProductGroup([
@@ -305,7 +305,7 @@ assertIssue13PAggregateProductGroup(
     'nested Product issue keeps the ProductGroup field path',
     $nestedProductInvalid,
     'json_ld_invalid_property',
-    'jsonLd.hasVariant.name'
+    'jsonLd.hasVariant.name',
 );
 
 $nestedAggregateInvalid = SeoMetaValidator::validate(validMeta13PAggregateProductGroup([
@@ -320,7 +320,7 @@ assertIssue13PAggregateProductGroup(
     'nested AggregateOffer issue keeps the Product field path',
     $nestedAggregateInvalid,
     'json_ld_invalid_property',
-    'jsonLd.offers.offerCount'
+    'jsonLd.offers.offerCount',
 );
 
 $exactProductAggregate = (new ProductJsonLdBuilder())
@@ -345,7 +345,7 @@ assertSameValue13PAggregateProductGroup('exact Product to AggregateOffer output 
 ], $exactProductAggregate);
 assertNoIssues13PAggregateProductGroup(
     'exact Product to AggregateOffer scenario validates',
-    SeoMetaValidator::validate(validMeta13PAggregateProductGroup($exactProductAggregate))
+    SeoMetaValidator::validate(validMeta13PAggregateProductGroup($exactProductAggregate)),
 );
 
 $exactProductGroup = (new ProductGroupJsonLdBuilder())
@@ -368,7 +368,7 @@ $exactProductGroup = (new ProductGroupJsonLdBuilder())
     ->toArray();
 assertNoIssues13PAggregateProductGroup(
     'exact ProductGroup multi-variant scenario validates',
-    SeoMetaValidator::validate(validMeta13PAggregateProductGroup($exactProductGroup))
+    SeoMetaValidator::validate(validMeta13PAggregateProductGroup($exactProductGroup)),
 );
 
 $exactProductRelationship = (new ProductJsonLdBuilder())
@@ -388,7 +388,7 @@ assertSameValue13PAggregateProductGroup('exact Product to ProductGroup output re
 ], $exactProductRelationship);
 assertNoIssues13PAggregateProductGroup(
     'exact Product to ProductGroup relationship scenario validates',
-    SeoMetaValidator::validate(validMeta13PAggregateProductGroup($exactProductRelationship))
+    SeoMetaValidator::validate(validMeta13PAggregateProductGroup($exactProductRelationship)),
 );
 
 echo "Phase 13P AggregateOffer and ProductGroup semantic validation tests passed.\n";

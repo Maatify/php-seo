@@ -9,10 +9,10 @@ function phpstanRuntimeInstanceOfPhase13OProductGroupJsonLdBuilderTest(mixed $va
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\JsonLdBuilderInterface;
-use Maatify\Seo\Web\JsonLd\Builder\OrganizationJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ProductGroupJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 
 function assertSameValue13OProductGroup(string $label, mixed $expected, mixed $actual): void
 {
@@ -58,7 +58,7 @@ assertSameValue13OProductGroup(
         '@type' => 'Brand',
         'name' => 'Maatify',
     ],
-    (new ProductGroupJsonLdBuilder())->setBrand('Maatify')->toArray()['brand']
+    (new ProductGroupJsonLdBuilder())->setBrand('Maatify')->toArray()['brand'],
 );
 
 $rawBrand = [
@@ -68,7 +68,7 @@ $rawBrand = [
 assertSameValue13OProductGroup(
     'raw brand is preserved without type injection',
     $rawBrand,
-    (new ProductGroupJsonLdBuilder())->setBrand($rawBrand)->toArray()['brand']
+    (new ProductGroupJsonLdBuilder())->setBrand($rawBrand)->toArray()['brand'],
 );
 
 $brandBuilder = (new OrganizationJsonLdBuilder())->setName('Builder Brand');
@@ -78,7 +78,7 @@ assertSameValue13OProductGroup(
         '@type' => 'Organization',
         'name' => 'Builder Brand',
     ],
-    (new ProductGroupJsonLdBuilder())->setBrand($brandBuilder)->toArray()['brand']
+    (new ProductGroupJsonLdBuilder())->setBrand($brandBuilder)->toArray()['brand'],
 );
 
 assertSameValue13OProductGroup(
@@ -92,7 +92,7 @@ assertSameValue13OProductGroup(
         'https://schema.org/color',
         'https://schema.org/size',
         'https://schema.org/material',
-    ])->toArray()['variesBy']
+    ])->toArray()['variesBy'],
 );
 
 $emptyVariants = new ProductGroupJsonLdBuilder();
@@ -111,7 +111,7 @@ assertSameValue13OProductGroup(
     (new ProductGroupJsonLdBuilder())->setHasVariant([
         '@type' => 'Product',
         'sku' => 'TS-RAW-1',
-    ])->toArray()['hasVariant']
+    ])->toArray()['hasVariant'],
 );
 
 $singleVariantBuilder = (new ProductJsonLdBuilder())->setSku('TS-BUILDER-1');
@@ -121,7 +121,7 @@ assertSameValue13OProductGroup(
         '@type' => 'Product',
         'sku' => 'TS-BUILDER-1',
     ],
-    (new ProductGroupJsonLdBuilder())->setHasVariant($singleVariantBuilder)->toArray()['hasVariant']
+    (new ProductGroupJsonLdBuilder())->setHasVariant($singleVariantBuilder)->toArray()['hasVariant'],
 );
 
 assertSameValue13OProductGroup(
@@ -139,7 +139,7 @@ assertSameValue13OProductGroup(
     (new ProductGroupJsonLdBuilder())->setHasVariant([
         ['@type' => 'Product', 'sku' => 'TS-RAW-1'],
         ['@type' => 'Product', 'sku' => 'TS-RAW-2'],
-    ])->toArray()['hasVariant']
+    ])->toArray()['hasVariant'],
 );
 
 $numericBuilderOne = (new ProductJsonLdBuilder())->setSku('TS-BUILDER-1');
@@ -159,7 +159,7 @@ assertSameValue13OProductGroup(
     (new ProductGroupJsonLdBuilder())->setHasVariant([
         $numericBuilderOne,
         $numericBuilderTwo,
-    ])->toArray()['hasVariant']
+    ])->toArray()['hasVariant'],
 );
 
 $variadicBuilderOne = (new ProductJsonLdBuilder())->setSku('TS-VARIADIC-1');
@@ -176,7 +176,7 @@ assertSameValue13OProductGroup(
             'sku' => 'TS-VARIADIC-2',
         ],
     ],
-    (new ProductGroupJsonLdBuilder())->setHasVariant($variadicBuilderOne, $variadicBuilderTwo)->toArray()['hasVariant']
+    (new ProductGroupJsonLdBuilder())->setHasVariant($variadicBuilderOne, $variadicBuilderTwo)->toArray()['hasVariant'],
 );
 
 $mixedBuilder = (new ProductJsonLdBuilder())->setSku('TS-MIXED-BUILDER');
@@ -195,7 +195,7 @@ assertSameValue13OProductGroup(
     (new ProductGroupJsonLdBuilder())->setHasVariant(
         $mixedBuilder,
         ['@type' => 'Product', 'sku' => 'TS-MIXED-RAW'],
-    )->toArray()['hasVariant']
+    )->toArray()['hasVariant'],
 );
 
 $addVariantLifecycle = new ProductGroupJsonLdBuilder();
@@ -238,7 +238,7 @@ assertSameValue13OProductGroup(
         '@type' => 'Product',
         'sku' => 'TS-ADD-BUILDER',
     ],
-    (new ProductGroupJsonLdBuilder())->addVariant($addBuilderVariant)->toArray()['hasVariant']
+    (new ProductGroupJsonLdBuilder())->addVariant($addBuilderVariant)->toArray()['hasVariant'],
 );
 
 assertSameValue13OProductGroup(
@@ -247,7 +247,7 @@ assertSameValue13OProductGroup(
         '@type' => 'ProductGroup',
         'productGroupID' => 'TSHIRT-BASE',
     ],
-    (new ProductJsonLdBuilder())->setIsVariantOf('TSHIRT-BASE')->toArray()['isVariantOf']
+    (new ProductJsonLdBuilder())->setIsVariantOf('TSHIRT-BASE')->toArray()['isVariantOf'],
 );
 
 $rawProductGroup = [
@@ -258,7 +258,7 @@ $rawProductGroup = [
 assertSameValue13OProductGroup(
     'setIsVariantOf preserves a raw array exactly',
     $rawProductGroup,
-    (new ProductJsonLdBuilder())->setIsVariantOf($rawProductGroup)->toArray()['isVariantOf']
+    (new ProductJsonLdBuilder())->setIsVariantOf($rawProductGroup)->toArray()['isVariantOf'],
 );
 
 $productGroupBuilder = (new ProductGroupJsonLdBuilder())->setProductGroupID('BUILDER-GROUP');
@@ -268,13 +268,13 @@ assertSameValue13OProductGroup(
         '@type' => 'ProductGroup',
         'productGroupID' => 'BUILDER-GROUP',
     ],
-    (new ProductJsonLdBuilder())->setIsVariantOf($productGroupBuilder)->toArray()['isVariantOf']
+    (new ProductJsonLdBuilder())->setIsVariantOf($productGroupBuilder)->toArray()['isVariantOf'],
 );
 
 assertSameValue13OProductGroup(
     'setInProductGroupWithID stores the relationship identifier',
     'TSHIRT-BASE',
-    (new ProductJsonLdBuilder())->setInProductGroupWithID('TSHIRT-BASE')->toArray()['inProductGroupWithID']
+    (new ProductJsonLdBuilder())->setInProductGroupWithID('TSHIRT-BASE')->toArray()['inProductGroupWithID'],
 );
 
 $exactProductGroup = (new ProductGroupJsonLdBuilder())

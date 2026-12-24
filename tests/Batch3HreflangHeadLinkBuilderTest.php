@@ -7,15 +7,15 @@ require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/../src/Exception/SeoErrorCode.php';
 require_once __DIR__ . '/../src/Exception/SeoExceptionInterface.php';
 require_once __DIR__ . '/../src/Exception/SeoInvalidArgumentException.php';
-require_once __DIR__ . '/../src/Web/Hreflang/HreflangLinkBuilder.php';
-require_once __DIR__ . '/../src/Web/Hreflang/HreflangLinkDTO.php';
-require_once __DIR__ . '/../src/Web/Hreflang/HreflangLinkRenderer.php';
-require_once __DIR__ . '/../src/Shared/Service/Internal/HreflangTagNormalizer.php';
+require_once __DIR__ . '/../src/Hreflang/Builder/HreflangLinkBuilder.php';
+require_once __DIR__ . '/../src/Hreflang/DTO/HreflangLinkDTO.php';
+require_once __DIR__ . '/../src/Hreflang/Mapper/HreflangLinkRenderer.php';
+require_once __DIR__ . '/../src/Hreflang/Mapper/HreflangTagNormalizer.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Web\Hreflang\HreflangLinkBuilder;
-use Maatify\Seo\Web\Hreflang\HreflangLinkDTO;
-use Maatify\Seo\Web\Hreflang\HreflangLinkRenderer;
+use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
+use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
+use Maatify\Seo\Hreflang\Mapper\HreflangLinkRenderer;
 
 function testBatch3HreflangHeadLinkBuilderTestAssertSameValue(mixed $expected, mixed $actual, string $message = ''): void
 {
@@ -64,7 +64,7 @@ testBatch3HreflangHeadLinkBuilderTestAssertSameValue(
         ['hreflang' => 'de', 'url' => 'https://example.com/de/page'],
     ],
     $builder->toArray(),
-    'Many links creation'
+    'Many links creation',
 );
 
 $builder->xDefault('https://example.com/page');
@@ -89,7 +89,7 @@ $builder->add('en', 'https://example.com/en/page')->add('ar', 'https://example.c
 testBatch3HreflangHeadLinkBuilderTestAssertSameValue(
     '<link rel="alternate" hreflang="en" href="https://example.com/en/page">' . "\n" . '<link rel="alternate" hreflang="ar" href="https://example.com/ar/page">',
     $builder->render(),
-    'Builder render should output head link tags'
+    'Builder render should output head link tags',
 );
 
 testBatch3HreflangHeadLinkBuilderTestAssertSameValue(true, trim($builder->render()) !== "" && !class_exists('Illuminate\\Http\\Response') && !class_exists('Symfony\\Component\\HttpFoundation\\Response'), 'No framework/HTTP coupling');

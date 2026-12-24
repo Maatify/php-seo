@@ -19,12 +19,12 @@ if (is_file($autoload)) {
     });
 }
 
-use Maatify\Seo\Web\JsonLd\Builder\ProductJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\OfferJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\AggregateOfferJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\OrganizationJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ProductGroupJsonLdBuilder;
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\AggregateOfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
 function printSection(string $title, string $output): void
 {

@@ -19,10 +19,10 @@ if (is_file($autoload)) {
     });
 }
 
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Shared\DTO\Schema\ProductSchemaDTO;
-use Maatify\Seo\Web\Validation\SeoValidationReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationReportExporter;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\JsonLd\DTO\ProductSchemaDTO;
+use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;
+use Maatify\Seo\Validation\Mapper\SeoValidationReportExporter;
 
 $metaTags = new MetaTagsDTO(
     title: 'Super Widget Pro - Product SEO Audit',
@@ -74,7 +74,7 @@ $report = SeoValidationReportBuilder::build(
 $reportData = SeoValidationReportExporter::toArray($report);
 $structuredDataFindings = array_filter(
     $reportData['issues'],
-    static fn (array $issue): bool => is_string($issue['field']) && str_starts_with($issue['field'], 'jsonLd'),
+    static fn(array $issue): bool => is_string($issue['field']) && str_starts_with($issue['field'], 'jsonLd'),
 );
 
 echo "\n==============================\n";

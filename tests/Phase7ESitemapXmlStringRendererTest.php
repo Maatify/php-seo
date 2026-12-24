@@ -6,13 +6,13 @@ require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoExceptionInterface;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapUrlDTO;
-use Maatify\Seo\Shared\Service\SitemapGeneratorService;
-use Maatify\Seo\Web\Builder\FluentSeoBuilder;
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
-use Maatify\Seo\Web\Render\SeoHeadHtmlRenderer;
-use Maatify\Seo\Web\Schema\SpatieSchemaAdapter;
-use Maatify\Seo\Web\Sitemap\SitemapXmlStringRenderer;
+use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
+use Maatify\Seo\Sitemap\Service\SitemapGeneratorService;
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
+use Maatify\Seo\JsonLd\Adapter\Spatie\SpatieSchemaAdapter;
+use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
 
 function testPhase7ESitemapXmlStringRendererTestAssertSameValue(string $label, mixed $expected, mixed $actual): void
 {

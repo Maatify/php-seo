@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-require_once __DIR__ . '/../src/Web/Robots/MetaRobotsBuilder.php';
+require_once __DIR__ . '/../src/Robots/Builder/MetaRobotsBuilder.php';
 require_once __DIR__ . '/../src/Exception/SeoErrorCode.php';
 require_once __DIR__ . '/../src/Exception/SeoExceptionInterface.php';
 require_once __DIR__ . '/../src/Exception/SeoInvalidArgumentException.php';
 
-use Maatify\Seo\Web\Robots\MetaRobotsBuilder;
+use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /**
@@ -60,7 +60,7 @@ $builder->index()
 testBatch1AMetaRobotsBuilderTestAssertSameValue(
     'index, follow, noarchive, nosnippet, noimageindex, notranslate, max-snippet:50, max-image-preview:large, max-video-preview:10, unavailable_after:2023-12-31, custom-directive',
     $builder->build(),
-    'All public methods and insertion order should be correct'
+    'All public methods and insertion order should be correct',
 );
 
 // Test: No duplicates
@@ -73,7 +73,7 @@ $builder->index()
 testBatch1AMetaRobotsBuilderTestAssertSameValue(
     'index, custom',
     $builder->build(),
-    'Directives should not be duplicated'
+    'Directives should not be duplicated',
 );
 
 // Test: index/noindex exclusivity
@@ -120,12 +120,12 @@ testBatch1AMetaRobotsBuilderTestAssertSameValue('unavailable_after:date3', $buil
 testBatch1AMetaRobotsBuilderTestAssertThrowsException(
     fn() => (new MetaRobotsBuilder())->maxSnippet(-2),
     SeoInvalidArgumentException::class,
-    'max-snippet values below -1 should throw'
+    'max-snippet values below -1 should throw',
 );
 testBatch1AMetaRobotsBuilderTestAssertThrowsException(
     fn() => (new MetaRobotsBuilder())->maxVideoPreview(-2),
     SeoInvalidArgumentException::class,
-    'max-video-preview values below -1 should throw'
+    'max-video-preview values below -1 should throw',
 );
 testBatch1AMetaRobotsBuilderTestAssertSameValue('max-snippet:-1', (new MetaRobotsBuilder())->maxSnippet(-1)->build(), 'max-snippet -1 should be valid');
 testBatch1AMetaRobotsBuilderTestAssertSameValue('max-video-preview:-1', (new MetaRobotsBuilder())->maxVideoPreview(-1)->build(), 'max-video-preview -1 should be valid');
@@ -134,7 +134,7 @@ testBatch1AMetaRobotsBuilderTestAssertSameValue('max-video-preview:-1', (new Met
 testBatch1AMetaRobotsBuilderTestAssertThrowsException(
     fn() => (new MetaRobotsBuilder())->maxImagePreview('invalid'),
     SeoInvalidArgumentException::class,
-    'Invalid max-image-preview should throw'
+    'Invalid max-image-preview should throw',
 );
 
 // Test: Output methods (build, __toString, toArray, toHtml escaping)
@@ -147,7 +147,7 @@ testBatch1AMetaRobotsBuilderTestAssertSameValue(['index', 'bad"char>'], $builder
 testBatch1AMetaRobotsBuilderTestAssertSameValue(
     '<meta name="robots" content="index, bad&quot;char&gt;">',
     $builder->toHtml(),
-    'toHtml() escapes correctly'
+    'toHtml() escapes correctly',
 );
 
 // Test: has(), remove(), clear()

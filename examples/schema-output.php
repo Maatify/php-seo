@@ -19,9 +19,9 @@ if (is_file($autoload)) {
     });
 }
 
-use Maatify\Seo\Shared\DTO\Schema\JsonLdSchemaDTO;
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
-use Maatify\Seo\Web\Schema\SpatieSchemaAdapter;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
+use Maatify\Seo\JsonLd\Adapter\Spatie\SpatieSchemaAdapter;
 
 function printSection(string $title, mixed $output): void
 {
@@ -40,7 +40,7 @@ $arraySchema = [
     '@context' => 'https://schema.org',
     '@type' => 'Organization',
     'name' => 'My Company',
-    'url' => 'https://example.com'
+    'url' => 'https://example.com',
 ];
 
 // 2. JsonLdSchemaDTO
@@ -48,16 +48,18 @@ $dtoSchema = new JsonLdSchemaDTO([
     '@context' => 'https://schema.org',
     '@type' => 'WebSite',
     'name' => 'My Website',
-    'url' => 'https://example.com'
+    'url' => 'https://example.com',
 ]);
 
 // 3. Fake Spatie Schema object (mimics spatie/schema-org without depending on it)
-class FakeSpatieSchema {
-    public function toArray(): array {
+class FakeSpatieSchema
+{
+    public function toArray(): array
+    {
         return [
             '@context' => 'https://schema.org',
             '@type' => 'Person',
-            'name' => 'John Doe'
+            'name' => 'John Doe',
         ];
     }
 }

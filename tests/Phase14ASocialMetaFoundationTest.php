@@ -2,17 +2,20 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/Web/Social/SocialMetaTag.php';
-require_once __DIR__ . '/../src/Web/Social/SocialImage.php';
-require_once __DIR__ . '/../src/Web/Social/SocialMetaCollection.php';
-require_once __DIR__ . '/../src/Web/Social/SocialMetaRenderOutput.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaTag.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialImage.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaCollection.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaRenderOutput.php';
 
-use Maatify\Seo\Web\Social\SocialMetaTag;
-use Maatify\Seo\Web\Social\SocialImage;
-use Maatify\Seo\Web\Social\SocialMetaCollection;
-use Maatify\Seo\Web\Social\SocialMetaRenderOutput;
+use Maatify\Seo\Social\ValueObject\SocialMetaTag;
+use Maatify\Seo\Social\ValueObject\SocialImage;
+use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
+use Maatify\Seo\Social\ValueObject\SocialMetaRenderOutput;
 
-final class Phase14ATestFailureCounter { public static int $count = 0; }
+final class Phase14ATestFailureCounter
+{
+    public static int $count = 0;
+}
 
 function testPhase14ASocialMetaFoundationTestAssertSameValue(mixed $expected, mixed $actual, string $message): void
 {

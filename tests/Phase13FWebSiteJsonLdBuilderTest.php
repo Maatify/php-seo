@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\WebSiteJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\WebSiteJsonLdBuilder;
 
 /** @return array<string, mixed> */
 function phase13FStringKeyedArray(mixed $value): array
@@ -84,7 +84,7 @@ testPhase13FWebSiteJsonLdBuilderTestAssertSameValue('required name=search_term_s
 // 6. setPotentialAction adds @type SearchAction if missing
 $builder->setPotentialAction([
     'target' => 'https://example.com/search2?q={query}',
-    'query-input' => 'required name=query'
+    'query-input' => 'required name=query',
 ]);
 $data = $builder->toArray();
 testPhase13FWebSiteJsonLdBuilderTestAssertSameValue('SearchAction', phase13FArrayField($data, 'potentialAction')['@type'] ?? null, 'PotentialAction should default to SearchAction');

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\Validation\DTO\SeoValidationResultDTO;
-use Maatify\Seo\Web\Validation\SeoMetaValidator;
-use Maatify\Seo\Web\Validation\SeoValidationBatchReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationBatchReportExporter;
-use Maatify\Seo\Web\Validation\SeoValidationReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationReportExporter;
+use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
+use Maatify\Seo\Validation\Builder\SeoValidationBatchReportBuilder;
+use Maatify\Seo\Validation\Mapper\SeoValidationBatchReportExporter;
+use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;
+use Maatify\Seo\Validation\Mapper\SeoValidationReportExporter;
 
 /** @return array<string, mixed> */
 function phase13PStringKeyedArray(mixed $value): array

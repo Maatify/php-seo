@@ -5,9 +5,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationResultDTO;
-use Maatify\Seo\Web\Validation\SeoMetaValidator;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
 
 function assertTrueValue11A(string $label, bool $actual): void
 {

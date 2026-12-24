@@ -4,21 +4,24 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapAlternateUrlDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapUrlDTO;
-use Maatify\Seo\Shared\Service\Internal\HreflangTagNormalizer;
-use Maatify\Seo\Web\Hreflang\HreflangLinkDTO;
-use Maatify\Seo\Web\Indexing\CanonicalUrlBuilder;
-use Maatify\Seo\Web\Sitemap\SitemapXmlStringRenderer;
-use Maatify\Seo\Web\Validation\DTO\SeoCompanionValidationResultDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationContextDTO;
-use Maatify\Seo\Web\Validation\Input\Hreflang\HreflangValidationClusterDTO;
-use Maatify\Seo\Web\Validation\Input\Hreflang\HreflangValidationLinkDTO;
-use Maatify\Seo\Web\Validation\Input\Hreflang\HreflangValidationPageDTO;
-use Maatify\Seo\Web\Validation\Profile\GoogleCanonicalValidator;
-use Maatify\Seo\Web\Validation\Profile\GoogleHreflangClusterValidator;
+use Maatify\Seo\Sitemap\DTO\SitemapAlternateUrlDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
+use Maatify\Seo\Hreflang\Mapper\HreflangTagNormalizer;
+use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
+use Maatify\Seo\Metadata\Builder\CanonicalUrlBuilder;
+use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
+use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
+use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
+use Maatify\Seo\Validation\DTO\HreflangValidationClusterDTO;
+use Maatify\Seo\Validation\DTO\HreflangValidationLinkDTO;
+use Maatify\Seo\Validation\DTO\HreflangValidationPageDTO;
+use Maatify\Seo\Validation\Service\GoogleCanonicalValidator;
+use Maatify\Seo\Validation\Service\GoogleHreflangClusterValidator;
 
-final class Stack6TestFailureCounter { public static int $count = 0; }
+final class Stack6TestFailureCounter
+{
+    public static int $count = 0;
+}
 
 function stack6ReflectionTypeName(?ReflectionType $type): ?string
 {
@@ -47,7 +50,7 @@ function stack6AssertFalse(string $label, bool $actual): void
 function stack6Codes(SeoCompanionValidationResultDTO $result): array
 {
     return array_map(
-        static fn ($diagnostic): string => $diagnostic->code,
+        static fn($diagnostic): string => $diagnostic->code,
         $result->diagnostics,
     );
 }
@@ -66,7 +69,7 @@ function stack6AssertDiagnostic(
 ): void {
     $matches = array_values(array_filter(
         $result->toArray()['diagnostics'],
-        static fn (array $diagnostic): bool => $diagnostic['code'] === $code,
+        static fn(array $diagnostic): bool => $diagnostic['code'] === $code,
     ));
 
     stack6AssertSame("{$code} exact occurrence count", 1, count($matches));

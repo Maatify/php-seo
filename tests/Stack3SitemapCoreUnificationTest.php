@@ -5,16 +5,15 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapAlternateUrlDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapImageDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapIndexEntryDTO as SharedSitemapIndexEntryDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapNewsDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapUrlDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapVideoDTO;
-use Maatify\Seo\Shared\Service\SitemapGeneratorService;
-use Maatify\Seo\Web\Sitemap\DTO\SitemapIndexEntryDTO as WebSitemapIndexEntryDTO;
-use Maatify\Seo\Web\Sitemap\SitemapIndexXmlStringRenderer;
-use Maatify\Seo\Web\Sitemap\SitemapXmlStringRenderer;
+use Maatify\Seo\Sitemap\DTO\SitemapAlternateUrlDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapImageDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapNewsDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapVideoDTO;
+use Maatify\Seo\Sitemap\Service\SitemapGeneratorService;
+use Maatify\Seo\Sitemap\Mapper\SitemapIndexXmlStringRenderer;
+use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
 
 function stack3IsInstanceOf(mixed $value, string $class): bool
 {
@@ -81,28 +80,28 @@ $xmlHeader = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 $urlRenderer = new SitemapXmlStringRenderer();
 $indexRenderer = new SitemapIndexXmlStringRenderer();
 
-stack3AssertSignature(SitemapGeneratorService::class, 'generateUrlSitemap', ['array'], 'Maatify\\Seo\\Shared\\DTO\\Sitemap\\SitemapGenerationResultDTO');
-stack3AssertSignature(SitemapGeneratorService::class, 'generateSitemapIndex', ['array'], 'Maatify\\Seo\\Shared\\DTO\\Sitemap\\SitemapGenerationResultDTO');
+stack3AssertSignature(SitemapGeneratorService::class, 'generateUrlSitemap', ['array'], 'Maatify\\Seo\\Sitemap\\DTO\\SitemapGenerationResultDTO');
+stack3AssertSignature(SitemapGeneratorService::class, 'generateSitemapIndex', ['array'], 'Maatify\\Seo\\Sitemap\\DTO\\SitemapGenerationResultDTO');
 stack3AssertSignature(SitemapXmlStringRenderer::class, 'renderUrlSet', ['array'], 'string');
 stack3AssertSignature(SitemapXmlStringRenderer::class, 'renderUrlEntry', ['mixed'], 'string');
 stack3AssertSignature(SitemapIndexXmlStringRenderer::class, 'renderIndex', ['array'], 'string');
 stack3AssertSignature(SitemapIndexXmlStringRenderer::class, 'renderEntry', ['mixed'], 'string');
 
 $publicFacadePaths = [
-    __DIR__ . '/../src/Shared/Service/SitemapGeneratorService.php',
-    __DIR__ . '/../src/Web/Sitemap/SitemapXmlStringRenderer.php',
-    __DIR__ . '/../src/Web/Sitemap/SitemapIndexXmlStringRenderer.php',
+    __DIR__ . '/../src/Sitemap/Service/SitemapGeneratorService.php',
+    __DIR__ . '/../src/Sitemap/Mapper/SitemapXmlStringRenderer.php',
+    __DIR__ . '/../src/Sitemap/Mapper/SitemapIndexXmlStringRenderer.php',
 ];
 foreach ($publicFacadePaths as $path) {
     $source = file_get_contents($path);
     stack3AssertTrue('public facade source is readable: ' . basename($path), is_string($source));
     stack3AssertTrue('public facade has no XMLWriter implementation: ' . basename($path), !str_contains((string) $source, 'XMLWriter'));
 }
-$generatorSource = file_get_contents(__DIR__ . '/../src/Shared/Service/SitemapGeneratorService.php');
-stack3AssertTrue('SitemapGeneratorService has no Shared to Web dependency', is_string($generatorSource) && !str_contains($generatorSource, 'Maatify\\Seo\\Web\\'));
-$canonicalWriterSource = file_get_contents(__DIR__ . '/../src/Shared/Service/Internal/SitemapCanonicalXmlWriter.php');
-stack3AssertTrue('canonical writer uses the Shared internal namespace', is_string($canonicalWriterSource) && str_contains($canonicalWriterSource, 'namespace Maatify\\Seo\\Shared\\Service\\Internal;'));
-stack3AssertTrue('Shared canonical writer has no Web dependency', is_string($canonicalWriterSource) && !str_contains($canonicalWriterSource, 'Maatify\\Seo\\Web\\'));
+$generatorSource = file_get_contents(__DIR__ . '/../src/Sitemap/Service/SitemapGeneratorService.php');
+stack3AssertTrue('SitemapGeneratorService has no Page dependency', is_string($generatorSource) && !str_contains($generatorSource, 'Maatify\\Seo\\Page\\'));
+$canonicalWriterSource = file_get_contents(__DIR__ . '/../src/Sitemap/Mapper/SitemapCanonicalXmlWriter.php');
+stack3AssertTrue('canonical writer uses the Sitemap mapper namespace', is_string($canonicalWriterSource) && str_contains($canonicalWriterSource, 'namespace Maatify\\Seo\\Sitemap\\Mapper;'));
+stack3AssertTrue('canonical writer has no Page dependency', is_string($canonicalWriterSource) && !str_contains($canonicalWriterSource, 'Maatify\\Seo\\Page\\'));
 $xmlWriterImplementationFiles = [];
 $sourceIterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../src'));
 foreach ($sourceIterator as $sourceFile) {
@@ -117,7 +116,7 @@ foreach ($sourceIterator as $sourceFile) {
 }
 stack3AssertSame(
     'canonical internal writer is the sole XMLWriter implementation file',
-    [__DIR__ . '/../src/Shared/Service/Internal/SitemapCanonicalXmlWriter.php'],
+    [__DIR__ . '/../src/Sitemap/Mapper/SitemapCanonicalXmlWriter.php'],
     $xmlWriterImplementationFiles,
 );
 
@@ -167,15 +166,18 @@ stack3AssertTrue('extended URL output has all conditional namespaces in canonica
 foreach (['<xhtml:link', '<image:image>', '<video:video>', '<news:news>'] as $element) {
     stack3AssertTrue('extended URL output contains ' . $element, str_contains($rendererXml, $element));
 }
-stack3AssertTrue('canonical child order is alternates, images, videos, news',
+stack3AssertTrue(
+    'canonical child order is alternates, images, videos, news',
     strpos($rendererXml, '<xhtml:link') < strpos($rendererXml, '<image:image')
     && strpos($rendererXml, '<image:image') < strpos($rendererXml, '<video:video')
     && strpos($rendererXml, '<video:video') < strpos($rendererXml, '<news:news'),
 );
-stack3AssertTrue('multiple News DTOs preserve deterministic order',
+stack3AssertTrue(
+    'multiple News DTOs preserve deterministic order',
     strpos($rendererXml, '<news:title>First story &amp; more</news:title>') < strpos($rendererXml, '<news:title>ثاني خبر &lt;مميز&gt;</news:title>'),
 );
-stack3AssertTrue('XMLWriter escapes Unicode and XML special characters',
+stack3AssertTrue(
+    'XMLWriter escapes Unicode and XML special characters',
     str_contains($rendererXml, '<image:title>صورة &amp; &lt;featured&gt;</image:title>')
     && str_contains($rendererXml, '<video:title>Video &lt;main&gt;</video:title>')
     && str_contains($rendererXml, '<video:player_loc>https://example.com/player?id=1</video:player_loc>'),
@@ -211,26 +213,20 @@ stack3AssertThrows('Web renderer rejects list-shaped raw URL entry', static fn()
 stack3AssertThrows('Generator rejects raw-array URL entry', static fn() => (new SitemapGeneratorService())->generateUrlSitemap([['loc' => 'https://example.com/raw']]), 'Field [urls] must not be empty.');
 stack3AssertThrows('Generator rejects empty URL input', static fn() => (new SitemapGeneratorService())->generateUrlSitemap([]), 'Field [urls] must not be empty.');
 
-$webIndexEntry = new WebSitemapIndexEntryDTO('https://example.com/web.xml', '2026-07-01');
-$sharedIndexEntry = new SharedSitemapIndexEntryDTO('https://example.com/shared.xml', '2026-07-01');
-$webIndexXml = $indexRenderer->renderIndex([$webIndexEntry, ['loc' => 'https://example.com/raw-index.xml']]);
+$indexEntry = new SitemapIndexEntryDTO('https://example.com/web.xml', '2026-07-01');
+$webIndexXml = $indexRenderer->renderIndex([$indexEntry, ['loc' => 'https://example.com/raw-index.xml']]);
 stack3AssertSame(
-    'Web index DTO and raw entry retain exact index shape',
+    'index DTO and raw entry retain exact index shape',
     $xmlHeader . '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://example.com/web.xml</loc><lastmod>2026-07-01</lastmod></sitemap><sitemap><loc>https://example.com/raw-index.xml</loc></sitemap></sitemapindex>' . "\n",
     $webIndexXml,
 );
 stack3AssertSame('empty Web index remains an empty sitemapindex', $xmlHeader . '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>' . "\n", $indexRenderer->renderIndex([]));
-stack3AssertThrows('Web renderer keeps Shared index DTO out of its public boundary', static fn() => $indexRenderer->renderEntry($sharedIndexEntry), 'Field [sitemap] must not be empty.');
-stack3AssertSame('Shared and Web index DTO serialization contracts remain distinct but stable', ['loc' => 'https://example.com/shared.xml', 'lastmod' => '2026-07-01'], $sharedIndexEntry->jsonSerialize());
-stack3AssertSame('Web index DTO serialization remains stable', ['loc' => 'https://example.com/web.xml', 'lastmod' => '2026-07-01'], $webIndexEntry->jsonSerialize());
-stack3AssertThrows('Shared index DTO keeps its empty-field URL exception', static fn() => new SharedSitemapIndexEntryDTO('not-a-url'), 'Field [loc] must not be empty.');
-stack3AssertThrows('Web index DTO keeps its invalid-URL exception', static fn() => new WebSitemapIndexEntryDTO('not-a-url'), 'URL [not-a-url] is invalid.');
-stack3AssertTrue('Shared index DTO accepts fractional seconds', stack3IsInstanceOf(new SharedSitemapIndexEntryDTO('https://example.com/shared.xml', '2026-07-01T10:00:00.123+00:00'), SharedSitemapIndexEntryDTO::class));
-stack3AssertTrue('Web index DTO accepts fractional seconds', stack3IsInstanceOf(new WebSitemapIndexEntryDTO('https://example.com/web.xml', '2026-07-01T10:00:00.123+00:00'), WebSitemapIndexEntryDTO::class));
+stack3AssertSame('index DTO serialization remains stable', ['loc' => 'https://example.com/web.xml', 'lastmod' => '2026-07-01'], $indexEntry->jsonSerialize());
+stack3AssertThrows('index DTO reports an invalid URL', static fn() => new SitemapIndexEntryDTO('not-a-url'), 'URL [not-a-url] is invalid.');
+stack3AssertTrue('index DTO accepts fractional seconds', stack3IsInstanceOf(new SitemapIndexEntryDTO('https://example.com/web.xml', '2026-07-01T10:00:00.123+00:00'), SitemapIndexEntryDTO::class));
 
-$equivalentSharedIndexEntry = new SharedSitemapIndexEntryDTO('https://example.com/web.xml', '2026-07-01');
-$generatorIndexResult = (new SitemapGeneratorService())->generateSitemapIndex([$equivalentSharedIndexEntry]);
-stack3AssertSame('Generator shared index XML equals Web index XML for equivalent DTO values', $indexRenderer->renderIndex([$webIndexEntry]), $generatorIndexResult->xml);
+$generatorIndexResult = (new SitemapGeneratorService())->generateSitemapIndex([$indexEntry]);
+stack3AssertSame('Generator index XML equals renderer index XML for the same DTO', $indexRenderer->renderIndex([$indexEntry]), $generatorIndexResult->xml);
 stack3AssertSame('Generator index result preserves result shape and URL entry count', ['xml' => $generatorIndexResult->xml, 'entry_count' => 1, 'type' => 'sitemapindex'], $generatorIndexResult->jsonSerialize());
 stack3AssertThrows('Generator rejects raw-array index entry', static fn() => (new SitemapGeneratorService())->generateSitemapIndex([['loc' => 'https://example.com/raw-index.xml']]), 'Field [entries] must not be empty.');
 stack3AssertThrows('Generator rejects empty index input', static fn() => (new SitemapGeneratorService())->generateSitemapIndex([]), 'Field [entries] must not be empty.');

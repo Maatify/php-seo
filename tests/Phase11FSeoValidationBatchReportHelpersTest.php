@@ -10,10 +10,10 @@ function phpstanRuntimeInstanceOfPhase11FSeoValidationBatchReportHelpersTest(mix
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationBatchReportDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationReportDTO;
-use Maatify\Seo\Web\Validation\SeoValidationBatchReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationPreset;
+use Maatify\Seo\Validation\DTO\SeoValidationBatchReportDTO;
+use Maatify\Seo\Validation\DTO\SeoValidationReportDTO;
+use Maatify\Seo\Validation\Builder\SeoValidationBatchReportBuilder;
+use Maatify\Seo\Validation\Config\SeoValidationPreset;
 
 function phase11FBuildUnvalidatedItems(mixed $items): SeoValidationBatchReportDTO
 {

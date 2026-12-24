@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\JsonLdBuilderInterface;
-use Maatify\Seo\Web\JsonLd\Builder\OfferJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\OrganizationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 
 /** @return array<string, mixed> */
 function phase13OStringKeyedArray(mixed $value): array
@@ -49,7 +49,7 @@ $root = (new OfferJsonLdBuilder())->set('customNode', $nestedOrganization);
 assertSameValue13O(
     'set stores nested builder without normalizing it',
     $nestedOrganization,
-    $root->get('customNode')
+    $root->get('customNode'),
 );
 assertSameValue13O(
     'nested builder is resolved to an array',
@@ -57,16 +57,16 @@ assertSameValue13O(
         '@type' => 'Organization',
         'name' => 'Nested Organization',
     ],
-    $root->toArray()['customNode']
+    $root->toArray()['customNode'],
 );
 assertSameValue13O(
     'root builder keeps its context',
     'https://schema.org',
-    $root->toArray()['@context']
+    $root->toArray()['@context'],
 );
 assertTrueValue13O(
     'nested builder context is removed',
-    !array_key_exists('@context', phase13OStringKeyedArray($root->toArray()['customNode'] ?? null))
+    !array_key_exists('@context', phase13OStringKeyedArray($root->toArray()['customNode'] ?? null)),
 );
 
 $listRoot = new OfferJsonLdBuilder();
@@ -86,7 +86,7 @@ assertSameValue13O(
             'name' => 'Second',
         ],
     ],
-    $listRoot->toArray()['items']
+    $listRoot->toArray()['items'],
 );
 
 $nestedArrayRoot = new OfferJsonLdBuilder();
@@ -105,12 +105,12 @@ assertSameValue13O(
         '@type' => 'Organization',
         'name' => 'Deep Organization',
     ],
-    phase13OStringKeyedArray($nodesOutput['organization'] ?? null)
+    phase13OStringKeyedArray($nodesOutput['organization'] ?? null),
 );
 assertSameValue13O(
     'raw array context is preserved',
     'https://example.com/raw-context',
-    $wrapperOutput['@context']
+    $wrapperOutput['@context'],
 );
 
 $stringSeller = (new OfferJsonLdBuilder())->setSeller('Store Name')->toArray();
@@ -120,7 +120,7 @@ assertSameValue13O(
         '@type' => 'Organization',
         'name' => 'Store Name',
     ],
-    $stringSeller['seller']
+    $stringSeller['seller'],
 );
 
 $rawSellerWithoutType = (new OfferJsonLdBuilder())->setSeller(['name' => 'Raw Store'])->toArray();
@@ -130,7 +130,7 @@ assertSameValue13O(
         'name' => 'Raw Store',
         '@type' => 'Organization',
     ],
-    $rawSellerWithoutType['seller']
+    $rawSellerWithoutType['seller'],
 );
 
 $rawSellerWithType = (new OfferJsonLdBuilder())->setSeller([
@@ -143,14 +143,14 @@ assertSameValue13O(
         '@type' => 'LocalBusiness',
         'name' => 'Raw Local Store',
     ],
-    $rawSellerWithType['seller']
+    $rawSellerWithType['seller'],
 );
 
 $sellerBuilder = (new OrganizationJsonLdBuilder())->setName('Typed Store');
 $builderSellerOffer = (new OfferJsonLdBuilder())->setSeller($sellerBuilder);
 assertTrueValue13O(
     'builder seller implements the composition contract',
-    $builderSellerOffer->get('seller') instanceof JsonLdBuilderInterface
+    $builderSellerOffer->get('seller') instanceof JsonLdBuilderInterface,
 );
 assertSameValue13O(
     'builder seller is resolved without nested context',
@@ -158,14 +158,14 @@ assertSameValue13O(
         '@type' => 'Organization',
         'name' => 'Typed Store',
     ],
-    $builderSellerOffer->toArray()['seller']
+    $builderSellerOffer->toArray()['seller'],
 );
 
 $jsonOffer = (new OfferJsonLdBuilder())->setPrice('19.99');
 assertSameValue13O(
     'toJson keeps its existing contract',
     '{"@context":"https://schema.org","@type":"Offer","price":"19.99"}',
-    $jsonOffer->toJson(JSON_UNESCAPED_SLASHES)
+    $jsonOffer->toJson(JSON_UNESCAPED_SLASHES),
 );
 
 echo "Phase 13O composition tests passed.\n";

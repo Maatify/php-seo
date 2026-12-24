@@ -6,11 +6,11 @@ require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoExceptionInterface;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapUrlDTO;
-use Maatify\Seo\Shared\Service\SitemapGeneratorService;
-use Maatify\Seo\Web\Sitemap\DTO\SitemapIndexEntryDTO;
-use Maatify\Seo\Web\Sitemap\SitemapIndexXmlStringRenderer;
-use Maatify\Seo\Web\Sitemap\SitemapXmlStringRenderer;
+use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
+use Maatify\Seo\Sitemap\Service\SitemapGeneratorService;
+use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
+use Maatify\Seo\Sitemap\Mapper\SitemapIndexXmlStringRenderer;
+use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
 
 function assertSameValue10A(string $label, mixed $expected, mixed $actual): void
 {
@@ -150,7 +150,7 @@ assertSameValue10A(
     $xmlHeader
     . '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://example.com/generated-index.xml</loc><lastmod>2026-07-01</lastmod></sitemap></sitemapindex>' . "\n",
     (new SitemapGeneratorService())->generateSitemapIndex([
-        new Maatify\Seo\Shared\DTO\Sitemap\SitemapIndexEntryDTO('https://example.com/generated-index.xml', '2026-07-01'),
+        new Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO('https://example.com/generated-index.xml', '2026-07-01'),
     ])->xml,
 );
 

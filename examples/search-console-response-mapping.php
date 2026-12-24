@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use Maatify\Seo\Web\Indexing\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
-use Maatify\Seo\Web\Indexing\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
-use Maatify\Seo\Web\Indexing\SearchConsole\Mapper\SearchConsoleResponseMapper;
-use Maatify\Seo\Web\Indexing\SearchConsole\SearchConsoleInspectionService;
-use Maatify\Seo\Web\Indexing\SearchConsole\SearchConsoleTransportInterface;
+use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
+use Maatify\Seo\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
+use Maatify\Seo\SearchConsole\Mapper\SearchConsoleResponseMapper;
+use Maatify\Seo\SearchConsole\Service\SearchConsoleInspectionService;
+use Maatify\Seo\SearchConsole\Contract\SearchConsoleTransportInterface;
 
 final class SampleSearchConsoleTransport implements SearchConsoleTransportInterface
 {
     /** @param array<string, mixed> $samplePayload */
-    public function __construct(private array $samplePayload)
-    {
-    }
+    public function __construct(private array $samplePayload) {}
 
     public function inspect(SearchConsoleInspectionRequestDTO $request): SearchConsoleTransportResponseDTO
     {

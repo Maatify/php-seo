@@ -14,13 +14,46 @@ The package is standalone and framework-neutral. It has no Laravel, Symfony, Sli
 
 ## Architecture boundaries
 
-The current runtime is organized into these layers:
+```text
+Source Topology: Multi Capability
 
-- **src/Bootstrap/** — framework-neutral service binding definitions.
-- **src/Exception/** — SEO exception interface, domain exception families, and the package's numeric SEO error-code constants.
-- **src/Shared/** — host contracts, commands, DTOs, domain services, and the package-owned PDO persistence adapters.
-- **src/Admin/** — host-facing admin commands, query services, DTOs, previews, and import/export helpers.
-- **src/Web/** — the framework-neutral host-facing SEO consumption layer: builders, validators, renderers, page orchestration, and external-provider contracts.
+Capabilities:
+- Metadata
+- SeoOverride
+- MetadataTransfer
+- Redirect
+- Page
+- Preview
+- Social
+- Hreflang
+- Robots
+- Sitemap
+- JsonLd
+- Validation
+- SearchConsole
+- MerchantCenter
+```
+
+Each capability is a directory under `src/`, divided by responsibility: for example, `src/Redirect/Repository/Pdo/` or `src/Sitemap/DTO/`. The `Management/` directory inside Redirect and SeoOverride holds their host-facing admin commands, DTOs, and services.
+
+| Capability | Owns | Uses |
+| --- | --- | --- |
+| Metadata | Page meta tags, canonical URLs, and their HTML output | SeoOverride |
+| SeoOverride | Stored per-entity overrides | — |
+| MetadataTransfer | Import and export of overrides and redirects | SeoOverride, Redirect |
+| Redirect | Stored redirects and redirect decisions | — |
+| Page | Page presets, the fluent builder, head rendering, and the page payload | Metadata, JsonLd, Redirect, Robots, Sitemap, Social |
+| Preview | Search-result and social previews | Metadata, Page |
+| Social | Open Graph and Twitter Card builders | — |
+| Hreflang | Hreflang links and tag normalization | — |
+| Robots | Robots meta values and robots.txt output | — |
+| Sitemap | Sitemap DTOs, generation, and XML output | Hreflang |
+| JsonLd | Schema DTOs, JSON-LD builders, and script output | — |
+| Validation | SEO, protocol, and Google profile validation and reports | Hreflang, Sitemap |
+| SearchConsole | Search Console URL Inspection mapping | — |
+| MerchantCenter | Merchant Center diagnostics mapping | — |
+
+Three responsibilities are package-wide and sit directly under `src/`: `Contract/` for Host integration ports, `Exception/` for the SEO exception families and error codes, and `Factory/` for the framework-neutral service bindings. Any capability may use `Contract/` and `Exception/`.
 
 **SeoBindings** supplies reusable service maps for shared, admin, web, or combined bindings. The host supplies a configured PDO instance and may supply HostUrlGeneratorInterface; a host container can adapt the maps to its own resolution mechanism. This does not couple the package to a specific container.
 
@@ -28,7 +61,7 @@ Services, builders, and renderers return values for the host to use. The host de
 
 ## Persistence contract
 
-The host supplies a configured **PDO**. The package ships concrete **PdoRedirectRepository** and **PdoSeoOverrideRepository** implementations in **Maatify\Seo\Shared\Infrastructure\Persistence**, together with package-owned SQL assets:
+The host supplies a configured **PDO**. The package ships concrete **PdoRedirectRepository** and **PdoSeoOverrideRepository** implementations in **Maatify\Seo\Redirect\Repository\Pdo** and **Maatify\Seo\SeoOverride\Repository\Pdo**, together with package-owned SQL assets:
 
 | Schema asset | Package-owned table |
 | --- | --- |
@@ -45,9 +78,10 @@ See the [integration guide](docs/guides/INTEGRATION_GUIDE.md) for wiring and sch
 
 The inventory below is organized by capability and namespace. It lists intended Host integration and consumption types from the current source tree, not every autoloadable implementation detail.
 
-### Bootstrap and exceptions
+### Bindings, Host contracts, and exceptions
 
-- **Maatify\Seo\Bootstrap**: SeoBindings.
+- **Maatify\Seo\Factory**: SeoBindings.
+- **Maatify\Seo\Contract**: HostEntityProviderInterface, HostSearchContextInterface, HostUrlGeneratorInterface.
 - **Maatify\Seo\Exception**: SeoExceptionInterface, SeoInvalidArgumentException, SeoNotFoundException, SeoConflictException, SeoCodeAlreadyExistsException, SeoErrorCode.
 
 SeoExceptionInterface extends Throwable. Package exceptions use maatify/exceptions while preserving the existing numeric SEO PHP exception codes through normal getCode() behavior where a numeric SEO code is defined.
@@ -75,97 +109,100 @@ Provider invalid requests map to **INVALID_ARGUMENT / VALIDATION / 400 / safe**.
 
 **JsonLdBuildException** is a SYSTEM / MAATIFY_ERROR / 500 package exception.
 
-### Shared contracts, commands, and DTOs
+### Metadata
 
-**Maatify\Seo\Shared\Contract** provides HostEntityProviderInterface, HostSearchContextInterface, HostUrlGeneratorInterface, RedirectRepositoryInterface, and SeoOverrideRepositoryInterface. The repository interfaces are implemented by the package's PDO repositories above.
+- **Maatify\Seo\Metadata\Command**: GenerateMetaTagsCommand.
+- **Maatify\Seo\Metadata\DTO**: MetaTagsDTO.
+- **Maatify\Seo\Metadata\Service**: MetaGeneratorService.
+- **Maatify\Seo\Metadata\Builder**: CanonicalUrlBuilder.
+- **Maatify\Seo\Metadata\Mapper**: MetaTagsHtmlRenderer, OpenGraphHtmlRenderer, TwitterCardHtmlRenderer.
 
-Commands under **Maatify\Seo\Shared\Command**:
+### Redirects and SEO overrides
 
-- Base namespace: CreateRedirectCommand, UpdateRedirectCommand, GenerateMetaTagsCommand.
-- Redirect: ResolveRedirectCommand.
-- SEO override: CreateSeoOverrideCommand, UpdateSeoOverrideCommand.
+- **Maatify\Seo\Redirect\Command**: CreateRedirectCommand, UpdateRedirectCommand, ResolveRedirectCommand.
+- **Maatify\Seo\Redirect\DTO**: RedirectDTO, RedirectDecisionDTO.
+- **Maatify\Seo\Redirect\Repository**: RedirectRepositoryInterface, implemented by Pdo\PdoRedirectRepository.
+- **Maatify\Seo\Redirect\Service**: RedirectCommandService, RedirectManagerService, RedirectQueryService.
+- **Maatify\Seo\SeoOverride\Command**: CreateSeoOverrideCommand, UpdateSeoOverrideCommand.
+- **Maatify\Seo\SeoOverride\DTO**: SeoOverrideDTO.
+- **Maatify\Seo\SeoOverride\Repository**: SeoOverrideRepositoryInterface, implemented by Pdo\PdoSeoOverrideRepository.
+- **Maatify\Seo\SeoOverride\Service**: SeoOverrideCommandService, SeoOverrideQueryService.
 
-DTOs under **Maatify\Seo\Shared\DTO**:
-
-- Base namespace: MetaTagsDTO, RedirectDTO.
-- Redirect: RedirectDecisionDTO.
-- SEO override: SeoOverrideDTO.
-- Schema: BreadcrumbItemDTO, BreadcrumbListDTO, BreadcrumbSchemaDTO, GenericSchemaDTO, JsonLdSchemaDTO, OrganizationSchemaDTO, ProductSchemaDTO, WebPageSchemaDTO, WebsiteSchemaDTO.
-- Sitemap: SitemapAlternateUrlDTO, SitemapGenerationResultDTO, SitemapImageDTO, SitemapIndexEntryDTO, SitemapNewsDTO, SitemapUrlDTO, SitemapVideoDTO.
-
-### Shared services and persistence implementations
-
-**Maatify\Seo\Shared\Service** provides MetaGeneratorService, RedirectCommandService, RedirectManagerService, RedirectQueryService, SchemaGeneratorService, SeoOverrideCommandService, SeoOverrideQueryService, and SitemapGeneratorService.
-
-The command and query services operate through the repository contracts. The package's PDO repositories provide the concrete persistence implementation. Redirect management independently resolves stored redirect decisions and, when configured with command services, records redirect or gone outcomes; URL generation remains a Host integration. SEO overrides are queried by entity and language, and missing active overrides are reported as not found so the metadata service can retain defaults.
+The command and query services operate through the repository contracts. Redirect management independently resolves stored redirect decisions and, when configured with command services, records redirect or gone outcomes; URL generation remains a Host integration. SEO overrides are queried by entity and language, and missing active overrides are reported as not found so the metadata service can retain defaults.
 
 ### Admin capabilities
 
-- **Maatify\Seo\Admin\DTO**: SeoMetadataExportDTO, SeoMetadataImportResultDTO, SerpPreviewDTO, SocialPreviewDTO.
-- **Maatify\Seo\Admin\Export**: SeoMetadataExporter.
-- **Maatify\Seo\Admin\Import**: SeoMetadataImporter.
-- **Maatify\Seo\Admin\Preview**: SerpPreviewFactory, SocialPreviewFactory.
-- **Maatify\Seo\Admin\Redirect\Command**: CreateAdminRedirectCommand, UpdateAdminRedirectCommand.
-- **Maatify\Seo\Admin\Redirect\DTO**: AdminRedirectDTO.
-- **Maatify\Seo\Admin\Redirect\Service**: AdminRedirectCommandService, AdminRedirectQueryService.
-- **Maatify\Seo\Admin\SeoOverride\Command**: CreateSeoOverrideCommand, UpdateSeoOverrideCommand.
-- **Maatify\Seo\Admin\SeoOverride\DTO**: AdminSeoOverrideDTO.
-- **Maatify\Seo\Admin\SeoOverride\Service**: AdminSeoOverrideCommandService, AdminSeoOverrideQueryService.
+- **Maatify\Seo\Redirect\Management\Command**: CreateAdminRedirectCommand, UpdateAdminRedirectCommand.
+- **Maatify\Seo\Redirect\Management\DTO**: AdminRedirectDTO.
+- **Maatify\Seo\Redirect\Management\Service**: AdminRedirectCommandService, AdminRedirectQueryService.
+- **Maatify\Seo\SeoOverride\Management\Command**: CreateSeoOverrideCommand, UpdateSeoOverrideCommand.
+- **Maatify\Seo\SeoOverride\Management\DTO**: AdminSeoOverrideDTO.
+- **Maatify\Seo\SeoOverride\Management\Service**: AdminSeoOverrideCommandService, AdminSeoOverrideQueryService.
+- **Maatify\Seo\MetadataTransfer\DTO**: SeoMetadataExportDTO, SeoMetadataImportResultDTO.
+- **Maatify\Seo\MetadataTransfer\Service**: SeoMetadataExporter, SeoMetadataImporter.
+- **Maatify\Seo\Preview\DTO**: SerpPreviewDTO, SocialPreviewDTO.
+- **Maatify\Seo\Preview\Factory**: SerpPreviewFactory, SocialPreviewFactory.
 
 These types provide admin-oriented domain operations and preview/import/export results. They do not supply an admin UI, controller, or route.
 
-### Web rendering and page composition
+### Page composition
 
-- **Maatify\Seo\Web\Builder**: FluentSeoBuilder.
-- **Maatify\Seo\Web\DTO**: SeoHeadHtmlDTO.
-- **Maatify\Seo\Web\Page**: SeoPagePresetFactory, SeoPagePresetOutputDTO, EcommerceSeoPresetFactory, ContentSeoPresetFactory, LocalBusinessSeoPresetFactory.
-- **Maatify\Seo\Web\SeoRender\Command**: RenderSeoPageCommand.
-- **Maatify\Seo\Web\SeoRender\DTO**: SeoPagePayloadDTO.
-- **Maatify\Seo\Web\SeoRender\Service**: SeoPageRenderService.
+- **Maatify\Seo\Page\Builder**: FluentSeoBuilder.
+- **Maatify\Seo\Page\Command**: RenderSeoPageCommand.
+- **Maatify\Seo\Page\DTO**: SeoHeadHtmlDTO, SeoPagePayloadDTO, SeoPagePresetOutputDTO.
+- **Maatify\Seo\Page\Factory**: SeoPagePresetFactory, EcommerceSeoPresetFactory, ContentSeoPresetFactory, LocalBusinessSeoPresetFactory.
+- **Maatify\Seo\Page\Mapper**: SeoHeadHtmlRenderer.
+- **Maatify\Seo\Page\Service**: SeoPageRenderService.
 
-### Canonical URLs and hreflang
+### Hreflang
 
-- **Maatify\Seo\Web\Indexing**: CanonicalUrlBuilder.
-- **Maatify\Seo\Web\Hreflang**: HreflangLinkBuilder, HreflangLinkDTO, HreflangLinkRenderer.
-- **Maatify\Seo\Web\Validation\Profile**: GoogleCanonicalValidator, GoogleHreflangClusterValidator.
+- **Maatify\Seo\Hreflang\Builder**: HreflangLinkBuilder.
+- **Maatify\Seo\Hreflang\DTO**: HreflangLinkDTO.
+- **Maatify\Seo\Hreflang\Mapper**: HreflangLinkRenderer.
 
 Lexical shape checks or normalization do not prove membership in an ISO registry. The current Hreflang boundary does not imply ISO 639 registry membership; that remains tied to a separately versioned standards-data contract.
 
 ### Social metadata
 
-- **Maatify\Seo\Web\Social**: OpenGraphBuilder, TwitterCardBuilder, SocialPreviewBuilder, SocialMetaTag, SocialMetaCollection, SocialMetaRenderOutput, SocialImage, SocialImageFactory.
-- **Maatify\Seo\Web\Render**: OpenGraphHtmlRenderer, TwitterCardHtmlRenderer, MetaTagsHtmlRenderer, SeoHeadHtmlRenderer, JsonLdScriptRenderer.
+- **Maatify\Seo\Social\Builder**: OpenGraphBuilder, TwitterCardBuilder, SocialPreviewBuilder.
+- **Maatify\Seo\Social\Factory**: SocialImageFactory.
+- **Maatify\Seo\Social\ValueObject**: SocialMetaTag, SocialMetaCollection, SocialMetaRenderOutput, SocialImage.
 
 The package generates Open Graph and Twitter Card compatibility output. Open Graph behavior has been source-reviewed where documented. Twitter/X provider conformance was not source-verified; the presence of builders or renderers does not establish provider conformance.
 
 ### Robots and sitemaps
 
-- **Maatify\Seo\Web\Robots**: MetaRobotsBuilder, RobotsTxtRenderer.
-- **Maatify\Seo\Web\Robots\DTO**: RobotsRuleDTO, RobotsTxtDTO.
-- **Maatify\Seo\Web\Sitemap**: SitemapIndexXmlStringRenderer, SitemapXmlStringRenderer.
-- **Maatify\Seo\Web\Sitemap\DTO**: SitemapIndexEntryDTO.
+- **Maatify\Seo\Robots\Builder**: MetaRobotsBuilder.
+- **Maatify\Seo\Robots\DTO**: RobotsRuleDTO, RobotsTxtDTO.
+- **Maatify\Seo\Robots\Mapper**: RobotsTxtRenderer.
+- **Maatify\Seo\Sitemap\DTO**: SitemapAlternateUrlDTO, SitemapGenerationResultDTO, SitemapImageDTO, SitemapIndexEntryDTO, SitemapNewsDTO, SitemapUrlDTO, SitemapVideoDTO.
+- **Maatify\Seo\Sitemap\Mapper**: SitemapIndexXmlStringRenderer, SitemapXmlStringRenderer.
+- **Maatify\Seo\Sitemap\Service**: SitemapGeneratorService.
 
-Shared sitemap DTOs and SitemapGeneratorService are listed under Shared. Rendering produces strings; the Host chooses delivery and response behavior. Sitemap protocol and named Google profile validators are separate from generic generation.
+Rendering produces strings; the Host chooses delivery and response behavior. Sitemap protocol and named Google profile validators are separate from generic generation.
 
 ### JSON-LD and Schema.org-oriented generation
 
-The **Maatify\Seo\Web\JsonLd\Builder** namespace contains JsonLdBuilderInterface, AbstractJsonLdBuilder, and the concrete builders:
+- **Maatify\Seo\JsonLd\DTO**: BreadcrumbItemDTO, BreadcrumbListDTO, BreadcrumbSchemaDTO, GenericSchemaDTO, JsonLdSchemaDTO, OrganizationSchemaDTO, ProductSchemaDTO, WebPageSchemaDTO, WebsiteSchemaDTO.
+- **Maatify\Seo\JsonLd\Service**: SchemaGeneratorService.
+- **Maatify\Seo\JsonLd\Mapper**: JsonLdScriptRenderer.
+- **Maatify\Seo\JsonLd\Exception**: JsonLdBuildException.
+- **Maatify\Seo\JsonLd\Adapter\Spatie**: SpatieSchemaAdapter. The Spatie dependency is optional and only needed when using this integration.
+
+The **Maatify\Seo\JsonLd\Builder** namespace contains JsonLdBuilderInterface, AbstractJsonLdBuilder, and the concrete builders:
 
 AboutPageJsonLdBuilder, AggregateOfferJsonLdBuilder, AggregateRatingJsonLdBuilder, ArticleJsonLdBuilder, AudioObjectJsonLdBuilder, BookJsonLdBuilder, BreadcrumbJsonLdBuilder, CollectionPageJsonLdBuilder, ContactPageJsonLdBuilder, CourseJsonLdBuilder, DatasetJsonLdBuilder, EventJsonLdBuilder, FAQPageJsonLdBuilder, HowToJsonLdBuilder, ImageObjectJsonLdBuilder, ItemListJsonLdBuilder, JobPostingJsonLdBuilder, LocalBusinessJsonLdBuilder, MovieJsonLdBuilder, MusicAlbumJsonLdBuilder, OfferJsonLdBuilder, OrganizationJsonLdBuilder, PersonJsonLdBuilder, ProductGroupJsonLdBuilder, ProductJsonLdBuilder, ProfilePageJsonLdBuilder, RecipeJsonLdBuilder, ReviewJsonLdBuilder, SearchResultsPageJsonLdBuilder, ServiceJsonLdBuilder, SoftwareApplicationJsonLdBuilder, VideoObjectJsonLdBuilder, WebPageJsonLdBuilder, and WebSiteJsonLdBuilder.
-
-The same namespace provides JsonLdBuildException. **Maatify\Seo\Web\Schema** provides SpatieSchemaAdapter; the Spatie dependency is optional and only needed when using that integration.
 
 Builders construct Schema.org-oriented output. Generation does not establish complete Schema.org validation or Google Rich Results or Merchant eligibility.
 
 ### SEO validation
 
-- **Maatify\Seo\Web\Validation**: SeoMetaValidator, SeoValidationBatchReportBuilder, SeoValidationBatchReportExporter, SeoValidationPreset, SeoValidationReportBuilder, SeoValidationReportExporter, SeoValidationScoreCalculator.
-- **Maatify\Seo\Web\Validation\DTO**: SeoCompanionDiagnosticDTO, SeoCompanionValidationResultDTO, SeoDiagnosticTargetDTO, SeoValidationBatchReportDTO, SeoValidationContextDTO, SeoValidationIssueDTO, SeoValidationReportDTO, SeoValidationResultDTO, SeoValidationScoreDTO.
-- **Maatify\Seo\Web\Validation\Input**: RobotsMetaValidationInputDTO, RobotsTxtValidationInputDTO.
-- **Maatify\Seo\Web\Validation\Input\Hreflang**: HreflangValidationClusterDTO, HreflangValidationLinkDTO, HreflangValidationPageDTO.
-- **Maatify\Seo\Web\Validation\Input\Sitemap**: SitemapImageValidationInputDTO, SitemapIndexEntryValidationInputDTO, SitemapNewsValidationInputDTO, SitemapUrlValidationInputDTO, SitemapValidationDocumentDTO, SitemapValidationLocationDTO, SitemapVideoValidationInputDTO.
-- **Maatify\Seo\Web\Validation\JsonLd**: JsonLdSemanticValidator.
-- **Maatify\Seo\Web\Validation\Profile**: GoogleCanonicalValidator, GoogleHreflangClusterValidator, GoogleImageSitemapValidator, GoogleNewsSitemapValidator, GoogleRobotsMetaValidator, GoogleRobotsTxtValidator, GoogleSitemapValidator, GoogleVideoSitemapValidator, OpenGraphProtocolValidator, Rfc9309RobotsValidator, SitemapProtocolValidator.
+- **Maatify\Seo\Validation\Service**: SeoMetaValidator, JsonLdSemanticValidator, SeoValidationScoreCalculator, GoogleCanonicalValidator, GoogleHreflangClusterValidator, GoogleImageSitemapValidator, GoogleNewsSitemapValidator, GoogleRobotsMetaValidator, GoogleRobotsTxtValidator, GoogleSitemapValidator, GoogleVideoSitemapValidator, OpenGraphProtocolValidator, Rfc9309RobotsValidator, SitemapProtocolValidator.
+- **Maatify\Seo\Validation\Builder**: SeoValidationReportBuilder, SeoValidationBatchReportBuilder.
+- **Maatify\Seo\Validation\Config**: SeoValidationPreset.
+- **Maatify\Seo\Validation\Mapper**: SeoValidationReportExporter, SeoValidationBatchReportExporter.
+- **Maatify\Seo\Validation\DTO** (results and reports): SeoCompanionDiagnosticDTO, SeoCompanionValidationResultDTO, SeoDiagnosticTargetDTO, SeoValidationBatchReportDTO, SeoValidationContextDTO, SeoValidationIssueDTO, SeoValidationReportDTO, SeoValidationResultDTO, SeoValidationScoreDTO.
+- **Maatify\Seo\Validation\DTO** (validation inputs): RobotsMetaValidationInputDTO, RobotsTxtValidationInputDTO, HreflangValidationClusterDTO, HreflangValidationLinkDTO, HreflangValidationPageDTO, SitemapImageValidationInputDTO, SitemapIndexEntryValidationInputDTO, SitemapNewsValidationInputDTO, SitemapUrlValidationInputDTO, SitemapValidationDocumentDTO, SitemapValidationLocationDTO, SitemapVideoValidationInputDTO.
 
 JsonLdSemanticValidator and SeoMetaValidator use structural checks and scoped structural and property-range semantic validation for Product, Offer, AggregateOffer, and ProductGroup. This is not complete Schema.org semantic or lexical proof. In the current URL, Date, DateTime, ItemAvailability, and OfferItemCondition property-range boundaries, non-empty strings remain accepted representations; URL/date grammar, enumeration membership, provider-vocabulary lookup, reachability, and DNS/network checks are not thereby performed. Unknown extension properties and valid out-of-scope types or relationship targets are not rejected solely for being outside the fixed deep-validation catalog.
 
@@ -173,7 +210,7 @@ This layer does not claim complete Schema.org coverage, required-property comple
 
 ### External-provider capabilities
 
-**Search Console** types live under **Maatify\Seo\Web\Indexing\SearchConsole**:
+**Search Console** types live under **Maatify\Seo\SearchConsole**:
 
 - Service and transport boundary: SearchConsoleInspectionService, SearchConsoleTransportInterface, SearchConsoleResponseMapper.
 - Request/transport/result DTOs: SearchConsoleInspectionRequestDTO, SearchConsoleTransportResponseDTO, SearchConsoleInspectionResultDTO, SearchConsoleIndexStatusResultDTO, SearchConsoleRichResultsResultDTO, SearchConsoleRichResultItemDTO, SearchConsoleRichResultIssueDTO, SearchConsoleDetectedItemDTO.
@@ -181,7 +218,7 @@ This layer does not claim complete Schema.org coverage, required-property comple
 
 This optional boundary maps URL Inspection API results. It is not a live page fetch or a replacement for the Rich Results Test. The Host supplies HTTP and OAuth behavior and credentials; the package transport interface does not make network calls or provide retries, persistence, queues, or scheduling. Missing rich-results data remains null rather than becoming a passing verdict, and unknown provider values are preserved.
 
-**Merchant Center** types live under **Maatify\Seo\Web\MerchantCenter**:
+**Merchant Center** types live under **Maatify\Seo\MerchantCenter**:
 
 - Service and transport boundary: MerchantCenterDiagnosticsService, MerchantCenterTransportInterface, MerchantCenterResponseMapper.
 - Request/transport/result DTOs: MerchantCenterProductRequestDTO, MerchantCenterAggregateRequestDTO, MerchantCenterTransportResponseDTO, MerchantCenterProductStatusResultDTO, MerchantCenterAggregateStatusListResultDTO, MerchantCenterAggregateStatusResultDTO, MerchantCenterAggregateStatisticsDTO, MerchantCenterAggregateIssueDTO, MerchantCenterDestinationStatusDTO, MerchantCenterItemIssueDTO.
@@ -207,7 +244,7 @@ Baseline CI does not call Google. Repeat the affected checks when Google changes
 
 ### Implementation-only details
 
-The runtime contains supporting types that are not presented here as consumer contracts: types below a namespace/path containing Internal, validation-profile support classes, the JSON-LD normalization concern, JsonLdBuilderTrait, and the factory-only DomainSeoPresetFactoryHelper. The Json-LD interface and abstract/concrete builders are the documented builder extension and consumption surface; implementation traits and helper mechanics are not primary API.
+The runtime contains supporting types that are not presented here as consumer contracts: types marked `@internal` (such as SitemapCanonicalXmlWriter, HreflangTagNormalizer, the validation support classes, and DomainSeoPresetFactoryHelper), the JSON-LD normalization concern, and JsonLdBuilderTrait. The Json-LD interface and abstract/concrete builders are the documented builder extension and consumption surface; implementation traits and helper mechanics are not primary API.
 
 ## MetaGeneratorService behavior
 

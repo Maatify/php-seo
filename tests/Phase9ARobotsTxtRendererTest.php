@@ -5,9 +5,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Web\Robots\DTO\RobotsRuleDTO;
-use Maatify\Seo\Web\Robots\DTO\RobotsTxtDTO;
-use Maatify\Seo\Web\Robots\RobotsTxtRenderer;
+use Maatify\Seo\Robots\DTO\RobotsRuleDTO;
+use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
+use Maatify\Seo\Robots\Mapper\RobotsTxtRenderer;
 
 function testPhase9ARobotsTxtRendererTestAssertSameValue(string $label, string $expected, string $actual): void
 {
@@ -41,7 +41,7 @@ $renderer = new RobotsTxtRenderer();
 $rule = new RobotsRuleDTO(
     userAgent: '*',
     allow: ['/'],
-    disallow: ['/admin']
+    disallow: ['/admin'],
 );
 $dto = new RobotsTxtDTO(rules: [$rule]);
 
@@ -58,12 +58,12 @@ testPhase9ARobotsTxtRendererTestAssertSameValue('testRenderSingleRule', $expecte
 $rule1 = new RobotsRuleDTO(
     userAgent: '*',
     allow: ['/'],
-    disallow: ['/admin']
+    disallow: ['/admin'],
 );
 $rule2 = new RobotsRuleDTO(
     userAgent: 'Googlebot',
     allow: ['/images'],
-    disallow: ['/private']
+    disallow: ['/private'],
 );
 $dto = new RobotsTxtDTO(rules: [$rule1, $rule2]);
 
@@ -85,12 +85,12 @@ $rule = new RobotsRuleDTO(
     userAgent: '*',
     allow: ['/'],
     disallow: ['/admin'],
-    comments: ['Rule comment', '', '   ']
+    comments: ['Rule comment', '', '   '],
 );
 $dto = new RobotsTxtDTO(
     rules: [$rule],
     sitemaps: ['https://example.com/sitemap.xml'],
-    comments: ['Global comment']
+    comments: ['Global comment'],
 );
 
 $expected = <<<TXT
@@ -110,7 +110,7 @@ testPhase9ARobotsTxtRendererTestAssertSameValue('testRenderWithSitemapAndComment
 // testRenderWithCrawlDelay
 $rule = new RobotsRuleDTO(
     userAgent: '*',
-    crawlDelay: 10
+    crawlDelay: 10,
 );
 $dto = new RobotsTxtDTO(rules: [$rule]);
 
@@ -127,7 +127,7 @@ assertException(
     'testEmptyUserAgentThrowsException',
     static fn() => new RobotsRuleDTO(userAgent: '   '),
     SeoInvalidArgumentException::class,
-    'Field [userAgent] must not be empty.'
+    'Field [userAgent] must not be empty.',
 );
 
 // testEmptyAllowPathThrowsException
@@ -135,7 +135,7 @@ assertException(
     'testEmptyAllowPathThrowsException',
     static fn() => new RobotsRuleDTO(userAgent: '*', allow: ['/valid', '  ']),
     SeoInvalidArgumentException::class,
-    'Field [allow path] must not be empty.'
+    'Field [allow path] must not be empty.',
 );
 
 // testEmptyDisallowPathThrowsException
@@ -143,7 +143,7 @@ assertException(
     'testEmptyDisallowPathThrowsException',
     static fn() => new RobotsRuleDTO(userAgent: '*', disallow: ['   ']),
     SeoInvalidArgumentException::class,
-    'Field [disallow path] must not be empty.'
+    'Field [disallow path] must not be empty.',
 );
 
 // testInvalidCrawlDelayThrowsException
@@ -151,7 +151,7 @@ assertException(
     'testInvalidCrawlDelayThrowsException',
     static fn() => new RobotsRuleDTO(userAgent: '*', crawlDelay: -5),
     SeoInvalidArgumentException::class,
-    'Field [crawlDelay] is invalid: must be greater than or equal to 0.'
+    'Field [crawlDelay] is invalid: must be greater than or equal to 0.',
 );
 
 // testInvalidSitemapThrowsException
@@ -159,12 +159,12 @@ assertException(
     'testInvalidSitemapThrowsException',
     static fn() => new RobotsTxtDTO(sitemaps: ['not-a-url']),
     SeoInvalidArgumentException::class,
-    'URL [not-a-url] is invalid.'
+    'URL [not-a-url] is invalid.',
 );
 
 // testOnlySitemap
 $dto = new RobotsTxtDTO(
-    sitemaps: ['https://example.com/sitemap.xml']
+    sitemaps: ['https://example.com/sitemap.xml'],
 );
 
 $expected = <<<TXT
@@ -176,7 +176,7 @@ testPhase9ARobotsTxtRendererTestAssertSameValue('testOnlySitemap', $expected, $r
 
 // testOnlyComments
 $dto = new RobotsTxtDTO(
-    comments: ['Just a comment']
+    comments: ['Just a comment'],
 );
 
 $expected = <<<TXT

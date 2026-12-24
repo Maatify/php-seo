@@ -3,15 +3,16 @@
 declare(strict_types=1);
 
 use Composer\InstalledVersions;
-use Maatify\Seo\Shared\Command\GenerateMetaTagsCommand;
-use Maatify\Seo\Shared\Command\SeoOverride\CreateSeoOverrideCommand;
-use Maatify\Seo\Shared\Command\SeoOverride\UpdateSeoOverrideCommand;
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Shared\Infrastructure\Persistence\PdoSeoOverrideRepository;
-use Maatify\Seo\Shared\Service\MetaGeneratorService;
-use Maatify\Seo\Shared\Service\SeoOverrideCommandService;
-use Maatify\Seo\Shared\Service\SeoOverrideQueryService;
-use Maatify\Seo\Web\Render\MetaTagsHtmlRenderer;
+use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
+use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\SeoOverride\Repository\Pdo\PdoSeoOverrideRepository;
+use Maatify\Seo\Metadata\Service\MetaGeneratorService;
+use Maatify\Seo\SeoOverride\Service\SeoOverrideCommandService;
+use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
+use Maatify\Seo\Metadata\Mapper\MetaTagsHtmlRenderer;
+
 require __DIR__ . '/vendor/autoload.php';
 
 function consumerHarnessAssertSame(mixed $expected, mixed $actual, string $message): void

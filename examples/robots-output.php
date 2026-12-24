@@ -19,9 +19,9 @@ if (is_file($autoload)) {
     });
 }
 
-use Maatify\Seo\Web\Robots\DTO\RobotsRuleDTO;
-use Maatify\Seo\Web\Robots\DTO\RobotsTxtDTO;
-use Maatify\Seo\Web\Robots\RobotsTxtRenderer;
+use Maatify\Seo\Robots\DTO\RobotsRuleDTO;
+use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
+use Maatify\Seo\Robots\Mapper\RobotsTxtRenderer;
 
 $rule = new RobotsRuleDTO(
     userAgent: '*',

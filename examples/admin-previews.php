@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use Maatify\Seo\Admin\Preview\SerpPreviewFactory;
-use Maatify\Seo\Admin\Preview\SocialPreviewFactory;
+use Maatify\Seo\Preview\Factory\SerpPreviewFactory;
+use Maatify\Seo\Preview\Factory\SocialPreviewFactory;
 
 echo "--- Admin SERP Preview ---\n";
 
@@ -29,7 +29,7 @@ $socialPreview = SocialPreviewFactory::fromArray([
     'url' => 'https://example.com/my-page',
     'image_url' => 'https://example.com/social-share.jpg',
     'site_name' => 'My Example Site',
-    'twitter_card' => 'summary_large_image'
+    'twitter_card' => 'summary_large_image',
 ]);
 
 // toArray() formats the DTO to an array

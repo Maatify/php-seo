@@ -2,24 +2,27 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/Web/Social/SocialMetaTag.php';
-require_once __DIR__ . '/../src/Web/Social/SocialImage.php';
-require_once __DIR__ . '/../src/Web/Social/SocialMetaCollection.php';
-require_once __DIR__ . '/../src/Web/Social/SocialMetaRenderOutput.php';
-require_once __DIR__ . '/../src/Web/Social/OpenGraphBuilder.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaTag.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialImage.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaCollection.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaRenderOutput.php';
+require_once __DIR__ . '/../src/Social/Builder/OpenGraphBuilder.php';
 
-use Maatify\Seo\Web\Social\SocialMetaTag;
-use Maatify\Seo\Web\Social\SocialImage;
-use Maatify\Seo\Web\Social\SocialMetaCollection;
-use Maatify\Seo\Web\Social\SocialMetaRenderOutput;
-use Maatify\Seo\Web\Social\OpenGraphBuilder;
+use Maatify\Seo\Social\ValueObject\SocialMetaTag;
+use Maatify\Seo\Social\ValueObject\SocialImage;
+use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
+use Maatify\Seo\Social\ValueObject\SocialMetaRenderOutput;
+use Maatify\Seo\Social\Builder\OpenGraphBuilder;
 
 function phase14BIsInstanceOf(mixed $value, string $class): bool
 {
     return $value instanceof $class;
 }
 
-final class Phase14BTestFailureCounter { public static int $count = 0; }
+final class Phase14BTestFailureCounter
+{
+    public static int $count = 0;
+}
 
 function testPhase14BOpenGraphBuilderTestAssertSameValue(mixed $expected, mixed $actual, string $message): void
 {
@@ -57,15 +60,15 @@ $expectedArray = [
 
 testPhase14BOpenGraphBuilderTestAssertSameValue($expectedArray, $builder->toArray(), 'OpenGraphBuilder scalar tags toArray');
 
-$expectedHtml = '<meta property="og:title" content="Test Title">' . "\n" .
-                '<meta property="og:description" content="Test Description">' . "\n" .
-                '<meta property="og:type" content="website">' . "\n" .
-                '<meta property="og:url" content="https://example.com/page">' . "\n" .
-                '<meta property="og:site_name" content="Example Site">' . "\n" .
-                '<meta property="og:locale" content="en_US">' . "\n" .
-                '<meta property="og:determiner" content="the">' . "\n" .
-                '<meta property="og:audio" content="https://example.com/audio.mp3">' . "\n" .
-                '<meta property="og:video" content="https://example.com/video.mp4">';
+$expectedHtml = '<meta property="og:title" content="Test Title">' . "\n"
+                . '<meta property="og:description" content="Test Description">' . "\n"
+                . '<meta property="og:type" content="website">' . "\n"
+                . '<meta property="og:url" content="https://example.com/page">' . "\n"
+                . '<meta property="og:site_name" content="Example Site">' . "\n"
+                . '<meta property="og:locale" content="en_US">' . "\n"
+                . '<meta property="og:determiner" content="the">' . "\n"
+                . '<meta property="og:audio" content="https://example.com/audio.mp3">' . "\n"
+                . '<meta property="og:video" content="https://example.com/video.mp4">';
 
 testPhase14BOpenGraphBuilderTestAssertSameValue($expectedHtml, $builder->toHtml(), 'OpenGraphBuilder scalar tags toHtml');
 
@@ -117,7 +120,7 @@ testPhase14BOpenGraphBuilderTestAssertSameValue(9, count($array), 'Duplicate ima
 // setImages(array) replaces all images
 $builder->setImages([
     'https://example.com/new1.jpg',
-    new SocialImage('https://example.com/new2.jpg')
+    new SocialImage('https://example.com/new2.jpg'),
 ]);
 $array = $builder->toArray();
 testPhase14BOpenGraphBuilderTestAssertSameValue(2, count($array), 'setImages replaces array');
@@ -136,8 +139,8 @@ $expectedArray = [
 ];
 testPhase14BOpenGraphBuilderTestAssertSameValue($expectedArray, $builder->toArray(), 'OpenGraphBuilder escaping array format');
 
-$expectedHtmlEscaped = '<meta property="og:title" content="Title &quot;with&quot; quotes &lt;&amp;&gt;">' . "\n" .
-                       '<meta property="og:image" content="https://example.com/img.jpg">';
+$expectedHtmlEscaped = '<meta property="og:title" content="Title &quot;with&quot; quotes &lt;&amp;&gt;">' . "\n"
+                       . '<meta property="og:image" content="https://example.com/img.jpg">';
 testPhase14BOpenGraphBuilderTestAssertSameValue($expectedHtmlEscaped, $builder->toHtml(), 'OpenGraphBuilder escaping HTML format');
 
 $collection = $builder->toCollection();

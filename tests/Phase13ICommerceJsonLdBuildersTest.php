@@ -4,23 +4,24 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Tests;
 
-use Maatify\Seo\Web\JsonLd\Builder\ReviewJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\AggregateRatingJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\OfferJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ServiceJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\LocalBusinessJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ReviewJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\AggregateRatingJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ServiceJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\LocalBusinessJsonLdBuilder;
 use RuntimeException;
 
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/JsonLdBuilderInterface.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/JsonLdBuilderTrait.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/AbstractJsonLdBuilder.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/ReviewJsonLdBuilder.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/AggregateRatingJsonLdBuilder.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/OfferJsonLdBuilder.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/ServiceJsonLdBuilder.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/LocalBusinessJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/JsonLdBuilderInterface.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/JsonLdBuilderTrait.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/AbstractJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/ReviewJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/AggregateRatingJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/OfferJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/ServiceJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/LocalBusinessJsonLdBuilder.php';
 
-function testPhase13ICommerceJsonLdBuildersTestAssertSameValue(mixed $expected, mixed $actual, string $message = ''): void {
+function testPhase13ICommerceJsonLdBuildersTestAssertSameValue(mixed $expected, mixed $actual, string $message = ''): void
+{
     if ($expected !== $actual) {
         throw new RuntimeException("Assertion failed: $message. Expected " . json_encode($expected) . ", got " . json_encode($actual));
     }
@@ -110,10 +111,10 @@ $service = (new ServiceJsonLdBuilder())
     ->setProvider('Plumbers Inc')
     ->setAreaServed('New York')
     ->setOffers([
-        ['@type' => 'Offer', 'price' => 50, 'priceCurrency' => 'USD']
+        ['@type' => 'Offer', 'price' => 50, 'priceCurrency' => 'USD'],
     ])
     ->setAggregateRating([
-        'ratingValue' => 4.8, 'reviewCount' => 20
+        'ratingValue' => 4.8, 'reviewCount' => 20,
     ])
     ->toArray();
 
@@ -136,20 +137,20 @@ $localBusiness = (new LocalBusinessJsonLdBuilder())
     ->setTelephone('555-1234')
     ->setEmail('contact@example.com')
     ->setAddress([
-        'streetAddress' => '123 Main St'
+        'streetAddress' => '123 Main St',
     ])
     ->setGeo(40.7128, -74.0060)
     ->setOpeningHours([
-        'Mo-Fr 09:00-17:00'
+        'Mo-Fr 09:00-17:00',
     ])
     ->addOpeningHours('Sa 10:00-14:00')
     ->setPriceRange('$$')
     ->setSameAs([
-        'https://facebook.com/myshop'
+        'https://facebook.com/myshop',
     ])
     ->addSameAs('https://twitter.com/myshop')
     ->setAggregateRating([
-        'ratingValue' => 4.9, 'reviewCount' => 50
+        'ratingValue' => 4.9, 'reviewCount' => 50,
     ])
     ->toArray();
 
@@ -177,7 +178,7 @@ testPhase13ICommerceJsonLdBuildersTestAssertSameValue([
     'addressLocality' => 'Cityville',
     'addressRegion' => 'ST',
     'postalCode' => '12345',
-    'addressCountry' => 'US'
+    'addressCountry' => 'US',
 ], $localBusiness2['address']);
 
 echo "Phase 13I Commerce JSON-LD Builders tests passed successfully.\n";

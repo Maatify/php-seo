@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use Maatify\Seo\Admin\Export\SeoMetadataExporter;
-use Maatify\Seo\Admin\Import\SeoMetadataImporter;
+use Maatify\Seo\MetadataTransfer\Service\SeoMetadataExporter;
+use Maatify\Seo\MetadataTransfer\Service\SeoMetadataImporter;
 
 echo "--- SEO Metadata Export ---\n";
 
@@ -18,7 +18,7 @@ $seoOverrides = [
         'language_id' => 1,
         'meta_title' => 'Custom Product Title',
         'meta_description' => 'A custom description for product 123.',
-    ]
+    ],
 ];
 
 $redirects = [
@@ -29,7 +29,7 @@ $redirects = [
         'target_entity_type' => 'product',
         'target_entity_id' => '123',
         'http_status' => 301,
-    ]
+    ],
 ];
 
 // Export generates a standardized DTO

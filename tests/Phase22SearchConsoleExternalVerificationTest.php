@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\Indexing\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
-use Maatify\Seo\Web\Indexing\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
-use Maatify\Seo\Web\Indexing\SearchConsole\Exception\SearchConsoleInvalidRequestException;
-use Maatify\Seo\Web\Indexing\SearchConsole\Exception\SearchConsoleMalformedResponseException;
-use Maatify\Seo\Web\Indexing\SearchConsole\Exception\SearchConsoleTransportException;
-use Maatify\Seo\Web\Indexing\SearchConsole\Mapper\SearchConsoleResponseMapper;
-use Maatify\Seo\Web\Indexing\SearchConsole\SearchConsoleInspectionService;
-use Maatify\Seo\Web\Indexing\SearchConsole\SearchConsoleTransportInterface;
+use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
+use Maatify\Seo\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
+use Maatify\Seo\SearchConsole\Exception\SearchConsoleInvalidRequestException;
+use Maatify\Seo\SearchConsole\Exception\SearchConsoleMalformedResponseException;
+use Maatify\Seo\SearchConsole\Exception\SearchConsoleTransportException;
+use Maatify\Seo\SearchConsole\Mapper\SearchConsoleResponseMapper;
+use Maatify\Seo\SearchConsole\Service\SearchConsoleInspectionService;
+use Maatify\Seo\SearchConsole\Contract\SearchConsoleTransportInterface;
 
 function assertSameValue22(string $label, mixed $expected, mixed $actual): void
 {
@@ -121,8 +121,7 @@ final class Phase22FakeTransport implements SearchConsoleTransportInterface
     public function __construct(
         private ?SearchConsoleTransportResponseDTO $response,
         private ?\Throwable $failure = null,
-    ) {
-    }
+    ) {}
 
     public function inspect(SearchConsoleInspectionRequestDTO $request): SearchConsoleTransportResponseDTO
     {
@@ -317,7 +316,7 @@ assertSameValue22(
     $constructorTypes,
 );
 assertNotInstanceOf22(
-    \Maatify\Seo\Web\Validation\DTO\SeoValidationResultDTO::class,
+    \Maatify\Seo\Validation\DTO\SeoValidationResultDTO::class,
     $result,
     'external result is not the core validation DTO',
 );

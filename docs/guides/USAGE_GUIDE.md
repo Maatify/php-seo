@@ -70,8 +70,8 @@ and representative failure or diagnostic behavior when that affects fit.
 You can generate SEO head tags by creating a `MetaTagsDTO` and rendering it with the `SeoHeadHtmlRenderer`. This helper outputs standard HTML strings.
 
 ```php
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Web\Render\SeoHeadHtmlRenderer;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 
 // 1. Prepare your data
 $metaTags = new MetaTagsDTO(
@@ -144,7 +144,7 @@ JSON output below is a selected view of the four individual sections for the
 basic-head fixture; `full_html` is the concatenation shown in section 2.
 
 ```php
-use Maatify\Seo\Web\Render\SeoHeadHtmlRenderer;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 
 $renderer = new SeoHeadHtmlRenderer();
 
@@ -197,8 +197,8 @@ console section labels and the fixture's separate `SocialPreviewBuilder`
 output are omitted here:
 
 ```php
-use Maatify\Seo\Web\Social\OpenGraphBuilder;
-use Maatify\Seo\Web\Social\TwitterCardBuilder;
+use Maatify\Seo\Social\Builder\OpenGraphBuilder;
+use Maatify\Seo\Social\Builder\TwitterCardBuilder;
 
 $og = new OpenGraphBuilder();
 $og->setTitle('Independent OpenGraph Title')
@@ -250,8 +250,8 @@ claim verified Twitter/X provider conformance.
 The `FluentSeoBuilder` provides a convenient, chainable API for constructing your SEO data without needing to instantiate DTOs manually upfront.
 
 ```php
-use Maatify\Seo\Shared\DTO\Schema\JsonLdSchemaDTO;
-use Maatify\Seo\Web\Builder\FluentSeoBuilder;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
 
 $schemaDto = new JsonLdSchemaDTO([
     '@context' => 'https://schema.org',
@@ -327,9 +327,9 @@ declare(strict_types=1);
 
 require getcwd() . '/vendor/autoload.php';
 
-use Maatify\Seo\Web\Builder\FluentSeoBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\OrganizationJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\WebSiteJsonLdBuilder;
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\WebSiteJsonLdBuilder;
 
 $organizationSchema = (new OrganizationJsonLdBuilder())
     ->setName('Maatify SEO')
@@ -379,8 +379,8 @@ The executed [`jsonld-builders.php`](../../examples/jsonld-builders.php)
 fixture uses these Product-builder inputs and emits the following script:
 
 ```php
-use Maatify\Seo\Web\JsonLd\Builder\ProductJsonLdBuilder;
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
 $productBuilder = new ProductJsonLdBuilder();
 $productBuilder
@@ -408,7 +408,7 @@ echo $renderer->render($productBuilder->toArray());
 ### Using a raw associative array:
 
 ```php
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
 $renderer = new JsonLdScriptRenderer();
 
@@ -424,8 +424,8 @@ echo $renderer->render($schema);
 ### Using `JsonLdSchemaDTO`:
 
 ```php
-use Maatify\Seo\Shared\DTO\Schema\JsonLdSchemaDTO;
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
 $renderer = new JsonLdScriptRenderer();
 
@@ -464,10 +464,10 @@ However, if you need typed `Offer` objects, multiple offers, or an `AggregateOff
 Using `setOffers()` allows you to inject fully typed builders:
 
 ```php
-use Maatify\Seo\Web\JsonLd\Builder\ProductJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\OfferJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\OrganizationJsonLdBuilder;
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
 $seller = (new OrganizationJsonLdBuilder())->setName('My Awesome Store');
 $offer = (new OfferJsonLdBuilder())
@@ -498,10 +498,10 @@ fixture returns this Product + Offer script for those inputs:
 To indicate a price range, use the `AggregateOfferJsonLdBuilder`:
 
 ```php
-use Maatify\Seo\Web\JsonLd\Builder\ProductJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\AggregateOfferJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\OfferJsonLdBuilder;
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\AggregateOfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
 $aggregateOffer = (new AggregateOfferJsonLdBuilder())
     ->setLowPrice('10.00')
@@ -531,9 +531,9 @@ The same fixture emits this AggregateOffer when given the input above:
 You can use `addOffer()` to build a list, or pass variadic arguments/arrays to `setOffers()`:
 
 ```php
-use Maatify\Seo\Web\JsonLd\Builder\OfferJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ProductJsonLdBuilder;
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
+use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
 $offer1 = (new OfferJsonLdBuilder())->setPrice('29.99')->setPriceCurrency('USD');
 $offer2 = (new OfferJsonLdBuilder())->setPrice('34.99')->setPriceCurrency('CAD');
@@ -558,9 +558,9 @@ This exact `addOffer()` sequence in the runnable fixture returns:
 To represent a parent product containing multiple variants, use `ProductGroupJsonLdBuilder` and link `ProductJsonLdBuilder` variants.
 
 ```php
-use Maatify\Seo\Web\JsonLd\Builder\ProductGroupJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ProductJsonLdBuilder;
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
+use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
 $redVariant = (new ProductJsonLdBuilder())
     ->setSku('TS-RED-L')
@@ -593,8 +593,8 @@ The fixture renders this ProductGroup for those exact inputs:
 If you are rendering the child `Product` schema page, you can declare its relationship back to the parent `ProductGroup` using the `setIsVariantOf()` and `setInProductGroupWithID()` APIs:
 
 ```php
-use Maatify\Seo\Web\JsonLd\Builder\ProductJsonLdBuilder;
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
 
 $childProduct = (new ProductJsonLdBuilder())
     ->setSku('TS-RED-L')
@@ -627,8 +627,8 @@ If your project utilizes the popular `spatie/schema-org` package, the SEO librar
 **Note:** The `spatie/schema-org` dependency is strictly optional and not required by the Maatify SEO library. It is provided via `composer suggest`.
 
 ```php
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
-use Maatify\Seo\Web\Schema\SpatieSchemaAdapter;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
+use Maatify\Seo\JsonLd\Adapter\Spatie\SpatieSchemaAdapter;
 
 // Same local toArray() fixture values as schema-output.php.
 $localSchemaObject = new class {
@@ -668,12 +668,12 @@ dependency itself. The code above uses the same local `toArray()` values as
 To easily render sitemap entries to XML strings without modifying core services, the library provides the `SitemapXmlStringRenderer`. It supports rendering basic URLs, alternate hreflang tags for multi-language indexing, Google image sitemap definitions, Google video sitemap definitions, and Google news sitemap definitions.
 
 ```php
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapAlternateUrlDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapImageDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapNewsDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapUrlDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapVideoDTO;
-use Maatify\Seo\Web\Sitemap\SitemapXmlStringRenderer;
+use Maatify\Seo\Sitemap\DTO\SitemapAlternateUrlDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapImageDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapNewsDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapVideoDTO;
+use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
 
 $extendedDto = new SitemapUrlDTO(
     loc: 'https://example.com/en/article',
@@ -759,8 +759,8 @@ file and handles HTTP headers, sitemap discovery, and provider submission.
 To render a sitemap index directly to an XML string, use the `SitemapIndexXmlStringRenderer`.
 
 ```php
-use Maatify\Seo\Web\Sitemap\DTO\SitemapIndexEntryDTO;
-use Maatify\Seo\Web\Sitemap\SitemapIndexXmlStringRenderer;
+use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
+use Maatify\Seo\Sitemap\Mapper\SitemapIndexXmlStringRenderer;
 
 $renderer = new SitemapIndexXmlStringRenderer();
 
@@ -798,9 +798,9 @@ publish the index, or confirm that any search engine has processed it.
 To quickly render a `robots.txt` string dynamically, you can use the `RobotsTxtRenderer`.
 
 ```php
-use Maatify\Seo\Web\Robots\RobotsTxtRenderer;
-use Maatify\Seo\Web\Robots\DTO\RobotsTxtDTO;
-use Maatify\Seo\Web\Robots\DTO\RobotsRuleDTO;
+use Maatify\Seo\Robots\Mapper\RobotsTxtRenderer;
+use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
+use Maatify\Seo\Robots\DTO\RobotsRuleDTO;
 
 $renderer = new RobotsTxtRenderer();
 
@@ -850,9 +850,9 @@ does not claim that either profile accepts every emitted line.
 Robots validation uses raw candidate input, so malformed or provider-specific values can be diagnosed without weakening the strict generation DTOs:
 
 ```php
-use Maatify\Seo\Web\Validation\Input\RobotsTxtValidationInputDTO;
-use Maatify\Seo\Web\Validation\Profile\GoogleRobotsTxtValidator;
-use Maatify\Seo\Web\Validation\Profile\Rfc9309RobotsValidator;
+use Maatify\Seo\Validation\DTO\RobotsTxtValidationInputDTO;
+use Maatify\Seo\Validation\Service\GoogleRobotsTxtValidator;
+use Maatify\Seo\Validation\Service\Rfc9309RobotsValidator;
 
 $candidate = new RobotsTxtValidationInputDTO($robotsTxtContent);
 $rfc = (new Rfc9309RobotsValidator())->validate($candidate);
@@ -872,7 +872,7 @@ robots-meta diagnostic can report whether the caller supplied evidence that the
 directive is recognized.
 
 ```php
-use Maatify\Seo\Web\Robots\MetaRobotsBuilder;
+use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 
 $noIndexHtml = (new MetaRobotsBuilder())
     ->noIndex()
@@ -896,7 +896,7 @@ The `content` attribute is `noindex, nofollow, noarchive, max-snippet:50`.
 The same fixture also runs this distinct compatibility call:
 
 ```php
-use Maatify\Seo\Web\Robots\MetaRobotsBuilder;
+use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 
 $unavailableAfter = (new MetaRobotsBuilder())
     ->noIndex()
@@ -945,8 +945,8 @@ Merchant eligibility remains a separate provider boundary.
 ### Basic Validation
 
 ```php
-use Maatify\Seo\Web\Validation\SeoValidationReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationReportExporter;
+use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;
+use Maatify\Seo\Validation\Mapper\SeoValidationReportExporter;
 
 $pageMetadata = [
     'title' => 'SEO Validation Example Page',
@@ -1005,8 +1005,8 @@ The calculator assigns a letter grade based on the score:
 It also computes an `isHealthy` boolean (defaulting to true if the score is $\ge$ 80), and maps the deductions directly into an array of arrays (`code`, `severity`, `field`, `points`).
 
 ```php
-use Maatify\Seo\Web\Validation\SeoMetaValidator;
-use Maatify\Seo\Web\Validation\SeoValidationScoreCalculator;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
+use Maatify\Seo\Validation\Service\SeoValidationScoreCalculator;
 
 $metaData = [
     'title' => 'Missing Description',
@@ -1042,9 +1042,9 @@ Instead of manually building options arrays, you can use the `SeoValidationPrese
 * `strict()`: Requires canonical. Title limits 20-60. Description limits 80-155. errorPenalty 30, warningPenalty 10, healthyMinimumScore 90.
 
 ```php
-use Maatify\Seo\Web\Validation\SeoMetaValidator;
-use Maatify\Seo\Web\Validation\SeoValidationScoreCalculator;
-use Maatify\Seo\Web\Validation\SeoValidationPreset;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
+use Maatify\Seo\Validation\Service\SeoValidationScoreCalculator;
+use Maatify\Seo\Validation\Config\SeoValidationPreset;
 
 $metaData = [
     'title' => 'Title Here',
@@ -1071,8 +1071,8 @@ $score = SeoValidationScoreCalculator::score(
 You can also customize the validator rules by passing an `$options` array as the second argument. Invalid configurations (e.g. non-integers for lengths) will throw a `SeoInvalidArgumentException`.
 
 ```php
-use Maatify\Seo\Web\Validation\SeoMetaValidator;
-use Maatify\Seo\Web\Validation\SeoValidationScoreCalculator;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
+use Maatify\Seo\Validation\Service\SeoValidationScoreCalculator;
 
 $metaData = [
     'title' => 'Perfect Title Length Here',
@@ -1110,10 +1110,10 @@ uses this metadata and Product JSON-LD input. The malformed `offers.price`
 value is deliberate so the scoped validator can report the bad nested shape:
 
 ```php
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Shared\DTO\Schema\ProductSchemaDTO;
-use Maatify\Seo\Web\Validation\SeoValidationReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationReportExporter;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\JsonLd\DTO\ProductSchemaDTO;
+use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;
+use Maatify\Seo\Validation\Mapper\SeoValidationReportExporter;
 
 $metaTags = new MetaTagsDTO(
     title: 'Super Widget Pro - Product SEO Audit',
@@ -1196,18 +1196,18 @@ runs representative checks and prints each diagnostic's `code`, `severity`,
 and selected validator calls are used by that fixture:
 
 ```php
-use Maatify\Seo\Web\Validation\DTO\SeoValidationContextDTO;
-use Maatify\Seo\Web\Validation\Input\RobotsMetaValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\RobotsTxtValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapImageValidationInputDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapValidationDocumentDTO;
-use Maatify\Seo\Web\Validation\Input\Sitemap\SitemapUrlValidationInputDTO;
-use Maatify\Seo\Web\Validation\Profile\GoogleCanonicalValidator;
-use Maatify\Seo\Web\Validation\Profile\GoogleRobotsMetaValidator;
-use Maatify\Seo\Web\Validation\Profile\GoogleRobotsTxtValidator;
-use Maatify\Seo\Web\Validation\Profile\GoogleSitemapValidator;
-use Maatify\Seo\Web\Validation\Profile\OpenGraphProtocolValidator;
-use Maatify\Seo\Web\Validation\Profile\Rfc9309RobotsValidator;
+use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
+use Maatify\Seo\Validation\DTO\RobotsMetaValidationInputDTO;
+use Maatify\Seo\Validation\DTO\RobotsTxtValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SitemapImageValidationInputDTO;
+use Maatify\Seo\Validation\DTO\SitemapValidationDocumentDTO;
+use Maatify\Seo\Validation\DTO\SitemapUrlValidationInputDTO;
+use Maatify\Seo\Validation\Service\GoogleCanonicalValidator;
+use Maatify\Seo\Validation\Service\GoogleRobotsMetaValidator;
+use Maatify\Seo\Validation\Service\GoogleRobotsTxtValidator;
+use Maatify\Seo\Validation\Service\GoogleSitemapValidator;
+use Maatify\Seo\Validation\Service\OpenGraphProtocolValidator;
+use Maatify\Seo\Validation\Service\Rfc9309RobotsValidator;
 
 $context = new SeoValidationContextDTO([
     'robots_meta.unavailable_after_recognizability' => 'unknown',
@@ -1282,8 +1282,8 @@ The core service outputs objects intended for further processing or structured o
 `generateUrlSitemap()` accepts strict `SitemapUrlDTO` entries and preserves their alternates, images, videos, and news children. For the same DTO URL entries, its `result->xml` uses the same canonical serialization and matches `SitemapXmlStringRenderer` output; the generator remains typed-DTO-only while the Web renderer also supports raw associative URL entries. `generateSitemapIndex()` likewise remains limited to shared sitemap-index DTOs.
 
 ```php
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapUrlDTO;
-use Maatify\Seo\Shared\Service\SitemapGeneratorService;
+use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
+use Maatify\Seo\Sitemap\Service\SitemapGeneratorService;
 
 $generator = new SitemapGeneratorService();
 
@@ -1321,7 +1321,7 @@ Use the provided builders or renderers directly within your PHP views.
 <?php
 // my-page.php
 require 'vendor/autoload.php';
-$builder = (new \Maatify\Seo\Web\Builder\FluentSeoBuilder())->title('Plain PHP');
+$builder = (new \Maatify\Seo\Page\Builder\FluentSeoBuilder())->title('Plain PHP');
 ?>
 <!DOCTYPE html>
 <html>
@@ -1341,7 +1341,7 @@ Instantiate a builder within your route handler and pass the rendered string to 
 $app->get('/products/{id}', function ($request, $response, $args) {
     // 1. Fetch product data
     // 2. Build SEO output
-    $seoHtml = (new \Maatify\Seo\Web\Builder\FluentSeoBuilder())
+    $seoHtml = (new \Maatify\Seo\Page\Builder\FluentSeoBuilder())
         ->title('Slim Product')
         ->render();
 
@@ -1359,7 +1359,7 @@ Construct the SEO logic in your controllers or dedicated view composers and pass
 ```php
 class ProductController extends Controller {
     public function show($id) {
-        $builder = (new \Maatify\Seo\Web\Builder\FluentSeoBuilder())
+        $builder = (new \Maatify\Seo\Page\Builder\FluentSeoBuilder())
             ->title('Laravel Product');
 
         return view('product', ['seoHtml' => $builder->render()]);
@@ -1388,8 +1388,8 @@ generator before executing it; here those configured services are represented
 by `$overrideCommandService` and `$metaGeneratorService`.
 
 ```php
-use Maatify\Seo\Shared\Command\GenerateMetaTagsCommand;
-use Maatify\Seo\Shared\Command\SeoOverride\CreateSeoOverrideCommand;
+use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
+use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 
 $hostProduct = [
     'id' => '42',
@@ -1488,7 +1488,7 @@ blank, fallback, and exception rules.
 Page preset factories are package-provided composition helpers. They combine metadata, canonical/robots values, social tags, JSON-LD schemas, and ready-to-render head HTML into a `SeoPagePresetOutputDTO`; they do not choose Host routes or own business lifecycle policy.
 
 ```php
-use Maatify\Seo\Web\Page\EcommerceSeoPresetFactory;
+use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
 
 $preset = EcommerceSeoPresetFactory::productDetail(
     'Super Cool T-Shirt - MySite',
@@ -1572,11 +1572,11 @@ override repository, `SchemaGeneratorService`, and a Host URL generator that
 maps this page to `https://example.com/en/page/about`.
 
 ```php
-use Maatify\Seo\Shared\DTO\Schema\JsonLdSchemaDTO;
-use Maatify\Seo\Shared\DTO\Schema\WebPageSchemaDTO;
-use Maatify\Seo\Web\JsonLd\Builder\ProductJsonLdBuilder;
-use Maatify\Seo\Web\Render\SeoHeadHtmlRenderer;
-use Maatify\Seo\Web\SeoRender\Command\RenderSeoPageCommand;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\JsonLd\DTO\WebPageSchemaDTO;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
+use Maatify\Seo\Page\Command\RenderSeoPageCommand;
 
 $productSchemaBuilder = (new ProductJsonLdBuilder())->setName('Example Product');
 $productSchema = new JsonLdSchemaDTO($productSchemaBuilder->toArray());
@@ -1656,9 +1656,9 @@ The canonical input below is the filtered-query case from
 hreflang inputs match [`hreflang-generation.php`](../../examples/hreflang-generation.php).
 
 ```php
-use Maatify\Seo\Web\Hreflang\HreflangLinkBuilder;
-use Maatify\Seo\Web\Hreflang\HreflangLinkRenderer;
-use Maatify\Seo\Web\Indexing\CanonicalUrlBuilder;
+use Maatify\Seo\Hreflang\Builder\HreflangLinkBuilder;
+use Maatify\Seo\Hreflang\Mapper\HreflangLinkRenderer;
+use Maatify\Seo\Metadata\Builder\CanonicalUrlBuilder;
 
 $canonical = (new CanonicalUrlBuilder('https://example.com'))
     ->setPath('/blog')
@@ -1711,7 +1711,7 @@ search engine will honor the declarations.
 
 ### Admin-domain utilities
 
-The package's Admin namespace contains domain operations and data helpers, not an Admin application. `AdminRedirectCommandService` and `AdminRedirectQueryService` create, update, retrieve, list, and delete redirect records; `AdminSeoOverrideCommandService` and `AdminSeoOverrideQueryService` provide corresponding override operations. Redirect decisions and configured status values are domain data for the Host to apply to its HTTP response. Redirect records are independent of slug lifecycle; the Host decides when a route change should create a redirect.
+The package's Admin types are domain operations and data helpers, not an Admin application. `AdminRedirectCommandService` and `AdminRedirectQueryService` create, update, retrieve, list, and delete redirect records; `AdminSeoOverrideCommandService` and `AdminSeoOverrideQueryService` provide corresponding override operations. Redirect decisions and configured status values are domain data for the Host to apply to its HTTP response. Redirect records are independent of slug lifecycle; the Host decides when a route change should create a redirect.
 
 `SerpPreviewFactory` and `SocialPreviewFactory` can consume a preset or `MetaTagsDTO` and return preview DTOs with missing-field warnings. `SeoMetadataExporter` serializes override and redirect data; `SeoMetadataImporter` validates JSON/array payloads and supports dry runs. The executable preview and import/export walkthroughs below show the exact fixture inputs beside selected output.
 
@@ -1724,8 +1724,8 @@ The Host owns Admin UI, routes, controllers, authentication, permissions, and wo
 The Admin services accept Admin command DTOs and return identifiers, `void`, Admin DTOs, or lists of Admin DTOs. Their repository wiring is shown in [Admin-domain integration](INTEGRATION_GUIDE.md#124-admin-domain-integration); the calls below use those `Admin*Service` APIs directly.
 
 ```php
-use Maatify\Seo\Admin\Redirect\Command\CreateAdminRedirectCommand;
-use Maatify\Seo\Admin\Redirect\Command\UpdateAdminRedirectCommand;
+use Maatify\Seo\Redirect\Management\Command\CreateAdminRedirectCommand;
+use Maatify\Seo\Redirect\Management\Command\UpdateAdminRedirectCommand;
 
 $redirectId = $adminRedirectCommands->create(new CreateAdminRedirectCommand(
     entityType: 'admin-example',
@@ -1768,11 +1768,11 @@ The serialized `AdminRedirectDTO` after the update has this shape; the runnable 
 
 `listByEntity()` defaults to active rows; pass `includeDeleted: true` to include soft-deleted redirects. `getById()` can still return a soft-deleted record and reports `isDeleted: true`. Both delete calls return `void`, but their failure cases differ: `softDelete()` throws `SeoNotFoundException` for a missing or already soft-deleted redirect, while `hardDelete()` physically deletes either an active or soft-deleted redirect and throws only when the row is missing or already hard-deleted. `update()` on a soft-deleted redirect also throws `SeoNotFoundException`. After `hardDelete()`, `getById()` throws `SeoNotFoundException`. A duplicate identity is a persistence conflict and, with the PDO adapter, the repository maps the database integrity error to `SeoCodeAlreadyExistsException`. The Host decides whether these outcomes become an Admin validation message, API response, or another UI state. The runnable [`redirect-management.php`](../../examples/redirect-management.php) uses an in-memory fixture for Admin method behavior; it is not evidence of PDO persistence, which is verified separately in the integration guide.
 
-For SEO overrides, `AdminSeoOverrideCommandService::create(Admin\SeoOverride\Command\CreateSeoOverrideCommand)` returns an integer ID, `AdminSeoOverrideQueryService::getActiveForEntity()` returns `AdminSeoOverrideDTO`, and `update(Admin\SeoOverride\Command\UpdateSeoOverrideCommand)` returns `void`; query again to observe the updated fields:
+For SEO overrides, `AdminSeoOverrideCommandService::create(SeoOverride\Management\Command\CreateSeoOverrideCommand)` returns an integer ID, `AdminSeoOverrideQueryService::getActiveForEntity()` returns `AdminSeoOverrideDTO`, and `update(SeoOverride\Management\Command\UpdateSeoOverrideCommand)` returns `void`; query again to observe the updated fields:
 
 ```php
-use Maatify\Seo\Admin\SeoOverride\Command\CreateSeoOverrideCommand as AdminCreateSeoOverrideCommand;
-use Maatify\Seo\Admin\SeoOverride\Command\UpdateSeoOverrideCommand as AdminUpdateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Management\Command\CreateSeoOverrideCommand as AdminCreateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Management\Command\UpdateSeoOverrideCommand as AdminUpdateSeoOverrideCommand;
 
 $overrideId = $adminOverrideCommandService->create(new AdminCreateSeoOverrideCommand(
     entityType: 'product',
@@ -1814,7 +1814,7 @@ The updated Admin DTO is:
 `RedirectManagerService` resolves redirect records independently of entity slug changes. The Host supplies the route values for the current request; SEO returns a `RedirectDecisionDTO` for the Host to apply. SEO does not generate slugs, keep their history, or infer redirects from slug changes. A target URL is returned only when the Host URL generator is configured.
 
 ```php
-use Maatify\Seo\Shared\Command\Redirect\ResolveRedirectCommand;
+use Maatify\Seo\Redirect\Command\ResolveRedirectCommand;
 
 $decision = $redirectManagerService->resolve(new ResolveRedirectCommand(
     entityType: 'product',
@@ -1837,7 +1837,7 @@ The fixture's in-memory repository assigns id `1` and the fixed
 `2026-09-08T12:00:00+00:00` created/updated timestamps shown in the result.
 
 ```php
-use Maatify\Seo\Shared\Command\SeoOverride\CreateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 
 $overrideId = $overrideCommandService->create(new CreateSeoOverrideCommand(
     entityType: 'product',
@@ -1877,8 +1877,8 @@ fixture. Its two separately printed DTOs are combined below only to place the
 selected fields side by side:
 
 ```php
-use Maatify\Seo\Admin\Preview\SerpPreviewFactory;
-use Maatify\Seo\Admin\Preview\SocialPreviewFactory;
+use Maatify\Seo\Preview\Factory\SerpPreviewFactory;
+use Maatify\Seo\Preview\Factory\SocialPreviewFactory;
 
 $serpPreview = SerpPreviewFactory::fromArray([
     'title' => 'My Page Title - Example',
@@ -1941,8 +1941,8 @@ uses these exact inputs and passes the emitted JSON to the importer. No CSV
 format is exposed by this example.
 
 ```php
-use Maatify\Seo\Admin\Export\SeoMetadataExporter;
-use Maatify\Seo\Admin\Import\SeoMetadataImporter;
+use Maatify\Seo\MetadataTransfer\Service\SeoMetadataExporter;
+use Maatify\Seo\MetadataTransfer\Service\SeoMetadataImporter;
 
 $seoOverrides = [[
     'entity_type' => 'product',
@@ -2037,7 +2037,7 @@ When implementing the Maatify SEO library, ensure you adhere strictly to the fol
 `SeoValidationReportBuilder::build()` runs the existing metadata validator and score calculator and returns `SeoValidationReportDTO`. This exact input is used by the runnable [`seo-validation.php`](../../examples/seo-validation.php) example:
 
 ```php
-use Maatify\Seo\Web\Validation\SeoValidationReportBuilder;
+use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;
 
 $report = SeoValidationReportBuilder::build(
     meta: ['title' => '', 'description' => 'Short'],
@@ -2149,7 +2149,7 @@ Invalid `validationOptions` or `scoreOptions` throw `SeoInvalidArgumentException
 `SeoValidationBatchReportBuilder::build()` requires a non-empty list of associative items; each item must contain `meta` as an array or object and can carry its own `context`. The builder merges `sharedContext` first and item context second, so item values override shared values:
 
 ```php
-use Maatify\Seo\Web\Validation\SeoValidationBatchReportBuilder;
+use Maatify\Seo\Validation\Builder\SeoValidationBatchReportBuilder;
 
 $batch = SeoValidationBatchReportBuilder::build(
     items: [
@@ -2332,11 +2332,11 @@ is attributed to this request. `HostSearchConsoleGateway` represents a
 host-owned adapter around the host's configured HTTP and OAuth facilities:
 
 ```php
-use Maatify\Seo\Web\Indexing\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
-use Maatify\Seo\Web\Indexing\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
-use Maatify\Seo\Web\Indexing\SearchConsole\Mapper\SearchConsoleResponseMapper;
-use Maatify\Seo\Web\Indexing\SearchConsole\SearchConsoleInspectionService;
-use Maatify\Seo\Web\Indexing\SearchConsole\SearchConsoleTransportInterface;
+use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
+use Maatify\Seo\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
+use Maatify\Seo\SearchConsole\Mapper\SearchConsoleResponseMapper;
+use Maatify\Seo\SearchConsole\Service\SearchConsoleInspectionService;
+use Maatify\Seo\SearchConsole\Contract\SearchConsoleTransportInterface;
 
 final readonly class HostSearchConsoleTransport implements SearchConsoleTransportInterface
 {
@@ -2418,9 +2418,9 @@ with HTTP status `200`. The request and service call producing the mapped result
 are:
 
 ```php
-use Maatify\Seo\Web\Indexing\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
-use Maatify\Seo\Web\Indexing\SearchConsole\Mapper\SearchConsoleResponseMapper;
-use Maatify\Seo\Web\Indexing\SearchConsole\SearchConsoleInspectionService;
+use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
+use Maatify\Seo\SearchConsole\Mapper\SearchConsoleResponseMapper;
+use Maatify\Seo\SearchConsole\Service\SearchConsoleInspectionService;
 
 $service = new SearchConsoleInspectionService(
     new SampleSearchConsoleTransport($sampleProviderPayload),
@@ -2476,12 +2476,12 @@ The optional Merchant Center boundary provides typed DTOs and orchestration for 
 The host must implement `MerchantCenterTransportInterface`. Unknown provider values are passed through safely, and the library does not attempt automatic remediation. The code below is an illustrative Host transport integration shape; its requests are not the source of the sample output that follows.
 
 ```php
-use Maatify\Seo\Web\MerchantCenter\DTO\MerchantCenterAggregateRequestDTO;
-use Maatify\Seo\Web\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
-use Maatify\Seo\Web\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
-use Maatify\Seo\Web\MerchantCenter\Mapper\MerchantCenterResponseMapper;
-use Maatify\Seo\Web\MerchantCenter\MerchantCenterDiagnosticsService;
-use Maatify\Seo\Web\MerchantCenter\MerchantCenterTransportInterface;
+use Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateRequestDTO;
+use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
+use Maatify\Seo\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
+use Maatify\Seo\MerchantCenter\Mapper\MerchantCenterResponseMapper;
+use Maatify\Seo\MerchantCenter\Service\MerchantCenterDiagnosticsService;
+use Maatify\Seo\MerchantCenter\Contract\MerchantCenterTransportInterface;
 
 final readonly class HostMerchantCenterTransport implements MerchantCenterTransportInterface
 {
@@ -2578,9 +2578,9 @@ with HTTP status `200`. This exact product request is passed to the diagnostic
 service:
 
 ```php
-use Maatify\Seo\Web\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
-use Maatify\Seo\Web\MerchantCenter\Mapper\MerchantCenterResponseMapper;
-use Maatify\Seo\Web\MerchantCenter\MerchantCenterDiagnosticsService;
+use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
+use Maatify\Seo\MerchantCenter\Mapper\MerchantCenterResponseMapper;
+use Maatify\Seo\MerchantCenter\Service\MerchantCenterDiagnosticsService;
 
 $service = new MerchantCenterDiagnosticsService(
     new SampleMerchantCenterTransport($sampleProviderPayload),

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use Maatify\Seo\Web\Robots\MetaRobotsBuilder;
-use Maatify\Seo\Web\Indexing\CanonicalUrlBuilder;
+use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
+use Maatify\Seo\Metadata\Builder\CanonicalUrlBuilder;
 
 echo "--- Meta Robots Builder ---\n";
 

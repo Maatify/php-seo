@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\BookJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\DatasetJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\MovieJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\MusicAlbumJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\BookJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\DatasetJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\MovieJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\MusicAlbumJsonLdBuilder;
 
 /** @param array<array-key, mixed> $array */
-function testPhase13MExtraSpecializedJsonLdBuildersTestRecursiveKsort(array &$array): void {
+function testPhase13MExtraSpecializedJsonLdBuildersTestRecursiveKsort(array &$array): void
+{
     ksort($array);
     foreach ($array as &$value) {
         if (is_array($value)) {
@@ -54,7 +55,7 @@ $bookBuilder = (new BookJsonLdBuilder())
     ->setAggregateRating(['ratingValue' => '4.8', 'reviewCount' => '150'])
     ->setOffers([
         ['@type' => 'Offer', 'price' => '15.99', 'priceCurrency' => 'USD'],
-        ['@type' => 'Offer', 'price' => '12.99', 'priceCurrency' => 'GBP']
+        ['@type' => 'Offer', 'price' => '12.99', 'priceCurrency' => 'GBP'],
     ]);
 
 $expectedBook = [

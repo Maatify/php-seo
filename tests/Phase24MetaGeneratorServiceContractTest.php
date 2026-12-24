@@ -5,17 +5,20 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoNotFoundException;
-use Maatify\Seo\Shared\Command\SeoOverride\CreateSeoOverrideCommand;
-use Maatify\Seo\Shared\Command\SeoOverride\UpdateSeoOverrideCommand;
-use Maatify\Seo\Shared\Command\GenerateMetaTagsCommand;
-use Maatify\Seo\Shared\Contract\HostUrlGeneratorInterface;
-use Maatify\Seo\Shared\Contract\SeoOverrideRepositoryInterface;
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Shared\DTO\SeoOverride\SeoOverrideDTO;
-use Maatify\Seo\Shared\Service\MetaGeneratorService;
-use Maatify\Seo\Shared\Service\SeoOverrideQueryService;
+use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
+use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
+use Maatify\Seo\Contract\HostUrlGeneratorInterface;
+use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
+use Maatify\Seo\Metadata\Service\MetaGeneratorService;
+use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
 
-final class Phase24ContractCaseCounter { public static int $count = 0; }
+final class Phase24ContractCaseCounter
+{
+    public static int $count = 0;
+}
 
 function phase24Fail(string $label, string $details = ''): never
 {
@@ -100,8 +103,7 @@ final class Phase24FakeSeoOverrideRepository implements SeoOverrideRepositoryInt
     public function __construct(
         private ?SeoOverrideDTO $activeOverride = null,
         private ?\Throwable $activeLookupException = null,
-    ) {
-    }
+    ) {}
 
     public function create(CreateSeoOverrideCommand $command): int
     {
@@ -149,9 +151,7 @@ final class Phase24FakeHostUrlGenerator implements HostUrlGeneratorInterface
     /** @var list<array{entityType: string, entityId: string, languageId: int, slug: ?string}> */
     public array $calls = [];
 
-    public function __construct(private string $generatedUrl)
-    {
-    }
+    public function __construct(private string $generatedUrl) {}
 
     public function generateEntityUrl(string $entityType, string $entityId, int $languageId, ?string $slug): string
     {
@@ -208,7 +208,7 @@ phase24RunCase('05 missing active override converts to not-found and falls back 
     $queryService = new SeoOverrideQueryService($repository);
     $notFound = phase24CaptureException(
         'real query service missing-override conversion',
-        static fn () => $queryService->getActiveForEntity('article', '42', 1),
+        static fn() => $queryService->getActiveForEntity('article', '42', 1),
     );
     phase24AssertSame('missing override exception class', SeoNotFoundException::class, get_class($notFound));
 
@@ -256,7 +256,7 @@ phase24RunCase('10 non-not-found lookup exception propagates unchanged', static 
     $service = phase24Service(new Phase24FakeSeoOverrideRepository(activeLookupException: $expectedException));
     $actualException = phase24CaptureException(
         'non-not-found lookup exception propagation',
-        static fn () => $service->generate(phase24Command()),
+        static fn() => $service->generate(phase24Command()),
     );
 
     phase24AssertSame('propagated lookup exception identity', $expectedException, $actualException);
@@ -372,7 +372,7 @@ phase24RunCase('22 MetaTagsDTO constructor order and serialized keys remain publ
         'openGraphImage',
         'twitterCard',
         'twitterImage',
-    ], array_map(static fn (ReflectionParameter $parameter): string => $parameter->getName(), $constructor->getParameters()));
+    ], array_map(static fn(ReflectionParameter $parameter): string => $parameter->getName(), $constructor->getParameters()));
 
     $meta = new MetaTagsDTO('Shape title', null, null);
     phase24AssertSame('MetaTagsDTO serialized keys', [

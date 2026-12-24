@@ -67,6 +67,8 @@ For the `v1.0.0-rc.2` Release Candidate:
 composer require maatify/php-seo:1.0.0-rc.2
 ```
 
+The examples and documentation in this branch use namespaces that are not in `v1.0.0-rc.2`. With that release, use its [tagged documentation](https://github.com/Maatify/php-seo/tree/v1.0.0-rc.2), or map the names with the [namespace migration guide](docs/guides/NAMESPACE_MIGRATION.md).
+
 To work from the repository checkout instead:
 
 ```bash
@@ -82,8 +84,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/CI.md](docs/CI.md) for local se
 Create metadata and render the HTML head output through the public runtime API:
 
 ```php
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Web\Render\SeoHeadHtmlRenderer;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 
 $metaTags = new MetaTagsDTO(
     title: 'About Us',

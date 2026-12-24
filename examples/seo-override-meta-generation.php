@@ -19,21 +19,21 @@ if (is_file($autoload)) {
     });
 }
 
-use Maatify\Seo\Shared\Command\GenerateMetaTagsCommand;
-use Maatify\Seo\Shared\Command\SeoOverride\CreateSeoOverrideCommand;
-use Maatify\Seo\Shared\Command\SeoOverride\UpdateSeoOverrideCommand;
-use Maatify\Seo\Shared\Contract\HostUrlGeneratorInterface;
-use Maatify\Seo\Shared\Contract\SeoOverrideRepositoryInterface;
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Shared\DTO\SeoOverride\SeoOverrideDTO;
-use Maatify\Seo\Shared\Service\MetaGeneratorService;
-use Maatify\Seo\Shared\Service\SeoOverrideCommandService;
-use Maatify\Seo\Shared\Service\SeoOverrideQueryService;
-use Maatify\Seo\Admin\SeoOverride\Command\CreateSeoOverrideCommand as AdminCreateSeoOverrideCommand;
-use Maatify\Seo\Admin\SeoOverride\Command\UpdateSeoOverrideCommand as AdminUpdateSeoOverrideCommand;
-use Maatify\Seo\Admin\SeoOverride\DTO\AdminSeoOverrideDTO;
-use Maatify\Seo\Admin\SeoOverride\Service\AdminSeoOverrideCommandService;
-use Maatify\Seo\Admin\SeoOverride\Service\AdminSeoOverrideQueryService;
+use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
+use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
+use Maatify\Seo\Contract\HostUrlGeneratorInterface;
+use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
+use Maatify\Seo\Metadata\Service\MetaGeneratorService;
+use Maatify\Seo\SeoOverride\Service\SeoOverrideCommandService;
+use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
+use Maatify\Seo\SeoOverride\Management\Command\CreateSeoOverrideCommand as AdminCreateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Management\Command\UpdateSeoOverrideCommand as AdminUpdateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Management\DTO\AdminSeoOverrideDTO;
+use Maatify\Seo\SeoOverride\Management\Service\AdminSeoOverrideCommandService;
+use Maatify\Seo\SeoOverride\Management\Service\AdminSeoOverrideQueryService;
 
 final class InMemorySeoOverrideRepository implements SeoOverrideRepositoryInterface
 {

@@ -37,32 +37,31 @@ function stack0ReflectionTypeName(?ReflectionType $type): ?string
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Shared\Command\GenerateMetaTagsCommand;
-use Maatify\Seo\Shared\Command\SeoOverride\CreateSeoOverrideCommand;
-use Maatify\Seo\Shared\Command\SeoOverride\UpdateSeoOverrideCommand;
-use Maatify\Seo\Shared\Contract\HostUrlGeneratorInterface;
-use Maatify\Seo\Shared\Contract\SeoOverrideRepositoryInterface;
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Shared\DTO\SeoOverride\SeoOverrideDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapAlternateUrlDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapImageDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapIndexEntryDTO as SharedSitemapIndexEntryDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapNewsDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapUrlDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapVideoDTO;
-use Maatify\Seo\Shared\Service\MetaGeneratorService;
-use Maatify\Seo\Shared\Service\SeoOverrideQueryService;
-use Maatify\Seo\Shared\Service\SitemapGeneratorService;
+use Maatify\Seo\Metadata\Command\GenerateMetaTagsCommand;
+use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
+use Maatify\Seo\Contract\HostUrlGeneratorInterface;
+use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapAlternateUrlDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapImageDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapNewsDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapVideoDTO;
+use Maatify\Seo\Metadata\Service\MetaGeneratorService;
+use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
+use Maatify\Seo\Sitemap\Service\SitemapGeneratorService;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Web\Robots\DTO\RobotsRuleDTO;
-use Maatify\Seo\Web\Robots\DTO\RobotsTxtDTO;
-use Maatify\Seo\Web\Sitemap\DTO\SitemapIndexEntryDTO as WebSitemapIndexEntryDTO;
-use Maatify\Seo\Web\Sitemap\SitemapIndexXmlStringRenderer;
-use Maatify\Seo\Web\Sitemap\SitemapXmlStringRenderer;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationIssueDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationResultDTO;
-use Maatify\Seo\Web\Validation\SeoMetaValidator;
-use Maatify\Seo\Web\Validation\SeoValidationScoreCalculator;
+use Maatify\Seo\Robots\DTO\RobotsRuleDTO;
+use Maatify\Seo\Robots\DTO\RobotsTxtDTO;
+use Maatify\Seo\Sitemap\Mapper\SitemapIndexXmlStringRenderer;
+use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
+use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
+use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
+use Maatify\Seo\Validation\Service\SeoValidationScoreCalculator;
 
 function stack0AssertTrue(string $label, bool $actual): void
 {
@@ -99,9 +98,7 @@ function stack0AssertThrows(string $label, callable $callback, ?string $expected
 
 final class Stack0FakeSeoOverrideRepository implements SeoOverrideRepositoryInterface
 {
-    public function __construct(private ?SeoOverrideDTO $activeOverride)
-    {
-    }
+    public function __construct(private ?SeoOverrideDTO $activeOverride) {}
 
     public function create(CreateSeoOverrideCommand $command): int
     {
@@ -145,9 +142,7 @@ final class Stack0FakeHostUrlGenerator implements HostUrlGeneratorInterface
     /** @var list<array{entityType: string, entityId: string, languageId: int, slug: ?string}> */
     public array $calls = [];
 
-    public function __construct(private string $generatedUrl)
-    {
-    }
+    public function __construct(private string $generatedUrl) {}
 
     public function generateEntityUrl(string $entityType, string $entityId, int $languageId, ?string $slug): string
     {
@@ -193,17 +188,14 @@ $expectedGeneratorXml = $expectedRendererExtendedXml;
 stack0AssertSame('generator exact extended sitemap XML preserves all extended children', $expectedGeneratorXml, $generatorResult->xml);
 stack0AssertSame('sitemap generation result serialized shape', ['xml' => $expectedGeneratorXml, 'entry_count' => 1, 'type' => 'urlset'], $generatorResult->jsonSerialize());
 
-$sharedIndexEntry = new SharedSitemapIndexEntryDTO('https://example.com/shared.xml', '2026-07-01');
-$webIndexEntry = new WebSitemapIndexEntryDTO('https://example.com/web.xml', '2026-07-01');
-stack0AssertSame('shared index DTO serialized shape', ['loc' => 'https://example.com/shared.xml', 'lastmod' => '2026-07-01'], $sharedIndexEntry->jsonSerialize());
-stack0AssertSame('web index DTO serialized shape', ['loc' => 'https://example.com/web.xml', 'lastmod' => '2026-07-01'], $webIndexEntry->jsonSerialize());
+$indexEntry = new SitemapIndexEntryDTO('https://example.com/web.xml', '2026-07-01');
+stack0AssertSame('index DTO serialized shape', ['loc' => 'https://example.com/web.xml', 'lastmod' => '2026-07-01'], $indexEntry->jsonSerialize());
 stack0AssertSame(
     'web index renderer exact XML remains stable',
     $xmlHeader . '<sitemap><loc>https://example.com/web.xml</loc><lastmod>2026-07-01</lastmod></sitemap>' . "\n",
-    (new SitemapIndexXmlStringRenderer())->renderEntry($webIndexEntry),
+    (new SitemapIndexXmlStringRenderer())->renderEntry($indexEntry),
 );
-stack0AssertThrows('shared index DTO retains empty-field invalid URL exception', static fn() => new SharedSitemapIndexEntryDTO('not-a-url'), 'Field [loc] must not be empty.', SeoInvalidArgumentException::class);
-stack0AssertThrows('web index DTO retains invalid-URL exception', static fn() => new WebSitemapIndexEntryDTO('not-a-url'), 'URL [not-a-url] is invalid.', SeoInvalidArgumentException::class);
+stack0AssertThrows('index DTO reports an invalid URL', static fn() => new SitemapIndexEntryDTO('not-a-url'), 'URL [not-a-url] is invalid.', SeoInvalidArgumentException::class);
 
 $generator = new SitemapGeneratorService();
 stack0AssertThrows(
@@ -222,8 +214,7 @@ stack0AssertThrows(
 $fractionalLastmod = '2026-07-01T10:00:00.123+00:00';
 stack0AssertTrue('fractional-second lastmod is accepted by shared helper', SitemapUrlDTO::isValidLastmod($fractionalLastmod));
 stack0AssertTrue('URL DTO accepts fractional-second lastmod', phpstanRuntimeInstanceOfStack0ContractCharacterizationTest(new SitemapUrlDTO('https://example.com/fractional', $fractionalLastmod), SitemapUrlDTO::class));
-stack0AssertTrue('shared index DTO accepts fractional-second lastmod', phpstanRuntimeInstanceOfStack0ContractCharacterizationTest(new SharedSitemapIndexEntryDTO('https://example.com/fractional.xml', $fractionalLastmod), SharedSitemapIndexEntryDTO::class));
-stack0AssertTrue('web index DTO accepts fractional-second lastmod', phpstanRuntimeInstanceOfStack0ContractCharacterizationTest(new WebSitemapIndexEntryDTO('https://example.com/fractional.xml', $fractionalLastmod), WebSitemapIndexEntryDTO::class));
+stack0AssertTrue('index DTO accepts fractional-second lastmod', phpstanRuntimeInstanceOfStack0ContractCharacterizationTest(new SitemapIndexEntryDTO('https://example.com/fractional.xml', $fractionalLastmod), SitemapIndexEntryDTO::class));
 stack0AssertTrue('raw index renderer accepts fractional-second lastmod', str_contains(
     (new SitemapIndexXmlStringRenderer())->renderEntry(['loc' => 'https://example.com/fractional.xml', 'lastmod' => $fractionalLastmod]),
     '<lastmod>' . $fractionalLastmod . '</lastmod>',
@@ -243,8 +234,8 @@ $ogResult = SeoMetaValidator::validate([
     'description' => str_repeat('D', 60),
     'openGraph' => [],
 ]);
-stack0AssertSame('current OGP legacy warning codes', ['missing_og_title', 'missing_og_description', 'missing_og_image'], array_map(static fn (SeoValidationIssueDTO $issue): string => $issue->code, $ogResult->issues));
-stack0AssertSame('current OGP warnings all retain warning severity', ['warning', 'warning', 'warning'], array_map(static fn (SeoValidationIssueDTO $issue): string => $issue->severity, $ogResult->issues));
+stack0AssertSame('current OGP legacy warning codes', ['missing_og_title', 'missing_og_description', 'missing_og_image'], array_map(static fn(SeoValidationIssueDTO $issue): string => $issue->code, $ogResult->issues));
+stack0AssertSame('current OGP warnings all retain warning severity', ['warning', 'warning', 'warning'], array_map(static fn(SeoValidationIssueDTO $issue): string => $issue->severity, $ogResult->issues));
 $ogScore = SeoValidationScoreCalculator::score($ogResult);
 stack0AssertSame('three current OGP warnings retain default five-point deductions', 85, $ogScore->score);
 stack0AssertSame('each current OGP warning participates in legacy score', [5, 5, 5], array_column($ogScore->deductions, 'points'));
@@ -258,8 +249,8 @@ $byteBoundaryOptions = [
 $asciiBoundary = SeoMetaValidator::validate(['title' => 'abcd', 'description' => 'abcd'], $byteBoundaryOptions);
 stack0AssertSame('ASCII four-byte title and description remain at max boundary', [], $asciiBoundary->issues);
 $unicodeBeyondByteBoundary = SeoMetaValidator::validate(['title' => 'عرب', 'description' => 'عرب'], $byteBoundaryOptions);
-stack0AssertSame('Unicode title and description use strlen byte length', ['title_too_long', 'description_too_long'], array_map(static fn (SeoValidationIssueDTO $issue): string => $issue->code, $unicodeBeyondByteBoundary->issues));
-stack0AssertSame('title and description length issues retain warning severity', ['warning', 'warning'], array_map(static fn (SeoValidationIssueDTO $issue): string => $issue->severity, $unicodeBeyondByteBoundary->issues));
+stack0AssertSame('Unicode title and description use strlen byte length', ['title_too_long', 'description_too_long'], array_map(static fn(SeoValidationIssueDTO $issue): string => $issue->code, $unicodeBeyondByteBoundary->issues));
+stack0AssertSame('title and description length issues retain warning severity', ['warning', 'warning'], array_map(static fn(SeoValidationIssueDTO $issue): string => $issue->severity, $unicodeBeyondByteBoundary->issues));
 stack0AssertSame('Unicode byte-length warnings retain default score deduction', 90, SeoValidationScoreCalculator::score($unicodeBeyondByteBoundary)->score);
 
 $issue = new SeoValidationIssueDTO('stack0_warning', SeoValidationIssueDTO::SEVERITY_WARNING, 'Stack 0 warning.', 'title');
@@ -283,7 +274,7 @@ stack0AssertSame('validation result serialized shape', [
 ], $resultShape);
 
 $validateReflection = new ReflectionMethod(SeoMetaValidator::class, 'validate');
-stack0AssertSame('validator public parameter order', ['meta', 'options'], array_map(static fn (ReflectionParameter $parameter): string => $parameter->getName(), $validateReflection->getParameters()));
+stack0AssertSame('validator public parameter order', ['meta', 'options'], array_map(static fn(ReflectionParameter $parameter): string => $parameter->getName(), $validateReflection->getParameters()));
 $metaType = $validateReflection->getParameters()[0]->getType();
 $metaTypeNames = stack0ReflectionTypeNames($metaType);
 stack0AssertTrue('validator first parameter is array|object union', $metaType instanceof ReflectionUnionType && ['array', 'object'] === $metaTypeNames);

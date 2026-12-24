@@ -2,18 +2,21 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/Web/Social/SocialImage.php';
-require_once __DIR__ . '/../src/Web/Social/SocialImageFactory.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialImage.php';
+require_once __DIR__ . '/../src/Social/Factory/SocialImageFactory.php';
 
-use Maatify\Seo\Web\Social\SocialImage;
-use Maatify\Seo\Web\Social\SocialImageFactory;
+use Maatify\Seo\Social\ValueObject\SocialImage;
+use Maatify\Seo\Social\Factory\SocialImageFactory;
 
 function phase14DIsInstanceOf(mixed $value, string $class): bool
 {
     return $value instanceof $class;
 }
 
-final class Phase14DTestFailureCounter { public static int $count = 0; }
+final class Phase14DTestFailureCounter
+{
+    public static int $count = 0;
+}
 
 function testPhase14DSocialImageFactoryTestAssertSameValue(mixed $expected, mixed $actual, string $message): void
 {

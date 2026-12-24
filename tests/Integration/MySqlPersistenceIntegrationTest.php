@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
 use Maatify\Seo\Exception\SeoNotFoundException;
-use Maatify\Seo\Shared\Command\CreateRedirectCommand;
-use Maatify\Seo\Shared\Command\SeoOverride\CreateSeoOverrideCommand;
-use Maatify\Seo\Shared\Command\SeoOverride\UpdateSeoOverrideCommand;
-use Maatify\Seo\Shared\Command\UpdateRedirectCommand;
-use Maatify\Seo\Shared\Infrastructure\Persistence\PdoRedirectRepository;
-use Maatify\Seo\Shared\Infrastructure\Persistence\PdoSeoOverrideRepository;
-use Maatify\Seo\Shared\Service\RedirectCommandService;
-use Maatify\Seo\Shared\Service\RedirectQueryService;
-use Maatify\Seo\Shared\Service\SeoOverrideCommandService;
-use Maatify\Seo\Shared\Service\SeoOverrideQueryService;
+use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
+use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
+use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
+use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
+use Maatify\Seo\Redirect\Repository\Pdo\PdoRedirectRepository;
+use Maatify\Seo\SeoOverride\Repository\Pdo\PdoSeoOverrideRepository;
+use Maatify\Seo\Redirect\Service\RedirectCommandService;
+use Maatify\Seo\Redirect\Service\RedirectQueryService;
+use Maatify\Seo\SeoOverride\Service\SeoOverrideCommandService;
+use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
 
 require_once dirname(__DIR__) . '/bootstrap.php';
 

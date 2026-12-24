@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\EventJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\FAQPageJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\HowToJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\ItemListJsonLdBuilder;
-use Maatify\Seo\Web\JsonLd\Builder\WebPageJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\EventJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\FAQPageJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\HowToJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ItemListJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\WebPageJsonLdBuilder;
 
 function assertSameValue13H(string $label, mixed $expected, mixed $actual): void
 {
@@ -31,8 +31,8 @@ $faqSchema = $faqBuilder
     ->addQuestionArray([
         'name' => 'Why use it?',
         'acceptedAnswer' => [
-            'text' => 'It helps search engines understand your content better.'
-        ]
+            'text' => 'It helps search engines understand your content better.',
+        ],
     ])
     ->toArray();
 
@@ -66,19 +66,19 @@ $faqBuilder->setMainEntity([
     [
         'name' => 'Is this a test?',
         'acceptedAnswer' => [
-            'text' => 'Yes, it is.'
-        ]
-    ]
+            'text' => 'Yes, it is.',
+        ],
+    ],
 ]);
 assertSameValue13H('faq schema setMainEntity', [
     [
         'name' => 'Is this a test?',
         'acceptedAnswer' => [
             'text' => 'Yes, it is.',
-            '@type' => 'Answer'
+            '@type' => 'Answer',
         ],
-        '@type' => 'Question'
-    ]
+        '@type' => 'Question',
+    ],
 ], $faqBuilder->get('mainEntity'));
 
 
@@ -143,13 +143,13 @@ $howToBuilder->clearSteps();
 assertSameValue13H('howto schema cleared', [], $howToBuilder->get('step'));
 
 $howToBuilder->setSteps([
-    ['name' => 'New step 1']
+    ['name' => 'New step 1'],
 ]);
 assertSameValue13H('howto schema setSteps', [
     [
         'name' => 'New step 1',
-        '@type' => 'HowToStep'
-    ]
+        '@type' => 'HowToStep',
+    ],
 ], $howToBuilder->get('step'));
 
 
@@ -172,7 +172,7 @@ $eventSchema = $eventBuilder
     ->setOrganizer('Maatify Organization')
     ->setPerformer('John Doe')
     ->setOffers([
-        ['@type' => 'Offer', 'price' => '99.00', 'priceCurrency' => 'USD']
+        ['@type' => 'Offer', 'price' => '99.00', 'priceCurrency' => 'USD'],
     ])
     ->toArray();
 
@@ -248,7 +248,7 @@ assertSameValue13H('itemlist schema cleared', [], $itemListBuilder->get('itemLis
 
 $itemListBuilder->setItems([
     'https://example.com/zend',
-    ['@type' => 'ListItem', 'item' => 'https://example.com/slim']
+    ['@type' => 'ListItem', 'item' => 'https://example.com/slim'],
 ]);
 assertSameValue13H('itemlist schema setItems', [
     [

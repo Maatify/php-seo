@@ -21,20 +21,41 @@ if (is_file($autoload)) {
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Exception\SeoNotFoundException;
-use Maatify\Seo\Shared\Command\CreateRedirectCommand;
-use Maatify\Seo\Shared\Command\UpdateRedirectCommand;
-use Maatify\Seo\Shared\Contract\RedirectRepositoryInterface;
-use Maatify\Seo\Shared\DTO\RedirectDTO;
-use Maatify\Seo\Shared\Service\RedirectQueryService;
+use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
+use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
+use Maatify\Seo\Redirect\Repository\RedirectRepositoryInterface;
+use Maatify\Seo\Redirect\DTO\RedirectDTO;
+use Maatify\Seo\Redirect\Service\RedirectQueryService;
 
 $missingRowRepository = new class implements RedirectRepositoryInterface {
-    public function create(CreateRedirectCommand $command): int { return 1; }
-    public function update(UpdateRedirectCommand $command): bool { return false; }
-    public function findById(int $id): ?RedirectDTO { return null; }
-    public function findActiveByRequestedSlug(string $entityType, int $languageId, string $requestedSlug): ?RedirectDTO { return null; }
-    public function findByEntity(string $entityType, ?int $languageId = null, bool $includeDeleted = false): array { return []; }
-    public function softDelete(int $id): bool { return false; }
-    public function hardDelete(int $id): bool { return false; }
+    public function create(CreateRedirectCommand $command): int
+    {
+        return 1;
+    }
+    public function update(UpdateRedirectCommand $command): bool
+    {
+        return false;
+    }
+    public function findById(int $id): ?RedirectDTO
+    {
+        return null;
+    }
+    public function findActiveByRequestedSlug(string $entityType, int $languageId, string $requestedSlug): ?RedirectDTO
+    {
+        return null;
+    }
+    public function findByEntity(string $entityType, ?int $languageId = null, bool $includeDeleted = false): array
+    {
+        return [];
+    }
+    public function softDelete(int $id): bool
+    {
+        return false;
+    }
+    public function hardDelete(int $id): bool
+    {
+        return false;
+    }
 };
 
 try {

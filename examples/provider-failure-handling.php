@@ -19,12 +19,12 @@ if (is_file($autoload)) {
     });
 }
 
-use Maatify\Seo\Web\Indexing\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
-use Maatify\Seo\Web\Indexing\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
-use Maatify\Seo\Web\Indexing\SearchConsole\Exception\SearchConsoleTransportException;
-use Maatify\Seo\Web\Indexing\SearchConsole\Mapper\SearchConsoleResponseMapper;
-use Maatify\Seo\Web\Indexing\SearchConsole\SearchConsoleInspectionService;
-use Maatify\Seo\Web\Indexing\SearchConsole\SearchConsoleTransportInterface;
+use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
+use Maatify\Seo\SearchConsole\DTO\SearchConsoleTransportResponseDTO;
+use Maatify\Seo\SearchConsole\Exception\SearchConsoleTransportException;
+use Maatify\Seo\SearchConsole\Mapper\SearchConsoleResponseMapper;
+use Maatify\Seo\SearchConsole\Service\SearchConsoleInspectionService;
+use Maatify\Seo\SearchConsole\Contract\SearchConsoleTransportInterface;
 
 final class ExampleForbiddenSearchConsoleTransport implements SearchConsoleTransportInterface
 {

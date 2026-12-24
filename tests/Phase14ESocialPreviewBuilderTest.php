@@ -2,24 +2,27 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/Web/Social/SocialMetaTag.php';
-require_once __DIR__ . '/../src/Web/Social/SocialImage.php';
-require_once __DIR__ . '/../src/Web/Social/SocialMetaCollection.php';
-require_once __DIR__ . '/../src/Web/Social/SocialMetaRenderOutput.php';
-require_once __DIR__ . '/../src/Web/Social/OpenGraphBuilder.php';
-require_once __DIR__ . '/../src/Web/Social/TwitterCardBuilder.php';
-require_once __DIR__ . '/../src/Web/Social/SocialPreviewBuilder.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaTag.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialImage.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaCollection.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaRenderOutput.php';
+require_once __DIR__ . '/../src/Social/Builder/OpenGraphBuilder.php';
+require_once __DIR__ . '/../src/Social/Builder/TwitterCardBuilder.php';
+require_once __DIR__ . '/../src/Social/Builder/SocialPreviewBuilder.php';
 
-use Maatify\Seo\Web\Social\OpenGraphBuilder;
-use Maatify\Seo\Web\Social\SocialPreviewBuilder;
-use Maatify\Seo\Web\Social\TwitterCardBuilder;
+use Maatify\Seo\Social\Builder\OpenGraphBuilder;
+use Maatify\Seo\Social\Builder\SocialPreviewBuilder;
+use Maatify\Seo\Social\Builder\TwitterCardBuilder;
 
 function phase14EIsInstanceOf(mixed $value, string $class): bool
 {
     return $value instanceof $class;
 }
 
-final class Phase14ETestFailureCounter { public static int $count = 0; }
+final class Phase14ETestFailureCounter
+{
+    public static int $count = 0;
+}
 
 function testPhase14ESocialPreviewBuilderTestAssertSameValue(mixed $expected, mixed $actual, string $message): void
 {
@@ -63,13 +66,25 @@ $builder->setTitle('My Title')
 $array = $builder->toArray();
 $ogTitle = $ogDesc = $ogImage = $twTitle = $twDesc = $twImage = false;
 foreach ($array as $tag) {
-    if ($tag['name'] === 'og:title' && $tag['content'] === 'My Title') $ogTitle = true;
-    if ($tag['name'] === 'og:description' && $tag['content'] === 'My Description') $ogDesc = true;
-    if ($tag['name'] === 'og:image' && $tag['content'] === 'https://example.com/image.jpg') $ogImage = true;
+    if ($tag['name'] === 'og:title' && $tag['content'] === 'My Title') {
+        $ogTitle = true;
+    }
+    if ($tag['name'] === 'og:description' && $tag['content'] === 'My Description') {
+        $ogDesc = true;
+    }
+    if ($tag['name'] === 'og:image' && $tag['content'] === 'https://example.com/image.jpg') {
+        $ogImage = true;
+    }
 
-    if ($tag['name'] === 'twitter:title' && $tag['content'] === 'My Title') $twTitle = true;
-    if ($tag['name'] === 'twitter:description' && $tag['content'] === 'My Description') $twDesc = true;
-    if ($tag['name'] === 'twitter:image' && $tag['content'] === 'https://example.com/image.jpg') $twImage = true;
+    if ($tag['name'] === 'twitter:title' && $tag['content'] === 'My Title') {
+        $twTitle = true;
+    }
+    if ($tag['name'] === 'twitter:description' && $tag['content'] === 'My Description') {
+        $twDesc = true;
+    }
+    if ($tag['name'] === 'twitter:image' && $tag['content'] === 'https://example.com/image.jpg') {
+        $twImage = true;
+    }
 }
 
 testPhase14ESocialPreviewBuilderTestAssertSameValue(true, $ogTitle && $twTitle, 'setTitle() should apply to both OG and Twitter');
@@ -87,13 +102,25 @@ $array = $builder->toArray();
 $ogUrl = $ogSiteName = $ogLocale = false;
 $twUrl = $twSiteName = $twLocale = false;
 foreach ($array as $tag) {
-    if ($tag['name'] === 'og:url') $ogUrl = true;
-    if ($tag['name'] === 'og:site_name') $ogSiteName = true;
-    if ($tag['name'] === 'og:locale') $ogLocale = true;
+    if ($tag['name'] === 'og:url') {
+        $ogUrl = true;
+    }
+    if ($tag['name'] === 'og:site_name') {
+        $ogSiteName = true;
+    }
+    if ($tag['name'] === 'og:locale') {
+        $ogLocale = true;
+    }
 
-    if ($tag['name'] === 'twitter:url') $twUrl = true;
-    if ($tag['name'] === 'twitter:site_name') $twSiteName = true;
-    if ($tag['name'] === 'twitter:locale') $twLocale = true;
+    if ($tag['name'] === 'twitter:url') {
+        $twUrl = true;
+    }
+    if ($tag['name'] === 'twitter:site_name') {
+        $twSiteName = true;
+    }
+    if ($tag['name'] === 'twitter:locale') {
+        $twLocale = true;
+    }
 }
 
 testPhase14ESocialPreviewBuilderTestAssertSameValue(true, $ogUrl, 'setUrl() applies to OG');
@@ -115,13 +142,25 @@ $twCard = $twSite = $twCreator = false;
 $ogCard = $ogSite = $ogCreator = false;
 
 foreach ($array as $tag) {
-    if ($tag['name'] === 'twitter:card' && $tag['content'] === 'summary_large_image') $twCard = true;
-    if ($tag['name'] === 'twitter:site' && $tag['content'] === '@mysite') $twSite = true;
-    if ($tag['name'] === 'twitter:creator' && $tag['content'] === '@mycreator') $twCreator = true;
+    if ($tag['name'] === 'twitter:card' && $tag['content'] === 'summary_large_image') {
+        $twCard = true;
+    }
+    if ($tag['name'] === 'twitter:site' && $tag['content'] === '@mysite') {
+        $twSite = true;
+    }
+    if ($tag['name'] === 'twitter:creator' && $tag['content'] === '@mycreator') {
+        $twCreator = true;
+    }
 
-    if ($tag['name'] === 'og:card') $ogCard = true;
-    if ($tag['name'] === 'og:site') $ogSite = true;
-    if ($tag['name'] === 'og:creator') $ogCreator = true;
+    if ($tag['name'] === 'og:card') {
+        $ogCard = true;
+    }
+    if ($tag['name'] === 'og:site') {
+        $ogSite = true;
+    }
+    if ($tag['name'] === 'og:creator') {
+        $ogCreator = true;
+    }
 }
 
 testPhase14ESocialPreviewBuilderTestAssertSameValue(true, $twCard, 'setTwitterCard() applies to Twitter');
@@ -141,10 +180,10 @@ $builder->setDescription('Desc < > & "');
 
 // Collection and RenderOutput
 $collection = $builder->toCollection();
-testPhase14ESocialPreviewBuilderTestAssertSameValue('Maatify\Seo\Web\Social\SocialMetaCollection', get_class($collection), 'toCollection returns SocialMetaCollection');
+testPhase14ESocialPreviewBuilderTestAssertSameValue('Maatify\Seo\Social\ValueObject\SocialMetaCollection', get_class($collection), 'toCollection returns SocialMetaCollection');
 
 $renderOutput = $builder->toRenderOutput();
-testPhase14ESocialPreviewBuilderTestAssertSameValue('Maatify\Seo\Web\Social\SocialMetaRenderOutput', get_class($renderOutput), 'toRenderOutput returns SocialMetaRenderOutput');
+testPhase14ESocialPreviewBuilderTestAssertSameValue('Maatify\Seo\Social\ValueObject\SocialMetaRenderOutput', get_class($renderOutput), 'toRenderOutput returns SocialMetaRenderOutput');
 
 // Deduplication avoidance and order
 $array = $builder->toArray();

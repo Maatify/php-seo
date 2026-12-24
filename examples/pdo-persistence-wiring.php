@@ -19,10 +19,10 @@ if (is_file($autoload)) {
     });
 }
 
-use Maatify\Seo\Shared\Command\CreateRedirectCommand;
-use Maatify\Seo\Shared\Infrastructure\Persistence\PdoRedirectRepository;
-use Maatify\Seo\Shared\Service\RedirectCommandService;
-use Maatify\Seo\Shared\Service\RedirectQueryService;
+use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
+use Maatify\Seo\Redirect\Repository\Pdo\PdoRedirectRepository;
+use Maatify\Seo\Redirect\Service\RedirectCommandService;
+use Maatify\Seo\Redirect\Service\RedirectQueryService;
 
 $dsn = getenv('MAATIFY_SEO_TEST_DB_DSN');
 $user = getenv('MAATIFY_SEO_TEST_DB_USER');

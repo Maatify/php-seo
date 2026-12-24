@@ -19,20 +19,20 @@ if (is_file($autoload)) {
     });
 }
 
-use Maatify\Seo\Shared\DTO\MetaTagsDTO;
-use Maatify\Seo\Shared\DTO\Schema\JsonLdSchemaDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapAlternateUrlDTO;
-use Maatify\Seo\Shared\DTO\Sitemap\SitemapUrlDTO;
-use Maatify\Seo\Shared\Service\SitemapGeneratorService;
-use Maatify\Seo\Web\Builder\FluentSeoBuilder;
-use Maatify\Seo\Web\Render\JsonLdScriptRenderer;
-use Maatify\Seo\Web\Render\MetaTagsHtmlRenderer;
-use Maatify\Seo\Web\Render\OpenGraphHtmlRenderer;
-use Maatify\Seo\Web\Render\SeoHeadHtmlRenderer;
-use Maatify\Seo\Web\Render\TwitterCardHtmlRenderer;
-use Maatify\Seo\Web\Schema\SpatieSchemaAdapter;
-use Maatify\Seo\Web\SeoRender\DTO\SeoPagePayloadDTO;
-use Maatify\Seo\Web\Sitemap\SitemapXmlStringRenderer;
+use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapAlternateUrlDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
+use Maatify\Seo\Sitemap\Service\SitemapGeneratorService;
+use Maatify\Seo\Page\Builder\FluentSeoBuilder;
+use Maatify\Seo\JsonLd\Mapper\JsonLdScriptRenderer;
+use Maatify\Seo\Metadata\Mapper\MetaTagsHtmlRenderer;
+use Maatify\Seo\Metadata\Mapper\OpenGraphHtmlRenderer;
+use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
+use Maatify\Seo\Metadata\Mapper\TwitterCardHtmlRenderer;
+use Maatify\Seo\JsonLd\Adapter\Spatie\SpatieSchemaAdapter;
+use Maatify\Seo\Page\DTO\SeoPagePayloadDTO;
+use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
 
 function printSection(string $title, mixed $output): void
 {

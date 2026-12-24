@@ -10,13 +10,13 @@ function phpstanRuntimeInstanceOfPhase11DSeoValidationPresetsTest(mixed $value, 
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationReportDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationResultDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationScoreDTO;
-use Maatify\Seo\Web\Validation\SeoMetaValidator;
-use Maatify\Seo\Web\Validation\SeoValidationPreset;
-use Maatify\Seo\Web\Validation\SeoValidationReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationScoreCalculator;
+use Maatify\Seo\Validation\DTO\SeoValidationReportDTO;
+use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
+use Maatify\Seo\Validation\DTO\SeoValidationScoreDTO;
+use Maatify\Seo\Validation\Service\SeoMetaValidator;
+use Maatify\Seo\Validation\Config\SeoValidationPreset;
+use Maatify\Seo\Validation\Builder\SeoValidationReportBuilder;
+use Maatify\Seo\Validation\Service\SeoValidationScoreCalculator;
 
 function assertTrueValue11D(string $label, bool $actual): void
 {

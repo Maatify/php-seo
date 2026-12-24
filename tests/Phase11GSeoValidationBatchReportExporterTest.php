@@ -5,10 +5,10 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationBatchReportDTO;
-use Maatify\Seo\Web\Validation\DTO\SeoValidationReportDTO;
-use Maatify\Seo\Web\Validation\SeoValidationBatchReportBuilder;
-use Maatify\Seo\Web\Validation\SeoValidationBatchReportExporter;
+use Maatify\Seo\Validation\DTO\SeoValidationBatchReportDTO;
+use Maatify\Seo\Validation\DTO\SeoValidationReportDTO;
+use Maatify\Seo\Validation\Builder\SeoValidationBatchReportBuilder;
+use Maatify\Seo\Validation\Mapper\SeoValidationBatchReportExporter;
 
 function assertTrueValue11G(string $label, bool $actual): void
 {

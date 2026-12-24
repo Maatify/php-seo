@@ -5,13 +5,13 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 require_once __DIR__ . '/../src/Exception/SeoExceptionInterface.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/JsonLdBuildException.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/JsonLdBuilderInterface.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/JsonLdBuilderTrait.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/AbstractJsonLdBuilder.php';
-require_once __DIR__ . '/../src/Web/JsonLd/Builder/BreadcrumbJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Exception/JsonLdBuildException.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/JsonLdBuilderInterface.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/JsonLdBuilderTrait.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/AbstractJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/BreadcrumbJsonLdBuilder.php';
 
-use Maatify\Seo\Web\JsonLd\Builder\BreadcrumbJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\BreadcrumbJsonLdBuilder;
 
 /**
  * @param array<string, mixed> $array
