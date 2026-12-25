@@ -58,6 +58,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** `SearchConsoleInspectionService` now passes `inspectionUrl`, `siteUrl`, and `languageCode` to the transport without leading and trailing whitespace. It validated the trimmed values but sent the original ones.
 - **Changed (breaking):** `SeoBindings` now throws the new `SeoConfigurationException` (category `SYSTEM`, status 500, not safe to show, code `SeoErrorCode::INVALID_CONFIGURATION`) when a dependency is missing or has the wrong type. It previously threw `SeoConflictException` with status 409 and the message prefix `Seo conflict occurred: `.
 - **Changed (breaking):** `SearchConsoleIndexStatusResultDTO` now holds `sitemap` and `referringUrls` from the URL Inspection response, which were ignored. `jsonSerialize()` returns `sitemap` and `referring_urls` as lists, so its values are no longer only strings or `null`. A value of the wrong type throws `SearchConsoleMalformedResponseException`.
+- **Added:** `MerchantCenterProductStatusResultDTO` has `base64EncodedName`, the encoded product name from the Merchant API response.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

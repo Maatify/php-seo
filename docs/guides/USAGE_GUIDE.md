@@ -2568,6 +2568,19 @@ $aggregateResult = $service->listAggregateProductDiagnostics(
 );
 ```
 
+The transport puts the product name in the URL as it is. If a part of the
+product ID, such as the offer ID, contains `/`, `%`, or `~`, Google requires the
+last segment in unpadded base64url. Google recommends this form for every
+product:
+
+```php
+$productId = 'en~US~sku/123';
+$name = 'accounts/123/products/' . rtrim(strtr(base64_encode($productId), '+/', '-_'), '=');
+// accounts/123/products/ZW5-VVN-c2t1LzEyMw
+```
+
+The product result also has this name in `base64EncodedName` when Google returns it.
+
 [`merchant-center-diagnostics.php`](../../examples/merchant-center-diagnostics.php)
 uses a local fixture and a sample `MerchantCenterTransportInterface`. The
 **sample provider payload** demonstrates fields the mapper accepts; it is not

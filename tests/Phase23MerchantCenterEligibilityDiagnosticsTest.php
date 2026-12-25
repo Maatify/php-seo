@@ -254,6 +254,12 @@ $productRequest = new MerchantCenterProductRequestDTO('accounts/123/products/en~
 $productResult = $productService->getProductDiagnostics($productRequest);
 assertInstanceOf23(MerchantCenterProductStatusResultDTO::class, $productResult, 'product result is typed');
 assertSameValue23('accounts/123/products/en~US~sku123', $productResult->productName, 'product name');
+assertSameValue23(null, $productResult->base64EncodedName, 'absent encoded name');
+foreach ([phase23ProductResponse(), ['name' => 'accounts/123/products/en~US~sku/123']] as $encodedNameResponse) {
+    $encodedNameResponse['base64EncodedName'] = 'accounts/123/products/ZW5-VVN-c2t1LzEyMw';
+    [, $encodedNameService] = phase23ProductService($encodedNameResponse);
+    assertSameValue23('accounts/123/products/ZW5-VVN-c2t1LzEyMw', $encodedNameService->getProductDiagnostics($productRequest)->base64EncodedName, 'encoded name');
+}
 assertSameValue23(2, count($productResult->destinationStatuses), 'multiple reporting contexts');
 assertSameValue23('SHOPPING_ADS', $productResult->destinationStatuses[0]->reportingContext, 'reporting context');
 assertSameValue23(['US'], $productResult->destinationStatuses[0]->approvedCountries, 'fully approved country');
