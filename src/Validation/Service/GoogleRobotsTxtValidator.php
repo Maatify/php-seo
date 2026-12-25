@@ -70,7 +70,7 @@ final class GoogleRobotsTxtValidator
                     $diagnostics[] = new SeoCompanionDiagnosticDTO(
                         code: 'robots_google_rule_before_user_agent',
                         severity: 'warning',
-                        message: 'The rule comes before the first user-agent line, so it applies to no crawler.',
+                        message: 'The rule comes before the first user-agent line, so it belongs to no group.',
                         field: 'user_agent',
                         origin: 'provider',
                         profile: 'google',
@@ -101,7 +101,7 @@ final class GoogleRobotsTxtValidator
                 $diagnostics[] = new SeoCompanionDiagnosticDTO(
                     code: 'robots_google_sitemap_url_not_fully_qualified',
                     severity: 'warning',
-                    message: 'The Google Sitemap directive must contain a fully-qualified absolute URL without a fragment.',
+                    message: 'The Google Sitemap directive must contain a fully-qualified absolute URL.',
                     field: 'sitemap',
                     origin: 'provider',
                     profile: 'google',
