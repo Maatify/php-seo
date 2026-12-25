@@ -60,6 +60,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `SearchConsoleIndexStatusResultDTO` now holds `sitemap` and `referringUrls` from the URL Inspection response, which were ignored. `jsonSerialize()` returns `sitemap` and `referring_urls` as lists, so its values are no longer only strings or `null`. A value of the wrong type throws `SearchConsoleMalformedResponseException`.
 - **Added:** `MerchantCenterProductStatusResultDTO` has `base64EncodedName`, the encoded product name from the Merchant API response.
 - **Changed (breaking):** `OpenGraphBuilder` has `setArticlePublishedTime()`, `setArticleModifiedTime()`, `setArticleExpirationTime()`, `setArticleAuthors()`, `setArticleSection()`, and `setArticleTags()`. The article page presets now also write `article:published_time`, `article:modified_time`, and `article:section` from the article data.
+- **Added:** `OpenGraphBuilder` has `setAlternateLocales()` for `og:locale:alternate`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

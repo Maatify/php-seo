@@ -128,6 +128,14 @@ testPhase14BOpenGraphBuilderTestAssertSameValue('https://example.com/new1.jpg', 
 testPhase14BOpenGraphBuilderTestAssertSameValue('https://example.com/new2.jpg', $array[1]['content'], 'setImages item 2 correct');
 
 
+// Alternate locales follow the page locale.
+$localized = (new OpenGraphBuilder())->setAlternateLocales(['fr_FR', 'es_ES'])->setLocale('en_GB')->setDeterminer('the');
+testPhase14BOpenGraphBuilderTestAssertSameValue(
+    [['og:locale', 'en_GB'], ['og:locale:alternate', 'fr_FR'], ['og:locale:alternate', 'es_ES'], ['og:determiner', 'the']],
+    array_map(static fn(array $tag): array => [$tag['name'], $tag['content']], $localized->toArray()),
+    'alternate locales',
+);
+
 // article:* tags
 $article = (new OpenGraphBuilder())
     ->setType('article')
