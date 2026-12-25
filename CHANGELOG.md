@@ -31,6 +31,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `AggregateRatingJsonLdBuilder` has `setItemReviewed()`.
 - **Added:** `LocalBusinessJsonLdBuilder` has `setOpeningHoursSpecification()`, `setReview()`, `setDepartment()`, `setMenu()`, and `setServesCuisine()`.
 - **Added:** `VideoObjectJsonLdBuilder` has `setCreator()`, `setExpires()`, `setHasPart()`, `setPotentialAction()`, `setPublication()`, `setInteractionStatistic()`, and `setIneligibleRegion()`.
+- **Added:** `ImageObjectJsonLdBuilder` has `setCreditText()`, `setCopyrightNotice()`, and `setAcquireLicensePage()`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

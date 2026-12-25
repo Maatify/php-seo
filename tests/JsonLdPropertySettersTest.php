@@ -8,6 +8,7 @@ use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\AggregateRatingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\LocalBusinessJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\VideoObjectJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ImageObjectJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
 
@@ -93,6 +94,12 @@ jsonLdPropertySettersAssertOutput(VideoObjectJsonLdBuilder::class, [
     ['setInteractionStatistic', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'InteractionCounter'], ['name' => 'two', '@type' => 'InteractionCounter']]],
     ['setIneligibleRegion', 'one', 'one'],
     ['setIneligibleRegion', ['one', 'two'], ['one', 'two']],
+]);
+
+jsonLdPropertySettersAssertOutput(ImageObjectJsonLdBuilder::class, [
+    ['setCreditText', 'text', 'text'],
+    ['setCopyrightNotice', 'text', 'text'],
+    ['setAcquireLicensePage', 'text', 'text'],
 ]);
 
 echo "JSON-LD property setter tests passed.\n";
