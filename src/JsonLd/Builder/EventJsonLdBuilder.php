@@ -67,4 +67,14 @@ final class EventJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('offers', $offers);
     }
+
+    /**
+     * A list is for an event that was rescheduled more than once.
+     *
+     * @param string|array<int, string> $previousStartDate
+     */
+    public function setPreviousStartDate(string|array $previousStartDate): static
+    {
+        return $this->set('previousStartDate', $previousStartDate);
+    }
 }

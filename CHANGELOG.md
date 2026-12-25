@@ -34,6 +34,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `ImageObjectJsonLdBuilder` has `setCreditText()`, `setCopyrightNotice()`, and `setAcquireLicensePage()`.
 - **Added:** `OrganizationJsonLdBuilder` has `setAlternateName()`, `setLegalName()`, `setEmail()`, `setTelephone()`, `setFoundingDate()`, `setNumberOfEmployees()`, `setTaxID()`, `setVatID()`, `setDuns()`, `setLeiCode()`, `setNaics()`, `setIso6523Code()`, `setGlobalLocationNumber()`, and `setHasMerchantReturnPolicy()`.
 - **Added:** `JobPostingJsonLdBuilder` has `setIdentifier()`, `setEducationRequirements()`, `setExperienceRequirements()`, and `setExperienceInPlaceOfEducation()`.
+- **Added:** `EventJsonLdBuilder` has `setPreviousStartDate()`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
