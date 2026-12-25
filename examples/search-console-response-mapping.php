@@ -37,6 +37,8 @@ $sampleProviderPayload = [
             'googleCanonical' => 'https://example.com/guides/seo',
             'userCanonical' => 'https://example.com/guides/seo',
             'crawledAs' => 'MOBILE',
+            'sitemap' => ['https://example.com/sitemap.xml'],
+            'referringUrls' => ['https://example.com/'],
         ],
         'richResultsResult' => [
             'verdict' => 'PASS',
