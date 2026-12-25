@@ -36,7 +36,29 @@ final class GoogleImageSitemapValidator
                 );
             }
 
-            foreach ($entry->images as $imageIndex => $_image) {
+            foreach ($entry->images as $imageIndex => $image) {
+                if (SitemapValidationSupport::isMissing($image->loc)) {
+                    $diagnostics[] = SitemapValidationSupport::diagnostic(
+                        'google_image_loc_missing',
+                        'warning',
+                        'A Google image entry requires a non-empty loc value.',
+                        'loc',
+                        'sitemap_image',
+                        $entryIndex,
+                        $imageIndex,
+                    );
+                } elseif (!SitemapValidationSupport::isAbsoluteUrl($image->loc, true)) {
+                    $diagnostics[] = SitemapValidationSupport::diagnostic(
+                        'google_image_loc_invalid_url',
+                        'warning',
+                        'The Google image loc must be an absolute URL.',
+                        'loc',
+                        'sitemap_image',
+                        $entryIndex,
+                        $imageIndex,
+                    );
+                }
+
                 $verificationState = SitemapValidationSupport::indexedEvidence(
                     $context,
                     'google_image.cross_domain_verification',

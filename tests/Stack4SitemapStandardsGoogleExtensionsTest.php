@@ -1238,8 +1238,23 @@ stack4AssertSame('optional News fields have no runtime diagnostics of their own'
 $newsSource = (string) file_get_contents(__DIR__ . '/../src/Validation/Service/GoogleNewsSitemapValidator.php');
 stack4AssertTrue('Google News validator performs no clock arithmetic', !str_contains($newsSource, 'time(') && !str_contains($newsSource, 'now(') && !str_contains($newsSource, 'DateTime'));
 
+foreach ([
+    [null, ['google_image_loc_missing']],
+    [' ', ['google_image_loc_missing']],
+    ['/image.jpg', ['google_image_loc_invalid_url']],
+    ['//cdn.example.com/image.jpg', ['google_image_loc_invalid_url']],
+    ['data:image/png;base64,AAAA', ['google_image_loc_invalid_url']],
+    ['https://cdn.example.com/صورة.jpg', []],
+] as [$imageLoc, $expectedImageLocCodes]) {
+    $imageLocResult = $images->validate(stack4UrlDocument([stack4Url(options: ['images' => [new SitemapImageValidationInputDTO($imageLoc)]])]));
+    stack4AssertSame('image loc ' . var_export($imageLoc, true), $expectedImageLocCodes, array_values(array_filter(stack4Codes($imageLocResult), static fn(string $code): bool => str_starts_with($code, 'google_image_loc_'))));
+}
+$badImageLocs = $images->validate(stack4UrlDocument([stack4Url(options: ['images' => [new SitemapImageValidationInputDTO(), new SitemapImageValidationInputDTO('/image.jpg')]])]));
+
 /** @var list<array{label: string, result: SeoCompanionValidationResultDTO, code: string, severity: string, field: string|null, evidenceState: string|null, scope: string, entryIndex: int|null, itemIndex: int|null}> $contractCases */
 $contractCases = [
+    ['label' => 'contract Image loc missing', 'result' => $badImageLocs, 'code' => 'google_image_loc_missing', 'severity' => 'warning', 'field' => 'loc', 'evidenceState' => null, 'scope' => 'sitemap_image', 'entryIndex' => 0, 'itemIndex' => 0],
+    ['label' => 'contract Image loc invalid URL', 'result' => $badImageLocs, 'code' => 'google_image_loc_invalid_url', 'severity' => 'warning', 'field' => 'loc', 'evidenceState' => null, 'scope' => 'sitemap_image', 'entryIndex' => 0, 'itemIndex' => 1],
     ['label' => 'contract URL count boundary', 'result' => $protocol->validate(stack4UrlDocument(array_fill(0, 50001, $validUrl))), 'code' => 'sitemap_url_count_exceeds_limit', 'severity' => 'error', 'field' => 'urlset', 'evidenceState' => null, 'scope' => 'sitemap_document', 'entryIndex' => null, 'itemIndex' => null],
     ['label' => 'contract Index count boundary', 'result' => $protocol->validate(stack4IndexDocument(array_fill(0, 50001, new SitemapIndexEntryValidationInputDTO('https://example.com/child.xml')))), 'code' => 'sitemap_index_count_exceeds_limit', 'severity' => 'error', 'field' => 'sitemapindex', 'evidenceState' => null, 'scope' => 'sitemap_document', 'entryIndex' => null, 'itemIndex' => null],
     ['label' => 'contract document size boundary', 'result' => $protocol->validate(stack4UrlDocument([], size: 52428801)), 'code' => 'sitemap_document_size_exceeds_boundary', 'severity' => 'error', 'field' => null, 'evidenceState' => null, 'scope' => 'sitemap_document', 'entryIndex' => null, 'itemIndex' => null],

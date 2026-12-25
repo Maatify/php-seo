@@ -238,6 +238,8 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
             'google_sitemap_host_context' => self::evidence('provider', 'google', null, ['verified_host' => 'info', 'unverified_host' => 'warning', 'unknown' => 'info'], $sitemapDocument),
 
             'google_image_count_exceeds_limit' => self::ordinary('warning', 'provider', 'google', ['image'], $sitemapUrl),
+            'google_image_loc_missing' => self::ordinary('warning', 'provider', 'google', ['loc'], $sitemapImage),
+            'google_image_loc_invalid_url' => self::ordinary('warning', 'provider', 'google', ['loc'], $sitemapImage),
             'google_image_cross_domain_verification' => self::evidence('provider', 'google', ['image'], ['verified' => 'info', 'unverified' => 'warning', 'unknown' => 'info'], $sitemapImage),
             'google_image_crawlability_context' => self::evidence('provider', 'google', ['image'], ['accessible' => 'info', 'inaccessible' => 'warning', 'unknown' => 'info'], $sitemapImage),
 
