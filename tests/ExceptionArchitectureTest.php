@@ -13,10 +13,13 @@ use Maatify\Exceptions\Exception\NotFound\ResourceNotFoundMaatifyException;
 use Maatify\Exceptions\Exception\System\SystemMaatifyException;
 use Maatify\Exceptions\Exception\Validation\InvalidArgumentMaatifyException;
 use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
+use Maatify\Seo\Exception\SeoConfigurationException;
 use Maatify\Seo\Exception\SeoConflictException;
 use Maatify\Seo\Exception\SeoExceptionInterface;
+use Maatify\Seo\Factory\SeoBindings;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Exception\SeoNotFoundException;
+use Maatify\Seo\Redirect\Repository\Pdo\PdoRedirectRepository;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleException;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleInvalidRequestException;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleMalformedResponseException;
@@ -232,6 +235,22 @@ foreach ([SearchConsoleTransportException::class, MerchantCenterTransportExcepti
     }
     foreach (['text', ['status' => 'account 12345', 'errors' => [['reason' => 'user@example.com']]], ['status' => 7, 'errors' => 'x']] as $unusable) {
         testExceptionArchitectureTestAssertSameValue(['provider_http_status' => 400], $transportException::forHttpStatus(400, ['error' => $unusable])->getMeta(), "{$transportException} meta ignores unusable error values");
+    }
+}
+
+foreach ([
+    'Missing SEO binding dependency [PDO].' => [],
+    'SEO binding dependency [PDO] has an invalid instance type.' => [PDO::class => new stdClass()],
+] as $expectedMessage => $services) {
+    try {
+        SeoBindings::all()[PdoRedirectRepository::class]($services);
+        throw new RuntimeException('Expected a configuration exception.');
+    } catch (SeoConfigurationException $configurationException) {
+        assertSeoMarker($configurationException, 'Bindings configuration error');
+        assertIsInstanceOfClass(SystemMaatifyException::class, $configurationException, 'Bindings configuration error uses the shared system parent');
+        assertTaxonomy($configurationException, ErrorCodeEnum::MAATIFY_ERROR, ErrorCategoryEnum::SYSTEM, 500, false, 'Bindings configuration error');
+        testExceptionArchitectureTestAssertSameValue(5001, $configurationException->getCode(), 'Bindings configuration error code');
+        testExceptionArchitectureTestAssertSameValue($expectedMessage, $configurationException->getMessage(), 'Bindings configuration error message');
     }
 }
 

@@ -82,7 +82,7 @@ The inventory below is organized by capability and namespace. It lists intended 
 
 - **Maatify\Seo\Factory**: SeoBindings.
 - **Maatify\Seo\Contract**: HostEntityProviderInterface, HostSearchContextInterface, HostUrlGeneratorInterface.
-- **Maatify\Seo\Exception**: SeoExceptionInterface, SeoInvalidArgumentException, SeoNotFoundException, SeoConflictException, SeoCodeAlreadyExistsException, SeoErrorCode.
+- **Maatify\Seo\Exception**: SeoExceptionInterface, SeoInvalidArgumentException, SeoNotFoundException, SeoConflictException, SeoCodeAlreadyExistsException, SeoConfigurationException, SeoErrorCode.
 
 SeoExceptionInterface extends Throwable. Package exceptions use maatify/exceptions while preserving the existing numeric SEO PHP exception codes through normal getCode() behavior where a numeric SEO code is defined.
 
@@ -93,6 +93,7 @@ The core taxonomy is:
 | Invalid argument | INVALID_ARGUMENT | VALIDATION | 400 | yes |
 | Not found | RESOURCE_NOT_FOUND | NOT_FOUND | 404 | yes |
 | Conflict / code already exists | CONFLICT | CONFLICT | 409 | yes |
+| Configuration | MAATIFY_ERROR | SYSTEM | 500 | no |
 
 Search Console and Merchant Center exceptions have separate catchable family bases:
 

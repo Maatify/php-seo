@@ -371,6 +371,7 @@ Host frameworks (like Laravel or Slim middleware) can hook the payload to valida
 While the SEO library provides a `SeoBindings.php` file mapping interfaces to factories, it **does not require** a specific DI container like PHP-DI or Laravel's container.
 
 - **Host App Registration:** Your host application can take the definitions in `SeoBindings.php` and register them into its own DI container.
+- **Missing Entries:** A definition throws `SeoConfigurationException` (classification `500`, not safe to show to users) when a dependency is missing or has the wrong type.
 - **Plain PHP Constructors:** Every class in the library can be instantiated via plain PHP `new` using standard constructor injection.
 - Do not introduce framework-specific container interfaces (like `Illuminate\Contracts\Container\Container`) into the SEO library code.
 
