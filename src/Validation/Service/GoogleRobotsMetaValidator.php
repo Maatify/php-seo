@@ -12,28 +12,57 @@ use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 
 final class GoogleRobotsMetaValidator
 {
+    private const KNOWN_RULES = ['all', 'index', 'noindex', 'follow', 'nofollow', 'none', 'nosnippet', 'indexifembedded', 'notranslate', 'noimageindex'];
+    private const UNUSED_RULES = ['noarchive', 'nocache', 'nositelinkssearchbox'];
+
     public function validate(
         RobotsMetaValidationInputDTO $input,
         ?SeoValidationContextDTO $context = null,
     ): SeoCompanionValidationResultDTO {
         $diagnostics = [];
-        $hasNoIndex = false;
+        $rules = [];
         $unavailableAfterValues = [];
 
         foreach ($input->directives as $directive) {
             $trimmedDirective = trim($directive);
-            $normalized = strtolower($trimmedDirective);
-            if ($normalized === 'noindex') {
-                $hasNoIndex = true;
+            if ($trimmedDirective === '') {
                 continue;
             }
 
-            $separator = strpos($normalized, ':');
-            if ($separator === false || substr($normalized, 0, $separator) !== 'unavailable_after') {
+            $parts = explode(':', $trimmedDirective, 2);
+            $name = strtolower(trim($parts[0]));
+            $value = trim($parts[1] ?? '');
+            if ($name === 'unavailable_after') {
+                $unavailableAfterValues[] = $value;
                 continue;
             }
 
-            $unavailableAfterValues[] = substr($trimmedDirective, $separator + 1);
+            $isValidValue = match ($name) {
+                'max-snippet', 'max-video-preview' => preg_match('/\A(?:-1|\d+)\z/', $value) === 1,
+                'max-image-preview' => in_array(strtolower($value), ['none', 'standard', 'large'], true),
+                default => null,
+            };
+            if ($isValidValue === false) {
+                $diagnostics[] = self::diagnostic('robots_meta_invalid_value', 'warning', "The value of {$name} is missing or is not one that Google accepts.");
+            }
+            if ($isValidValue !== null) {
+                continue;
+            }
+
+            $rule = strtolower($trimmedDirective);
+            if (in_array($rule, self::UNUSED_RULES, true)) {
+                $diagnostics[] = self::diagnostic('robots_meta_rule_unused_by_google', 'info', "Google does not use the {$rule} rule.");
+            } elseif (in_array($rule, self::KNOWN_RULES, true)) {
+                $rules[$rule] = true;
+            } else {
+                $diagnostics[] = self::diagnostic('robots_meta_unknown_rule', 'warning', 'Google does not document this rule. Each directive in the input must hold one rule.');
+            }
+        }
+
+        $hasNoIndex = isset($rules['noindex']) || isset($rules['none']);
+        $hasNoFollow = isset($rules['nofollow']) || isset($rules['none']);
+        if (($hasNoIndex && (isset($rules['index']) || isset($rules['all']))) || ($hasNoFollow && (isset($rules['follow']) || isset($rules['all'])))) {
+            $diagnostics[] = self::diagnostic('robots_meta_conflicting_rules', 'warning', 'The rules conflict, and Google applies the more restrictive one.');
         }
 
         foreach ($input->directives as $directive) {
@@ -41,29 +70,13 @@ final class GoogleRobotsMetaValidator
                 continue;
             }
 
-            $diagnostics[] = new SeoCompanionDiagnosticDTO(
-                code: 'robots_meta_indexifembedded_without_noindex',
-                severity: 'warning',
-                message: 'indexifembedded is present without noindex.',
-                field: 'meta',
-                origin: 'provider',
-                profile: 'google',
-                target: new SeoDiagnosticTargetDTO('robots_meta'),
-            );
+            $diagnostics[] = self::diagnostic('robots_meta_indexifembedded_without_noindex', 'warning', 'indexifembedded is present without noindex.');
         }
 
         $evidenceState = self::recognizabilityEvidence($context);
         foreach ($unavailableAfterValues as $value) {
-            if (trim($value) === '') {
-                $diagnostics[] = new SeoCompanionDiagnosticDTO(
-                    code: 'robots_meta_unavailable_after_missing',
-                    severity: 'warning',
-                    message: 'unavailable_after requires a non-empty value.',
-                    field: 'meta',
-                    origin: 'provider',
-                    profile: 'google',
-                    target: new SeoDiagnosticTargetDTO('robots_meta'),
-                );
+            if ($value === '') {
+                $diagnostics[] = self::diagnostic('robots_meta_unavailable_after_missing', 'warning', 'unavailable_after requires a non-empty value.');
                 continue;
             }
 
@@ -80,6 +93,19 @@ final class GoogleRobotsMetaValidator
         }
 
         return new SeoCompanionValidationResultDTO(diagnostics: $diagnostics);
+    }
+
+    private static function diagnostic(string $code, string $severity, string $message): SeoCompanionDiagnosticDTO
+    {
+        return new SeoCompanionDiagnosticDTO(
+            code: $code,
+            severity: $severity,
+            message: $message,
+            field: 'meta',
+            origin: 'provider',
+            profile: 'google',
+            target: new SeoDiagnosticTargetDTO('robots_meta'),
+        );
     }
 
     private static function recognizabilityEvidence(?SeoValidationContextDTO $context): string

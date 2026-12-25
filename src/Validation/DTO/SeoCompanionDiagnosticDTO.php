@@ -214,6 +214,10 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
             'robots_rfc9309_path_pattern_invalid' => self::ordinary('error', 'protocol', 'rfc9309', ['path'], $robotsRule),
             'robots_rfc9309_control_character_invalid' => self::ordinary('error', 'protocol', 'rfc9309', ['user_agent', 'path'], $robotsRule),
             'robots_meta_indexifembedded_without_noindex' => self::ordinary('warning', 'provider', 'google', ['meta'], $robotsMeta),
+            'robots_meta_unknown_rule' => self::ordinary('warning', 'provider', 'google', ['meta'], $robotsMeta),
+            'robots_meta_invalid_value' => self::ordinary('warning', 'provider', 'google', ['meta'], $robotsMeta),
+            'robots_meta_conflicting_rules' => self::ordinary('warning', 'provider', 'google', ['meta'], $robotsMeta),
+            'robots_meta_rule_unused_by_google' => self::ordinary('info', 'provider', 'google', ['meta'], $robotsMeta),
             'robots_meta_unavailable_after_missing' => self::ordinary('warning', 'provider', 'google', ['meta'], $robotsMeta),
             'robots_meta_unavailable_after_recognizability' => self::evidence('provider', 'google', ['meta'], ['recognized' => 'info', 'unrecognized' => 'warning', 'unknown' => 'info'], $robotsMeta),
 
