@@ -128,7 +128,6 @@ $idReferenceWithoutType = SeoMetaValidator::validate(validMeta13P([
 assertFalseValue13P('@id node reference without type is invalid', $idReferenceWithoutType->isValid);
 assertIssue13P('@id node reference requires type', $idReferenceWithoutType, 'json_ld_missing_type', 'jsonLd.@type');
 
-
 assertNoStructuralIssues13P('nested references and value objects need no type', SeoMetaValidator::validate(validMeta13P([
     '@context' => 'https://schema.org',
     '@type' => 'Product',
@@ -228,6 +227,42 @@ $graphNestedMissingType = SeoMetaValidator::validate(validMeta13P([
 ]));
 assertFalseValue13P('graph nested node without type is invalid', $graphNestedMissingType->isValid);
 assertIssue13P('graph nested node keeps deterministic field path', $graphNestedMissingType, 'json_ld_missing_type', 'jsonLd.@graph.0.offers.seller.@type');
+
+// The structure of Google's published multi-page product variant example.
+assertNoStructuralIssues13P('product variants that reference each other', SeoMetaValidator::validate(validMeta13P([
+    [
+        '@context' => 'https://schema.org/',
+        '@type' => 'ProductGroup',
+        '@id' => '#coat_parent',
+        'productGroupID' => '44E01',
+        'variesBy' => ['https://schema.org/size', 'https://schema.org/color'],
+        'hasVariant' => [
+            [
+                '@type' => 'Product',
+                'sku' => '44E01-M11000',
+                'offers' => ['@type' => 'Offer', 'price' => 39.99, 'priceCurrency' => 'USD', 'shippingDetails' => ['@id' => '#shipping_policy'], 'hasMerchantReturnPolicy' => ['@id' => '#return_policy']],
+            ],
+            ['@id' => '#large_coat'],
+        ],
+    ],
+    ['@context' => 'https://schema.org/', '@type' => 'Product', '@id' => '#large_coat', 'isVariantOf' => ['@id' => '#coat_parent']],
+    ['@context' => 'https://schema.org/', '@type' => 'OfferShippingDetails', '@id' => '#shipping_policy'],
+])));
+assertNoStructuralIssues13P('typed list entry may hold an empty graph', SeoMetaValidator::validate(validMeta13P([
+    ['@type' => 'Dataset', '@id' => '#g', '@graph' => []],
+])));
+$typedGraphEntry = SeoMetaValidator::validate(validMeta13P([
+    ['@type' => 'Product', 'offers' => ['@type' => 'Person'], 'brand' => ['name' => 'x'], '@graph' => [['@type' => 'Thing']]],
+]));
+assertIssue13P('typed list entry with a graph keeps its relationship checks', $typedGraphEntry, 'json_ld_invalid_relationship', 'jsonLd.0.offers');
+assertIssue13P('typed list entry with a graph keeps its nested checks', $typedGraphEntry, 'json_ld_missing_type', 'jsonLd.0.brand.@type');
+foreach ([
+    'json_ld_invalid_property' => ['@type' => 'Product', 'name' => ['@value' => 'x', '@type' => 'Person', 'foo' => 1]],
+    'json_ld_invalid_type' => ['@type' => 'Product', 'name' => ['@value' => 'x', '@type' => 42]],
+] as $code => $node) {
+    assertIssue13P('malformed value object still reports ' . $code, SeoMetaValidator::validate(validMeta13P($node)), $code);
+}
+assertIssue13P('value object is not an entity', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'offers' => ['@value' => 'x']])), 'json_ld_invalid_property', 'jsonLd.offers');
 
 assertNoStructuralIssues13P('graph document inside a list', SeoMetaValidator::validate(validMeta13P([
     ['@context' => 'https://schema.org', '@graph' => [['@type' => 'Product', 'name' => 'Listed graph']]],
