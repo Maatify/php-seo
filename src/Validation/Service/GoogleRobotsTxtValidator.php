@@ -44,8 +44,40 @@ final class GoogleRobotsTxtValidator
             );
         }
 
+        $hasUserAgent = false;
         foreach (RobotsTxtParser::parse($input->content) as $record) {
+            // Crawl-delay is a real field that Google does not use, so it is not a mistake to report.
+            if (!in_array($record['name'], ['user-agent', 'allow', 'disallow', 'sitemap', 'crawl-delay'], true)) {
+                $diagnostics[] = new SeoCompanionDiagnosticDTO(
+                    code: 'robots_google_line_unknown',
+                    severity: 'warning',
+                    message: 'The line is not a user-agent, allow, disallow, or sitemap line, which are the fields that Google supports.',
+                    field: 'line',
+                    origin: 'provider',
+                    profile: 'google',
+                    target: new SeoDiagnosticTargetDTO('robots_rule', line: $record['line']),
+                );
+                continue;
+            }
+
+            if ($record['name'] === 'user-agent') {
+                $hasUserAgent = true;
+                continue;
+            }
+
             if ($record['name'] === 'allow' || $record['name'] === 'disallow') {
+                if (!$hasUserAgent) {
+                    $diagnostics[] = new SeoCompanionDiagnosticDTO(
+                        code: 'robots_google_rule_before_user_agent',
+                        severity: 'warning',
+                        message: 'The rule comes before the first user-agent line, so it applies to no crawler.',
+                        field: 'user_agent',
+                        origin: 'provider',
+                        profile: 'google',
+                        target: new SeoDiagnosticTargetDTO('robots_rule', line: $record['line']),
+                    );
+                }
+
                 if ($record['value'] !== '' && !str_starts_with($record['value'], '/')) {
                     $diagnostics[] = new SeoCompanionDiagnosticDTO(
                         code: 'robots_google_present_path_leading_slash',
