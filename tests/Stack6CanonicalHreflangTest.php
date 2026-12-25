@@ -176,6 +176,9 @@ stack6AssertSame(
     $canonicalValidator->validate('/page', new SeoValidationContextDTO(['unknown.stack6' => 'ignored']))->toArray(),
 );
 
+stack6AssertSame('absolute canonical with a fragment', ['canonical_fragment_provider_best_practice'], stack6Codes($canonicalValidator->validate('https://example.com/page#part')));
+stack6AssertSame('relative canonical with a fragment', ['canonical_relative_provider_best_practice', 'canonical_fragment_provider_best_practice'], stack6Codes($canonicalValidator->validate('/page#part')));
+
 $relativeBuilder = (new CanonicalUrlBuilder())->setPath('/relative/path')->setQueryParams(['q' => 'a b']);
 stack6AssertSame('relative builder output remains unchanged', '/relative/path?q=a%20b', $relativeBuilder->build());
 stack6AssertSame('relative builder HTML remains unchanged', '<link rel="canonical" href="/relative/path?q=a%20b">', $relativeBuilder->toHtml());
