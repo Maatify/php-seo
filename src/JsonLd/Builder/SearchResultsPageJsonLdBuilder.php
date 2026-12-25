@@ -10,12 +10,15 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
 {
     use HasTypedValueNormalization;
 
+    /** @var list<array<string, mixed>>|null */
+    private ?array $results = null;
+    private ?string $query = null;
+
     public function __construct()
     {
         parent::__construct([
             '@context' => 'https://schema.org',
             '@type' => 'SearchResultsPage',
-            'itemListElement' => [],
         ]);
     }
 
@@ -65,30 +68,51 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('mainEntity', $this->normalizeTypedValues($mainEntity, 'Thing'));
     }
 
+    /** Adds a `SearchAction` with this query to the page's `mainEntity`. */
     public function setQuery(string $query): static
     {
-        return $this->set('query', $query);
+        $this->query = $query;
+
+        return $this->setSearchEntities();
     }
 
-    /** @param array<int, string|array<string, mixed>> $items */
+    /**
+     * Adds an `ItemList` with these results to the page's `mainEntity`.
+     *
+     * @param array<int, string|array<string, mixed>> $items
+     */
     public function setItemListElement(array $items): static
     {
         $normalized = [];
         foreach (array_values($items) as $item) {
             $normalized[] = $this->normalizeResult($item, count($normalized) + 1);
         }
-        return $this->set('itemListElement', $normalized);
+        $this->results = $normalized;
+
+        return $this->setSearchEntities();
     }
 
     /** @param string|array<string, mixed> $item */
     public function addResult(string|array $item, ?string $name = null): static
     {
-        $items = $this->get('itemListElement');
-        $normalized = is_array($items) ? array_values(array_filter($items, 'is_array')) : [];
-        $normalized[] = $this->normalizeResult($item, count($normalized) + 1, $name);
-        return $this->set('itemListElement', $normalized);
+        $this->results[] = $this->normalizeResult($item, count($this->results ?? []) + 1, $name);
+
+        return $this->setSearchEntities();
     }
 
+    /** `SearchResultsPage` has no `query` or `itemListElement`, so both go under `mainEntity` with their own types. */
+    private function setSearchEntities(): static
+    {
+        $entities = [];
+        if ($this->results !== null) {
+            $entities[] = ['@type' => 'ItemList', 'itemListElement' => $this->results];
+        }
+        if ($this->query !== null) {
+            $entities[] = ['@type' => 'SearchAction', 'query' => $this->query];
+        }
+
+        return $this->set('mainEntity', count($entities) === 1 ? $entities[0] : $entities);
+    }
 
     /**
      * @param string|array<string, mixed> $item

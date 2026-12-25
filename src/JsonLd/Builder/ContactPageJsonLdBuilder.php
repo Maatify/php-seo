@@ -64,11 +64,15 @@ final class ContactPageJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('mainEntity', $this->normalizeTypedValues($mainEntity, 'Thing'));
     }
 
-
-    /** @param string|array<string, mixed>|list<mixed> $contactPoint */
+    /**
+     * Sets the contact points as the page's `mainEntity`, because `ContactPage` has no `contactPoint`.
+     * It replaces an earlier setMainEntity() value.
+     *
+     * @param string|array<string, mixed>|list<mixed> $contactPoint
+     */
     public function setContactPoint(string|array $contactPoint): static
     {
-        return $this->set('contactPoint', $this->normalizeTypedValues($contactPoint, 'ContactPoint', 'contactType'));
+        return $this->set('mainEntity', $this->normalizeTypedValues($contactPoint, 'ContactPoint', 'contactType'));
     }
 
 }
