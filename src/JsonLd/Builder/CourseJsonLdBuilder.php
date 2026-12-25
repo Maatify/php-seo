@@ -26,10 +26,10 @@ final class CourseJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed> $provider */
+    /** @param string|array<string, mixed>|list<mixed> $provider */
     public function setProvider(string|array $provider): static
     {
-        return $this->set('provider', $this->normalizeTypedValue($provider, 'Organization', 'name'));
+        return $this->set('provider', $this->normalizeTypedValues($provider, 'Organization'));
     }
     public function setCourseCode(string $courseCode): static
     {
@@ -39,10 +39,10 @@ final class CourseJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('educationalCredentialAwarded', $credential);
     }
-    /** @param array<string, mixed> $courseInstance */
+    /** @param array<string, mixed>|list<mixed> $courseInstance */
     public function setHasCourseInstance(array $courseInstance): static
     {
-        return $this->set('hasCourseInstance', $this->defaultTypedValue($courseInstance, 'CourseInstance'));
+        return $this->set('hasCourseInstance', $this->normalizeTypedValues($courseInstance, 'CourseInstance'));
     }
     /** @param array<string, mixed> $courseInstance */
     public function addCourseInstance(array $courseInstance): static
@@ -59,9 +59,9 @@ final class CourseJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('offers', $offers);
     }
-    /** @param array<string, mixed> $aggregateRating */
+    /** @param array<string, mixed>|list<mixed> $aggregateRating */
     public function setAggregateRating(array $aggregateRating): static
     {
-        return $this->set('aggregateRating', $this->defaultTypedValue($aggregateRating, 'AggregateRating'));
+        return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
 }

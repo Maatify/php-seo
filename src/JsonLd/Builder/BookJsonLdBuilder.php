@@ -35,15 +35,15 @@ final class BookJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed> $author */
+    /** @param string|array<string, mixed>|list<mixed> $author */
     public function setAuthor(string|array $author): static
     {
-        return $this->set('author', $this->normalizeTypedValue($author, 'Person', 'name'));
+        return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
     }
-    /** @param string|array<string, mixed> $publisher */
+    /** @param string|array<string, mixed>|list<mixed> $publisher */
     public function setPublisher(string|array $publisher): static
     {
-        return $this->set('publisher', $this->normalizeTypedValue($publisher, 'Organization', 'name'));
+        return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
     public function setIsbn(string $isbn): static
     {
@@ -65,10 +65,10 @@ final class BookJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('inLanguage', $inLanguage);
     }
-    /** @param array<string, mixed> $aggregateRating */
+    /** @param array<string, mixed>|list<mixed> $aggregateRating */
     public function setAggregateRating(array $aggregateRating): static
     {
-        return $this->set('aggregateRating', $this->defaultTypedValue($aggregateRating, 'AggregateRating'));
+        return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
     /** @param array<string, mixed>|list<array<string, mixed>> $offers */
     public function setOffers(array $offers): static

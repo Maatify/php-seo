@@ -30,15 +30,15 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed> $creator */
+    /** @param string|array<string, mixed>|list<mixed> $creator */
     public function setCreator(string|array $creator): static
     {
-        return $this->set('creator', $this->normalizeTypedValue($creator, 'Person', 'name'));
+        return $this->set('creator', $this->normalizeTypedValues($creator, 'Person'));
     }
-    /** @param string|array<string, mixed> $publisher */
+    /** @param string|array<string, mixed>|list<mixed> $publisher */
     public function setPublisher(string|array $publisher): static
     {
-        return $this->set('publisher', $this->normalizeTypedValue($publisher, 'Organization', 'name'));
+        return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
     public function setDatePublished(string $datePublished): static
     {
@@ -65,7 +65,7 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
             /** @var array<string, mixed> $distributionObject */
             $distributionObject = $distribution;
 
-            return $this->set('distribution', $this->defaultTypedValue($distributionObject, 'DataDownload'));
+            return $this->set('distribution', $this->normalizeTypedValues($distributionObject, 'DataDownload'));
         }
 
         /** @var list<array<string, mixed>> $distributionList */
@@ -83,10 +83,10 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->appendValue('distribution', $this->normalizeDistribution($distribution));
     }
-    /** @param string|array<string, mixed> $spatialCoverage */
+    /** @param string|array<string, mixed>|list<mixed> $spatialCoverage */
     public function setSpatialCoverage(string|array $spatialCoverage): static
     {
-        return $this->set('spatialCoverage', $this->normalizeTypedValue($spatialCoverage, 'Place', 'name'));
+        return $this->set('spatialCoverage', $this->normalizeTypedValues($spatialCoverage, 'Place'));
     }
     public function setTemporalCoverage(string $temporalCoverage): static
     {

@@ -35,10 +35,10 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed> $director */
+    /** @param string|array<string, mixed>|list<mixed> $director */
     public function setDirector(string|array $director): static
     {
-        return $this->set('director', $this->normalizeTypedValue($director, 'Person', 'name'));
+        return $this->set('director', $this->normalizeTypedValues($director, 'Person'));
     }
     /** @param array<int, string|array<string, mixed>> $actors */
     public function setActors(array $actors): static
@@ -56,10 +56,10 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->appendValue('actor', $this->normalizePerson($actor));
     }
-    /** @param string|array<string, mixed> $productionCompany */
+    /** @param string|array<string, mixed>|list<mixed> $productionCompany */
     public function setProductionCompany(string|array $productionCompany): static
     {
-        return $this->set('productionCompany', $this->normalizeTypedValue($productionCompany, 'Organization', 'name'));
+        return $this->set('productionCompany', $this->normalizeTypedValues($productionCompany, 'Organization'));
     }
     public function setDatePublished(string $datePublished): static
     {
@@ -74,10 +74,10 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('genre', $genre);
     }
-    /** @param array<string, mixed> $aggregateRating */
+    /** @param array<string, mixed>|list<mixed> $aggregateRating */
     public function setAggregateRating(array $aggregateRating): static
     {
-        return $this->set('aggregateRating', $this->defaultTypedValue($aggregateRating, 'AggregateRating'));
+        return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
 
     /**

@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class OfferJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -49,15 +53,9 @@ final class OfferJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('itemCondition', $itemCondition);
     }
 
-    /** @param string|array<string, mixed>|JsonLdBuilderInterface $seller */
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $seller */
     public function setSeller(string|array|JsonLdBuilderInterface $seller): static
     {
-        if (is_string($seller)) {
-            $seller = ['@type' => 'Organization', 'name' => $seller];
-        } elseif (is_array($seller) && !isset($seller['@type'])) {
-            $seller['@type'] = 'Organization';
-        }
-
-        return $this->set('seller', $seller);
+        return $this->set('seller', $seller instanceof JsonLdBuilderInterface ? $seller : $this->normalizeTypedValues($seller, 'Organization'));
     }
 }

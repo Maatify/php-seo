@@ -14,6 +14,7 @@ use RuntimeException;
 require_once __DIR__ . '/../src/JsonLd/Builder/JsonLdBuilderInterface.php';
 require_once __DIR__ . '/../src/JsonLd/Builder/JsonLdBuilderTrait.php';
 require_once __DIR__ . '/../src/JsonLd/Builder/AbstractJsonLdBuilder.php';
+require_once __DIR__ . '/../src/JsonLd/Builder/Concerns/HasTypedValueNormalization.php';
 require_once __DIR__ . '/../src/JsonLd/Builder/ReviewJsonLdBuilder.php';
 require_once __DIR__ . '/../src/JsonLd/Builder/AggregateRatingJsonLdBuilder.php';
 require_once __DIR__ . '/../src/JsonLd/Builder/OfferJsonLdBuilder.php';

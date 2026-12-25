@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -40,19 +44,10 @@ final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('jobTitle', $jobTitle);
     }
 
-    /** @param string|array<string, mixed> $worksFor */
+    /** @param string|array<string, mixed>|list<mixed> $worksFor */
     public function setWorksFor(string|array $worksFor): static
     {
-        if (is_string($worksFor)) {
-            $worksFor = [
-                '@type' => 'Organization',
-                'name' => $worksFor,
-            ];
-        } elseif (!isset($worksFor['@type'])) {
-            $worksFor['@type'] = 'Organization';
-        }
-
-        return $this->set('worksFor', $worksFor);
+        return $this->set('worksFor', $this->normalizeTypedValues($worksFor, 'Organization'));
     }
 
     /** @param array<int, string> $sameAs */
@@ -85,14 +80,10 @@ final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('telephone', $telephone);
     }
 
-    /** @param array<string, mixed> $address */
+    /** @param array<string, mixed>|list<mixed> $address */
     public function setAddress(array $address): static
     {
-        if (!isset($address['@type'])) {
-            $address['@type'] = 'PostalAddress';
-        }
-
-        return $this->set('address', $address);
+        return $this->set('address', $this->normalizeTypedValues($address, 'PostalAddress'));
     }
 
     public function setPostalAddress(

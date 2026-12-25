@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class AudioObjectJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -46,31 +50,14 @@ final class AudioObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('encodingFormat', $encodingFormat);
     }
-    /** @param string|array<string, mixed> $creator */
+    /** @param string|array<string, mixed>|list<mixed> $creator */
     public function setCreator(string|array $creator): static
     {
-        return $this->set('creator', $this->normalizeTypedValue($creator, 'Person'));
+        return $this->set('creator', $this->normalizeTypedValues($creator, 'Person'));
     }
-    /** @param string|array<string, mixed> $publisher */
+    /** @param string|array<string, mixed>|list<mixed> $publisher */
     public function setPublisher(string|array $publisher): static
     {
-        return $this->set('publisher', $this->normalizeTypedValue($publisher, 'Organization'));
-    }
-
-    /**
-     * @param string|array<string, mixed> $value
-     * @return array<string, mixed>
-     */
-    private function normalizeTypedValue(string|array $value, string $type): array
-    {
-        if (is_string($value)) {
-            return ['@type' => $type, 'name' => $value];
-        }
-
-        if (!isset($value['@type'])) {
-            $value['@type'] = $type;
-        }
-
-        return $value;
+        return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
 }
