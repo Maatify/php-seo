@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\JsonLd\DTO\GenericSchemaDTO;
+use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\JsonLd\Service\SchemaGeneratorService;
 use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
 use Maatify\Seo\Validation\Service\SeoMetaValidator;
@@ -190,6 +191,22 @@ if (!is_array($generatedNodes) || !isset($generatedNodes[0]) || !is_array($gener
 assertSameValue13P('generated graph preserves node order', ['Product', 'Article'], array_column($generatedNodes, '@type'));
 assertFalseValue13P('generated graph nodes omit nested contexts', array_key_exists('@context', $generatedNodes[0]));
 assertNoStructuralIssues13P('SchemaGeneratorService graph output is valid', SeoMetaValidator::validate(validMeta13P($generatedGraph)));
+
+$customContext = ['https://schema.org', ['ex' => 'https://example.com/ns#']];
+$mixedContexts = $generator->generateGraph([
+    new JsonLdSchemaDTO(['@context' => $customContext, '@type' => 'Product', 'ex:grade' => 'A']),
+    new JsonLdSchemaDTO(['@context' => 'http://schema.org/', '@type' => 'Article']),
+    new JsonLdSchemaDTO(['@type' => 'Person']),
+])->jsonSerialize();
+assertSameValue13P('graph keeps a custom node context and drops the plain Schema.org one', [
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        ['@context' => $customContext, '@type' => 'Product', 'ex:grade' => 'A'],
+        ['@type' => 'Article'],
+        ['@type' => 'Person'],
+    ],
+], $mixedContexts);
+assertNoStructuralIssues13P('graph with a custom node context is valid', SeoMetaValidator::validate(validMeta13P($mixedContexts)));
 
 $graphInput = [
     '@context' => 'https://schema.org',

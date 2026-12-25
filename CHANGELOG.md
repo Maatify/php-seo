@@ -52,6 +52,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** Sitemap dates with a time zone offset above `14:00`, such as `+23:59`, are now rejected in `lastmod`, video dates, and the sitemap validators, because the Sitemaps XML schema rejects them.
 - **Added:** `SeoValidationContextDTO` accepts the evidence `google_news.reference_time`. `GoogleNewsSitemapValidator` compares each publication date with it to report articles older than two days. Without it, the age stays `unknown`.
 - **Changed (breaking):** `ReviewJsonLdBuilder::setItemReviewed()` now writes a string as a `Thing` with that name, because Schema.org expects an object. It previously wrote the plain text.
+- **Changed (breaking):** `SchemaGeneratorService::generateGraph()`, which `SeoPageRenderService` uses for several schemas, now keeps a custom `@context`, such as one with prefixes, on its node. It previously removed it, so the prefixes had no definition. The plain Schema.org context is still written once.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
