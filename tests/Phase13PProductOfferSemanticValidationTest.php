@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
 use Maatify\Seo\Validation\Service\SeoMetaValidator;
@@ -225,7 +226,7 @@ $productInvalidCases = [
     'mpn' => 123,
     'brand' => ['@type' => 'Thing'],
     'image' => '',
-    'category' => ['@type' => 'Product'],
+    'category' => 123,
     'url' => '',
     'color' => 123,
     'size' => ['@type' => 'Thing'],
@@ -243,7 +244,7 @@ foreach ($productInvalidCases as $property => $value) {
         $property => $value,
     ]));
     assertFalseValue13PProductOffer('invalid Product property ' . $property . ' fails', $result->isValid);
-    assertIssue13PProductOffer('invalid Product property ' . $property . ' has deterministic path', $result, str_contains((string) $property, 'brand') || in_array($property, ['description', 'category', 'size', 'material', 'pattern', 'offers', 'aggregateRating', 'review', 'isVariantOf'], true) ? 'json_ld_invalid_relationship' : 'json_ld_invalid_property', 'jsonLd.' . $property);
+    assertIssue13PProductOffer('invalid Product property ' . $property . ' has deterministic path', $result, str_contains((string) $property, 'brand') || in_array($property, ['description', 'size', 'material', 'pattern', 'offers', 'aggregateRating', 'review', 'isVariantOf'], true) ? 'json_ld_invalid_relationship' : 'json_ld_invalid_property', 'jsonLd.' . $property);
 }
 
 $repeatedPropertyInvalid = SeoMetaValidator::validate(validMeta13PProductOffer([
@@ -270,6 +271,35 @@ foreach ($invalidOfferCases as $property => $value) {
     assertFalseValue13PProductOffer('invalid Offer property ' . $property . ' fails', $result->isValid);
     assertIssue13PProductOffer('invalid Offer property ' . $property . ' has deterministic path', $result, $property === 'price' ? 'json_ld_invalid_property' : 'json_ld_invalid_property', 'jsonLd.' . $property);
 }
+
+$subtypeCases = [
+    'Offer.seller' => ['Store', 'LocalBusiness', 'OnlineStore', 'https://schema.org/Corporation', ['CustomType', 'Store']],
+    'Product.brand' => ['Corporation'],
+    'Product.review' => ['CriticReview'],
+    'Product.category' => ['DefinedTerm', 'Product', 'Thing'],
+    'Product.material' => ['Car', 'ProductGroup'],
+    'ProductGroup.hasVariant' => ['Car', 'ProductModel'],
+    'ProductGroup.variesBy' => ['PropertyValue'],
+];
+foreach ($subtypeCases as $owner => $types) {
+    [$ownerType, $property] = explode('.', $owner);
+    foreach ($types as $type) {
+        assertSameValue13PProductOffer(
+            $owner . ' accepts ' . json_encode($type),
+            [],
+            SeoMetaValidator::validate(validMeta13PProductOffer(['@type' => $ownerType, $property => ['@type' => $type]]))->issues,
+        );
+    }
+}
+assertSameValue13PProductOffer(
+    'a store built by the package is a valid seller',
+    [],
+    SeoMetaValidator::validate(validMeta13PProductOffer(
+        (new OfferJsonLdBuilder())->setSeller(OrganizationJsonLdBuilder::store()->setName('Shop'))->toArray(),
+    ))->issues,
+);
+$unknownTypeForText = SeoMetaValidator::validate(validMeta13PProductOffer(['@type' => 'Product', 'sku' => ['@type' => 'CustomType']]));
+assertIssue13PProductOffer('text property still rejects an entity', $unknownTypeForText, 'json_ld_invalid_property', 'jsonLd.sku');
 
 $invalidSeller = SeoMetaValidator::validate(validMeta13PProductOffer([
     '@type' => 'Offer',

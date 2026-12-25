@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** Sitemap generation now throws `SeoInvalidArgumentException` for text that is not valid UTF-8 or contains characters forbidden in XML 1.0. Previously one such value produced an unreadable sitemap without an error.
 - **Fixed:** JSON-LD builder setters that apply a default `@type` now accept a list of values and type each item. Previously a list, such as several job locations or recipe authors, was merged into one malformed object.
 - **Fixed:** JSON-LD validation no longer reports `json_ld_missing_type` for nested `@id` references and `@value` objects, and accepts `@graph` with one node object or inside a top-level list.
+- **Fixed:** JSON-LD validation no longer reports `json_ld_invalid_relationship` for Schema.org subtypes and other types it does not know, such as `Store` as an offer's seller. `variesBy` accepts `PropertyValue`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
