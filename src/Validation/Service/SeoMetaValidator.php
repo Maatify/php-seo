@@ -108,7 +108,7 @@ final class SeoMetaValidator
     }
 
     /**
-     * @param array<string, mixed>|object $source
+     * @param array<array-key, mixed>|object $source
      * @param list<array-key> $names
      */
     private static function value(array|object $source, array $names): mixed
@@ -187,13 +187,13 @@ final class SeoMetaValidator
             $ogSource = $og;
             self::requireOpenGraphField($issues, $ogSource, 'og:title', ['og:title', 'title', 'openGraphTitle', 'open_graph_title']);
             self::requireOpenGraphField($issues, $ogSource, 'og:description', ['og:description', 'description', 'openGraphDescription', 'open_graph_description']);
-            self::requireOpenGraphField($issues, $ogSource, 'og:image', ['og:image', 'image', 'openGraphImage', 'open_graph_image']);
+            self::requireOpenGraphImage($issues, $ogSource, ['og:image', 'og:image:url', 'image', 'openGraphImage', 'open_graph_image']);
             return;
         }
 
         self::requireOpenGraphField($issues, $meta, 'og:title', ['openGraphTitle', 'open_graph_title']);
         self::requireOpenGraphField($issues, $meta, 'og:description', ['openGraphDescription', 'open_graph_description']);
-        self::requireOpenGraphField($issues, $meta, 'og:image', ['openGraphImage', 'open_graph_image']);
+        self::requireOpenGraphImage($issues, $meta, ['openGraphImage', 'open_graph_image']);
     }
 
     /**
@@ -233,6 +233,42 @@ final class SeoMetaValidator
         if ($value === null || $value === '') {
             $issues[] = self::issue('missing_' . str_replace(':', '_', $field), 'warning', $field . ' is recommended when OpenGraph data is provided.', $field);
         }
+    }
+
+    /**
+     * @param list<SeoValidationIssueDTO> $issues
+     * @param array<string, mixed>|object $source
+     * @param list<string> $fieldNames
+     */
+    private static function requireOpenGraphImage(array &$issues, array|object $source, array $fieldNames): void
+    {
+        foreach ($fieldNames as $fieldName) {
+            if (self::hasOpenGraphImage(self::value($source, [$fieldName]))) {
+                return;
+            }
+        }
+
+        $issues[] = self::issue('missing_og_image', 'warning', 'og:image is recommended when OpenGraph data is provided.', 'og:image');
+    }
+
+    /** An image is a URL, an object or array that holds its URL, or a list of them. */
+    private static function hasOpenGraphImage(mixed $image): bool
+    {
+        if (is_array($image) && array_is_list($image)) {
+            foreach ($image as $item) {
+                if (self::hasOpenGraphImage($item)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        if (is_array($image) || is_object($image)) {
+            $image = self::value($image, ['url', 'og:image', 'og:image:url']);
+        }
+
+        return !in_array(self::stringValue($image), [null, ''], true);
     }
 
     /**
