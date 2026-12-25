@@ -7,7 +7,6 @@ require_once __DIR__ . '/bootstrap.php';
 use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
 use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
 use Maatify\Seo\Sitemap\DTO\SitemapVideoDTO;
-use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 use Maatify\Seo\Validation\DTO\SitemapImageValidationInputDTO;
@@ -53,19 +52,6 @@ function stack4AssertThrows(string $label, callable $callback): void
     try {
         $callback();
     } catch (Throwable) {
-        return;
-    }
-
-    throw new RuntimeException("Assertion failed: {$label}: expected an exception.");
-}
-
-function stack4AssertThrowsClass(string $label, callable $callback, string $expectedClass): void
-{
-    try {
-        $callback();
-    } catch (Throwable $exception) {
-        stack4AssertSame($label . ' exception class', $expectedClass, $exception::class);
-
         return;
     }
 
@@ -255,11 +241,7 @@ foreach ([
 }
 
 $googleIndexDocument = stack4IndexDocument([]);
-stack4AssertThrowsClass(
-    'Google Sitemap rejects sitemapindex at validator start',
-    static fn(): SeoCompanionValidationResultDTO => $google->validate($googleIndexDocument),
-    SeoInvalidArgumentException::class,
-);
+stack4AssertSame('Google Sitemap accepts a sitemapindex', ['google_sitemap_host_context'], stack4Codes($google->validate($googleIndexDocument)));
 
 $lexical = 'https://مثال.com/مسار?q=1%20two';
 stack4AssertTrue('common profile accepts valid raw Unicode absolute URL', AbsoluteAuthorityUrlLexicalProfile::accepts($lexical, false));
@@ -1251,8 +1233,22 @@ foreach ([
 }
 $badImageLocs = $images->validate(stack4UrlDocument([stack4Url(options: ['images' => [new SitemapImageValidationInputDTO(), new SitemapImageValidationInputDTO('/image.jpg')]])]));
 
+foreach ([
+    ['https://example.com/folder/child.xml', false],
+    ['https://example.com/folder/deeper/child.xml', false],
+    ['https://example.com/child.xml', true],
+    ['https://example.com/foldered/child.xml', true],
+    ['https://other.example.com/child.xml', false],
+    ['/child.xml', false],
+] as [$indexChild, $isOutsideDirectory]) {
+    $indexDirectory = $google->validate(stack4IndexDocument([new SitemapIndexEntryValidationInputDTO($indexChild)], $location));
+    stack4AssertSame('Google Sitemap Index directory rule: ' . $indexChild, $isOutsideDirectory, in_array('google_sitemap_index_child_outside_directory', stack4Codes($indexDirectory), true));
+}
+$indexOutsideDirectory = $google->validate(stack4IndexDocument([new SitemapIndexEntryValidationInputDTO('https://example.com/child.xml')], $location));
+
 /** @var list<array{label: string, result: SeoCompanionValidationResultDTO, code: string, severity: string, field: string|null, evidenceState: string|null, scope: string, entryIndex: int|null, itemIndex: int|null}> $contractCases */
 $contractCases = [
+    ['label' => 'contract Google Index child directory', 'result' => $indexOutsideDirectory, 'code' => 'google_sitemap_index_child_outside_directory', 'severity' => 'warning', 'field' => 'sitemap', 'evidenceState' => null, 'scope' => 'sitemap_index_entry', 'entryIndex' => 0, 'itemIndex' => null],
     ['label' => 'contract Image loc missing', 'result' => $badImageLocs, 'code' => 'google_image_loc_missing', 'severity' => 'warning', 'field' => 'loc', 'evidenceState' => null, 'scope' => 'sitemap_image', 'entryIndex' => 0, 'itemIndex' => 0],
     ['label' => 'contract Image loc invalid URL', 'result' => $badImageLocs, 'code' => 'google_image_loc_invalid_url', 'severity' => 'warning', 'field' => 'loc', 'evidenceState' => null, 'scope' => 'sitemap_image', 'entryIndex' => 0, 'itemIndex' => 1],
     ['label' => 'contract URL count boundary', 'result' => $protocol->validate(stack4UrlDocument(array_fill(0, 50001, $validUrl))), 'code' => 'sitemap_url_count_exceeds_limit', 'severity' => 'error', 'field' => 'urlset', 'evidenceState' => null, 'scope' => 'sitemap_document', 'entryIndex' => null, 'itemIndex' => null],

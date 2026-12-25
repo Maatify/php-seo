@@ -235,6 +235,7 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
             'google_sitemap_priority_ignored' => self::ordinary('info', 'provider', 'google', ['priority'], $sitemapUrl),
             'google_sitemap_changefreq_ignored' => self::ordinary('info', 'provider', 'google', ['changefreq'], $sitemapUrl),
             'google_sitemap_lastmod_accuracy' => self::evidence('provider', 'google', ['lastmod'], ['accurate' => 'info', 'inaccurate' => 'warning', 'unknown' => 'info'], $sitemapUrl),
+            'google_sitemap_index_child_outside_directory' => self::ordinary('warning', 'provider', 'google', ['sitemap'], $sitemapIndex),
             'google_sitemap_host_context' => self::evidence('provider', 'google', null, ['verified_host' => 'info', 'unverified_host' => 'warning', 'unknown' => 'info'], $sitemapDocument),
 
             'google_image_count_exceeds_limit' => self::ordinary('warning', 'provider', 'google', ['image'], $sitemapUrl),
