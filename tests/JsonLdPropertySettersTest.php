@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/bootstrap.php';
+
+use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
+
+/**
+ * Calls each setter on a new builder and compares the property it outputs.
+ *
+ * @param class-string<JsonLdBuilderInterface> $class
+ * @param list<array{0: string, 1: mixed, 2: mixed}> $cases setter, value, expected output
+ */
+function jsonLdPropertySettersAssertOutput(string $class, array $cases): void
+{
+    foreach ($cases as [$setter, $value, $expected]) {
+        $property = lcfirst(substr($setter, 3));
+        $method = new ReflectionMethod($class, $setter);
+        $builder = new $class();
+        $method->invoke($builder, $value);
+        jsonLdPropertySettersAssertSame("{$class}::{$setter}", $expected, $builder->toArray()[$property] ?? null);
+
+        if (str_contains((string) $method->getParameters()[0]->getType(), 'JsonLdBuilderInterface')) {
+            $method->invoke($builder, (new PersonJsonLdBuilder())->setName('Jane'));
+            jsonLdPropertySettersAssertSame("{$class}::{$setter} with a builder", ['@type' => 'Person', 'name' => 'Jane'], $builder->toArray()[$property] ?? null);
+        }
+    }
+}
+
+function jsonLdPropertySettersAssertSame(string $label, mixed $expected, mixed $actual): void
+{
+    if ($expected !== $actual) {
+        fwrite(STDERR, "Assertion failed: {$label}\nExpected:\n" . var_export($expected, true) . "\nActual:\n" . var_export($actual, true) . "\n");
+        exit(1);
+    }
+}
+
+jsonLdPropertySettersAssertOutput(OfferJsonLdBuilder::class, [
+    ['setShippingDetails', ['name' => 'one'], ['name' => 'one', '@type' => 'OfferShippingDetails']],
+    ['setShippingDetails', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setShippingDetails', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'OfferShippingDetails'], ['name' => 'two', '@type' => 'OfferShippingDetails']]],
+    ['setHasMerchantReturnPolicy', ['name' => 'one'], ['name' => 'one', '@type' => 'MerchantReturnPolicy']],
+    ['setHasMerchantReturnPolicy', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setHasMerchantReturnPolicy', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'MerchantReturnPolicy'], ['name' => 'two', '@type' => 'MerchantReturnPolicy']]],
+    ['setPriceSpecification', ['name' => 'one'], ['name' => 'one', '@type' => 'UnitPriceSpecification']],
+    ['setPriceSpecification', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setPriceSpecification', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'UnitPriceSpecification'], ['name' => 'two', '@type' => 'UnitPriceSpecification']]],
+    ['setValidThrough', 'text', 'text'],
+]);
+
+echo "JSON-LD property setter tests passed.\n";
