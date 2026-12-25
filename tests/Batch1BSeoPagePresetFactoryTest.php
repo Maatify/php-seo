@@ -67,6 +67,23 @@ testBatch1BSeoPagePresetFactoryTestAssertSameValue('https://example.com/about?pa
 testBatch1BSeoPagePresetFactoryTestAssertSameValue('index, follow, max-image-preview:large', $generic->robots, 'Robots array uses MetaRobotsBuilder output');
 assertContainsValue('property="og:title"', $generic->socialHtml, 'Social preview includes Open Graph fields');
 assertContainsValue('name="twitter:card"', $generic->socialHtml, 'Social preview includes Twitter fields');
+$fullSocial = SeoPagePresetFactory::generic('About "us"', "It's a description", [
+    'canonicalUrl' => 'https://example.com/about?a=1&b=2',
+    'imageUrl' => 'https://example.com/a.jpg',
+    'siteName' => 'Example',
+    'locale' => 'ar_EG',
+    'twitterSite' => '@example',
+    'twitterCreator' => '@jane',
+]);
+foreach (['og:site_name', 'og:locale', 'twitter:site', 'twitter:creator'] as $socialName) {
+    assertContainsValue('="' . $socialName . '"', $fullSocial->html, 'Full HTML includes ' . $socialName);
+}
+$blankSocial = SeoPagePresetFactory::generic('About', ' ', ['imageUrl' => ' ', 'siteName' => ' ', 'twitterCard' => ' ']);
+testBatch1BSeoPagePresetFactoryTestAssertSameValue(['og:title', 'og:type', 'twitter:title'], array_column($blankSocial->socialTags, 'name'), 'Blank social values render no tag');
+foreach ([$generic, $fullSocial, $blankSocial] as $preset) {
+    assertContainsValue("\n" . $preset->socialHtml . "\n", $preset->html, 'Full HTML contains the exact social HTML');
+    testBatch1BSeoPagePresetFactoryTestAssertSameValue(count($preset->socialTags), preg_match_all('/<meta (?:property="og:|name="twitter:)/', $preset->html), 'Full HTML holds each social tag once');
+}
 assertContainsValue('<link rel="canonical" href="https://example.com/about?page=2">', $generic->html, 'Full HTML includes canonical link');
 
 $robotsBuilder = (new MetaRobotsBuilder())->noIndex()->noFollow();

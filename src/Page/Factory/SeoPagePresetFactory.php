@@ -18,6 +18,7 @@ use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 use Maatify\Seo\Social\Builder\SocialPreviewBuilder;
+use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
 
 final class SeoPagePresetFactory
 {
@@ -243,7 +244,13 @@ final class SeoPagePresetFactory
         string $defaultOgType,
     ): SeoPagePresetOutputDTO {
         $schemas = array_merge($baseSchemas, self::breadcrumbSchemas($options), self::extraSchemas($options));
-        $social = self::social($title, $description, $canonical, $options, $defaultOgType);
+        $social = new SocialMetaCollection();
+        foreach (self::social($title, $description, $canonical, $options, $defaultOgType)->toCollection()->all() as $tag) {
+            // The other head tags also leave out blank values.
+            if (trim($tag->getContent()) !== '') {
+                $social->add($tag);
+            }
+        }
         $imageUrl = self::stringOption($options, 'imageUrl');
         $twitterCard = self::stringOption($options, 'twitterCard') ?? 'summary_large_image';
         $openGraphType = self::stringOption($options, 'openGraphType') ?? $defaultOgType;
@@ -264,14 +271,18 @@ final class SeoPagePresetFactory
             ->twitterImage($imageUrl)
             ->buildMetaTags();
 
+        $socialHtml = $social->toHtml();
+        $head = (new SeoHeadHtmlRenderer())->renderDto($meta, $schemas);
+        $sections = array_filter([$head->metaHtml, $socialHtml, $head->jsonLdHtml], static fn(string $section): bool => $section !== '');
+
         return new SeoPagePresetOutputDTO(
             metaTags: $meta,
             canonicalUrl: $canonical,
             robots: $robots,
             socialTags: $social->toArray(),
-            socialHtml: $social->toHtml(),
+            socialHtml: $socialHtml,
             schemas: $schemas,
-            html: (new SeoHeadHtmlRenderer())->render($meta, $schemas),
+            html: implode("\n", $sections),
         );
     }
 
