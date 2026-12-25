@@ -21,6 +21,7 @@ final class GoogleRobotsMetaValidator
     ): SeoCompanionValidationResultDTO {
         $diagnostics = [];
         $rules = [];
+        $limits = [];
         $unavailableAfterValues = [];
 
         foreach ($input->directives as $directive) {
@@ -45,6 +46,9 @@ final class GoogleRobotsMetaValidator
             if ($isValidValue === false) {
                 $diagnostics[] = self::diagnostic('robots_meta_invalid_value', 'warning', "The value of {$name} is missing or is not one that Google accepts.");
             }
+            if ($isValidValue === true) {
+                $limits[$name][strtolower($value)] = true;
+            }
             if ($isValidValue !== null) {
                 continue;
             }
@@ -61,7 +65,9 @@ final class GoogleRobotsMetaValidator
 
         $hasNoIndex = isset($rules['noindex']) || isset($rules['none']);
         $hasNoFollow = isset($rules['nofollow']) || isset($rules['none']);
-        if (($hasNoIndex && (isset($rules['index']) || isset($rules['all']))) || ($hasNoFollow && (isset($rules['follow']) || isset($rules['all'])))) {
+        $hasSnippetConflict = isset($rules['nosnippet']) && array_diff(array_keys($limits['max-snippet'] ?? []), [0]) !== [];
+        $hasRepeatedLimit = array_filter($limits, static fn(array $values): bool => count($values) > 1) !== [];
+        if ($hasSnippetConflict || $hasRepeatedLimit || ($hasNoIndex && (isset($rules['index']) || isset($rules['all']))) || ($hasNoFollow && (isset($rules['follow']) || isset($rules['all'])))) {
             $diagnostics[] = self::diagnostic('robots_meta_conflicting_rules', 'warning', 'The rules conflict, and Google applies the more restrictive one.');
         }
 

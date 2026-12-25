@@ -876,7 +876,8 @@ Both validators return `SeoCompanionValidationResultDTO`. RFC 9309 protocol outc
 Use `MetaRobotsBuilder` to compose the comma-separated robots content value or
 an escaped `<meta>` element. It keeps `index`/`noindex` and
 `follow`/`nofollow` mutually exclusive and deduplicates exact directives.
-`add('none')` and `add('all')` replace those four rules.
+`add('none')` and `add('all')` replace those four rules, and a later call such as
+`index()` splits them: `add('none')->index()` gives `nofollow, index`.
 `unavailableAfter()` prefixes the supplied string with `unavailable_after:`;
 the builder does not validate or normalize a date format. A separate Google
 robots-meta diagnostic can report whether the caller supplied evidence that the

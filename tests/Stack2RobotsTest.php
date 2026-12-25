@@ -463,9 +463,14 @@ stack2AssertDiagnostics('indexifembedded provider diagnostic', $indexIfEmbedded,
 stack2AssertDiagnostics('indexifembedded with noindex', $metaValidator->validate(new RobotsMetaValidationInputDTO(['noindex', 'indexifembedded'])), []);
 stack2AssertDiagnostics('indexifembedded with none', $metaValidator->validate(new RobotsMetaValidationInputDTO(['none', 'indexifembedded'])), []);
 foreach ([
-    [['index', 'follow', 'max-snippet:-1', 'max-image-preview:large', 'max-video-preview: 0', 'nosnippet', 'notranslate', 'noimageindex', ''], []],
+    [['index', 'follow', 'max-snippet:-1', 'max-image-preview:large', 'max-video-preview: 0', 'notranslate', 'noimageindex', ''], []],
     [['ALL', 'Max-Image-Preview:Standard'], []],
     [['noindex', 'nofollow', 'none'], []],
+    [['nosnippet', 'max-snippet:0'], []],
+    [['max-snippet:50', 'max-snippet:50'], []],
+    [['nosnippet', 'max-snippet:50'], ['robots_meta_conflicting_rules']],
+    [['max-snippet:10', 'max-snippet:50'], ['robots_meta_conflicting_rules']],
+    [['max-image-preview:none', 'max-image-preview:large'], ['robots_meta_conflicting_rules']],
     [['foo'], ['robots_meta_unknown_rule']],
     [['noindex:x'], ['robots_meta_unknown_rule']],
     [['max-snippet:abc'], ['robots_meta_invalid_value']],
