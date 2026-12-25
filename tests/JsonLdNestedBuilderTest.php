@@ -44,19 +44,21 @@ foreach (glob(__DIR__ . '/../src/JsonLd/Builder/*JsonLdBuilder.php') ?: [] as $f
         }
 
         $first = $method->getParameters()[0] ?? null;
-        if ($first === null || $method->getNumberOfRequiredParameters() > 1 || !str_contains((string) $first->getType(), 'JsonLdBuilderInterface')) {
+        $takesBuilder = $first !== null && str_contains((string) $first->getType(), 'JsonLdBuilderInterface');
+        $takesBuilderList = !$takesBuilder && str_contains($documented[0][1] ?? '', 'JsonLdBuilderInterface') && ($documented[0][2] ?? null) === $first?->getName();
+        if ((!$takesBuilder && !$takesBuilderList) || $method->getNumberOfRequiredParameters() > 1) {
             continue;
         }
 
         $builder = new $class();
-        $method->invoke($builder, $newJane());
+        $method->invoke($builder, $takesBuilder ? $newJane() : [$newJane()]);
         $json = $builder->toJson();
         jsonLdNestedBuilderAssertSame("{$class}::{$method->getName()} nests the builder", 1, substr_count($json, '{"@type":"Person","name":"Jane"}'));
         jsonLdNestedBuilderAssertSame("{$class}::{$method->getName()} outputs one @context", 1, substr_count($json, '"@context"'));
         $checked++;
     }
 }
-jsonLdNestedBuilderAssertSame('the common nested setters are covered', true, $checked > 90);
+jsonLdNestedBuilderAssertSame('the common nested setters are covered', true, $checked > 100);
 
 // 2. A builder is resolved at output, so later changes to it are visible.
 $author = $newJane();
