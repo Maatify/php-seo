@@ -159,6 +159,18 @@ testPhase9ARobotsTxtRendererTestAssertSameValue(
     $renderer->render(new RobotsTxtDTO(rules: [new RobotsRuleDTO(userAgent: 'Googlebot', crawlDelay: 5), $blockAll])),
 );
 
+// testHashInPathIsEncoded
+$rule = new RobotsRuleDTO(userAgent: '*', allow: ['/a#b#c'], disallow: ['/#/admin', '/done%23']);
+$expected = <<<TXT
+User-agent: *
+Allow: /a%23b%23c
+Disallow: /%23/admin
+Disallow: /done%23
+
+TXT;
+
+testPhase9ARobotsTxtRendererTestAssertSameValue('testHashInPathIsEncoded', $expected, $renderer->render(new RobotsTxtDTO(rules: [$rule])));
+
 // testEmptyUserAgentThrowsException
 assertException(
     'testEmptyUserAgentThrowsException',

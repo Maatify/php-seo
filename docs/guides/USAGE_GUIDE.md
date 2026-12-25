@@ -844,6 +844,10 @@ A rule without `allow` or `disallow` paths is rendered with an empty `Disallow:`
 which restricts nothing. Without that line, crawlers would apply the next group's
 rules to this user agent as well. Pass `disallow: ['']` to state it explicitly.
 
+A `#` in an `allow` or `disallow` path is rendered as `%23`, because crawlers
+read an unencoded `#` as the start of a comment. URL fragments never reach the
+server, so a rule such as `/#/admin` cannot block a client-side route.
+
 `Crawl-delay` is emitted as supplied for compatibility. It is not part of the
 RFC 9309 core rules or Google's supported robots directives. The separate RFC
 and Google candidate validators report their own profile diagnostics; rendering
