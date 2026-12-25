@@ -231,4 +231,38 @@ stack3AssertSame('Generator index result preserves result shape and URL entry co
 stack3AssertThrows('Generator rejects raw-array index entry', static fn() => (new SitemapGeneratorService())->generateSitemapIndex([['loc' => 'https://example.com/raw-index.xml']]), 'Field [entries] must not be empty.');
 stack3AssertThrows('Generator rejects empty index input', static fn() => (new SitemapGeneratorService())->generateSitemapIndex([]), 'Field [entries] must not be empty.');
 
+$invalidTextUrls = static fn(string $text): array => [
+    'image:title' => new SitemapUrlDTO('https://example.com/p', images: [new SitemapImageDTO('https://example.com/a.jpg', $text)]),
+    'video:description' => new SitemapUrlDTO('https://example.com/p', videos: [new SitemapVideoDTO('https://example.com/a.jpg', 'Title', $text, 'https://example.com/a.mp4')]),
+    'news:title' => new SitemapUrlDTO('https://example.com/p', news: [new SitemapNewsDTO('Example', 'en', '2026-07-01', $text)]),
+];
+$invalidTexts = [
+    'control character' => "a\x0Bb",
+    'NUL' => "a\0b",
+    'truncated UTF-8' => substr('عنوان', 0, 5),
+    'Latin-1 bytes' => "Caf\xE9 news",
+    'noncharacter' => "a\u{FFFE}b",
+];
+foreach ($invalidTexts as $kind => $text) {
+    foreach ($invalidTextUrls($text) as $element => $url) {
+        $message = "Field [{$element}] is invalid: must be valid UTF-8 and contain only characters allowed in XML 1.0.";
+        stack3AssertThrows("Generator rejects {$kind} in {$element}", static fn() => (new SitemapGeneratorService())->generateUrlSitemap([$url]), $message);
+        stack3AssertThrows("Renderer rejects {$kind} in {$element}", static fn() => $urlRenderer->renderUrlEntry($url), $message);
+    }
+}
+stack3AssertThrows('Renderer rejects invalid text in raw news arrays', static fn() => $urlRenderer->renderUrlSet([[
+    'loc' => 'https://example.com/p',
+    'news' => [['publicationName' => 'Example', 'publicationLanguage' => 'en', 'publicationDate' => '2026-07-01', 'title' => "a\x0Bb"]],
+]]), 'Field [news:title] is invalid: must be valid UTF-8 and contain only characters allowed in XML 1.0.');
+
+$validText = "عنوان <b> & \"x\" 😀\t\n\u{E000}\u{FFFD}";
+foreach ($invalidTextUrls($validText) as $element => $url) {
+    $document = simplexml_load_string((new SitemapGeneratorService())->generateUrlSitemap([$url])->xml);
+    if ($document === false) {
+        throw new RuntimeException("Assertion failed: valid text keeps {$element} well-formed");
+    }
+    $document->registerXPathNamespace('x', ['image' => 'http://www.google.com/schemas/sitemap-image/1.1', 'video' => 'http://www.google.com/schemas/sitemap-video/1.1', 'news' => 'http://www.google.com/schemas/sitemap-news/0.9'][strtok($element, ':')]);
+    stack3AssertSame("valid text round-trips in {$element}", $validText, (string) ($document->xpath('//x:' . explode(':', $element)[1])[0] ?? ''));
+}
+
 echo "Stack 3 sitemap core unification tests passed.\n";
