@@ -743,6 +743,8 @@ It returns this URL-set:
 
 > **Note:** The `xmlns:xhtml="http://www.w3.org/1999/xhtml"` namespace is dynamically added to the root `<urlset>` (or `<url>` if rendering a single entry) only when `alternates` are present. Similarly, `xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"` is added only when `images` exist, `xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"` is added only when `videos` exist, and `xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"` is added only when `news` exists. They are included together when alternate URLs, images, videos, and news exist together. If none are supplied, the sitemap output remains clean and unchanged. Existing URL-set, hreflang, and image sitemap output without videos or news remains exactly as it was.
 >
+> **URLs:** Every sitemap URL must be an absolute HTTP or HTTPS URL. The renderer percent-encodes non-ASCII characters in the path, query, and fragment, as the Sitemaps protocol requires. It does not convert host names: give a non-ASCII host in its Punycode form (`xn--…`), for example with `idn_to_ascii()`. A Unicode host throws `SeoInvalidArgumentException`.
+
 > **News Fields Handling:** When using `SitemapNewsDTO`, the `publicationDate` is accepted as-is and rendered exactly as provided. Required fields are trimmed, and providing empty required values throws a `SeoInvalidArgumentException`. Optional empty strings are normalized to `null` and are entirely omitted from the XML output. `XMLWriter` escapes markup in all text values. Text that is not valid UTF-8, or that contains a character XML 1.0 forbids, throws a `SeoInvalidArgumentException` naming the element; for example, truncating Arabic text with `substr()` can split a character.
 
 > **Google Image compatibility:** `SitemapImageDTO` still accepts and renders `title`, `caption`, `geoLocation`, and `license` for public/output compatibility. Google-deprecates these fields; they are not presented here as current indexing/search enhancements and have no Stack 4 runtime diagnostic. Current examples therefore use `loc` only.
@@ -867,7 +869,7 @@ $rfc = (new Rfc9309RobotsValidator())->validate($candidate);
 $google = (new GoogleRobotsTxtValidator())->validate($candidate);
 ```
 
-Both validators return `SeoCompanionValidationResultDTO`. RFC 9309 protocol outcomes and Google provider outcomes remain separate, and companion diagnostics do not enter the legacy validation result or score. The existing strict `RobotsTxtDTO` `FILTER_VALIDATE_URL` behavior for Sitemap URLs is preserved, as are its generation/render compatibility behaviors; Stack 2 intentionally adds hard structured-input rejection for control-character injection. The Google profile accepts valid raw Unicode absolute `Sitemap:` URLs and rejects relative, malformed, fragmented, or `data:` values. `crawl-delay` remains a non-standard compatibility extension rather than RFC or Google behavior.
+Both validators return `SeoCompanionValidationResultDTO`. RFC 9309 protocol outcomes and Google provider outcomes remain separate, and companion diagnostics do not enter the legacy validation result or score. `RobotsTxtDTO` accepts absolute HTTP or HTTPS Sitemap URLs, including non-ASCII ones, and keeps its generation/render compatibility behaviors; Stack 2 intentionally adds hard structured-input rejection for control-character injection. The Google profile accepts valid raw Unicode absolute `Sitemap:` URLs and rejects relative, malformed, fragmented, or `data:` values. `crawl-delay` remains a non-standard compatibility extension rather than RFC or Google behavior.
 
 ### Meta robots directives
 
@@ -928,7 +930,7 @@ The `SeoMetaValidator` allows you to audit generated SEO metadata (arrays or obj
 The validator natively covers:
 * **Title:** Presence, minimum length, maximum length.
 * **Description:** Presence, minimum length, maximum length.
-* **Canonical:** Presence (optional), and absolute URL format.
+* **Canonical:** Presence (optional), and absolute HTTP or HTTPS URL format. Non-ASCII URLs are accepted.
 * **Robots Conflicts:** Checks if both `index` and `noindex` (or `follow` and `nofollow`) are concurrently set.
 * **OpenGraph Missing Fields:** Validates `og:title`, `og:description`, and `og:image` are provided when an OpenGraph context is requested.
 * **Twitter Missing Fields:** Validates `card`, `title`, and `description` are provided when a Twitter context is requested.

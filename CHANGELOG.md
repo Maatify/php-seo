@@ -12,6 +12,8 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** JSON-LD builder setters that apply a default `@type` now accept a list of values and type each item. Previously a list, such as several job locations or recipe authors, was merged into one malformed object.
 - **Fixed:** JSON-LD validation no longer reports `json_ld_missing_type` for nested `@id` references and `@value` objects, and accepts `@graph` with one node object or inside a top-level list.
 - **Fixed:** JSON-LD validation no longer reports `json_ld_invalid_relationship` for Schema.org subtypes and other types it does not know, such as `Store` as an offer's seller. `variesBy` accepts `PropertyValue`.
+- **Changed (breaking):** Hreflang links, sitemap entries, robots.txt `Sitemap` URLs, and the canonical check now accept only absolute HTTP or HTTPS URLs. `mailto:`, `ftp:`, and other schemes were accepted before. An invalid URL in `SitemapUrlDTO` or `SitemapAlternateUrlDTO` now reports `SeoErrorCode::INVALID_URL` instead of `INVALID_EMPTY_FIELD`.
+- **Fixed:** The same URLs may now contain non-ASCII characters and underscores in the host. Sitemap output percent-encodes non-ASCII characters; a sitemap URL with a non-ASCII host must use its Punycode form.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

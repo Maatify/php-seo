@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Sitemap\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
 
 final readonly class SitemapVideoDTO implements \JsonSerializable
 {
@@ -29,9 +30,7 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
         if ($normalizedThumbnailLoc === '') {
             throw SeoInvalidArgumentException::emptyField('thumbnailLoc');
         }
-        if (filter_var($normalizedThumbnailLoc, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::invalidUrl($normalizedThumbnailLoc);
-        }
+        SitemapUrlMapper::toSitemapUrl($normalizedThumbnailLoc);
 
         $normalizedTitle = trim($title);
         if ($normalizedTitle === '') {
@@ -44,13 +43,13 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
         }
 
         $normalizedContentLoc = self::nullableNonEmptyString($contentLoc);
-        if ($normalizedContentLoc !== null && filter_var($normalizedContentLoc, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::invalidUrl($normalizedContentLoc);
+        if ($normalizedContentLoc !== null) {
+            SitemapUrlMapper::toSitemapUrl($normalizedContentLoc);
         }
 
         $normalizedPlayerLoc = self::nullableNonEmptyString($playerLoc);
-        if ($normalizedPlayerLoc !== null && filter_var($normalizedPlayerLoc, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::invalidUrl($normalizedPlayerLoc);
+        if ($normalizedPlayerLoc !== null) {
+            SitemapUrlMapper::toSitemapUrl($normalizedPlayerLoc);
         }
 
         if ($normalizedContentLoc === null && $normalizedPlayerLoc === null) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
@@ -52,7 +53,7 @@ final class SeoMetaValidator
             if ($requireCanonical) {
                 $issues[] = self::issue('missing_canonical', 'warning', 'Canonical URL is recommended.', 'canonical');
             }
-        } elseif (filter_var($canonical, FILTER_VALIDATE_URL) === false) {
+        } elseif (!HttpUrlValidator::isValid($canonical)) {
             $issues[] = self::issue('invalid_canonical', 'error', 'Canonical URL must be a valid absolute URL.', 'canonical');
         }
 

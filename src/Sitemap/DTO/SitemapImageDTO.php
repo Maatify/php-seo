@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Sitemap\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
 
 final readonly class SitemapImageDTO implements \JsonSerializable
 {
@@ -25,13 +26,11 @@ final readonly class SitemapImageDTO implements \JsonSerializable
         if ($normalizedLoc === '') {
             throw SeoInvalidArgumentException::emptyField('loc');
         }
-        if (filter_var($normalizedLoc, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::invalidUrl($normalizedLoc);
-        }
+        SitemapUrlMapper::toSitemapUrl($normalizedLoc);
 
         $normalizedLicense = self::nullableNonEmptyString($license);
-        if ($normalizedLicense !== null && filter_var($normalizedLicense, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::invalidUrl($normalizedLicense);
+        if ($normalizedLicense !== null) {
+            SitemapUrlMapper::toSitemapUrl($normalizedLicense);
         }
 
         $this->loc = $normalizedLoc;

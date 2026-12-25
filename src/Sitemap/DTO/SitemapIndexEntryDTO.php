@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Sitemap\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
 
 final readonly class SitemapIndexEntryDTO implements \JsonSerializable
 {
@@ -15,9 +16,7 @@ final readonly class SitemapIndexEntryDTO implements \JsonSerializable
         if (trim($this->loc) === '') {
             throw SeoInvalidArgumentException::emptyField('loc');
         }
-        if (filter_var($this->loc, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::invalidUrl($this->loc);
-        }
+        SitemapUrlMapper::toSitemapUrl($this->loc);
         if ($this->lastmod !== null && !SitemapUrlDTO::isValidLastmod($this->lastmod)) {
             throw SeoInvalidArgumentException::emptyField('lastmod');
         }

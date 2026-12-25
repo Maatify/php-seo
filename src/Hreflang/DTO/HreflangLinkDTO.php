@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Hreflang\DTO;
 
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Mapper\HreflangTagNormalizer;
 
@@ -25,7 +26,7 @@ final readonly class HreflangLinkDTO implements \JsonSerializable
             throw SeoInvalidArgumentException::emptyField('url');
         }
 
-        if (filter_var($normalizedUrl, FILTER_VALIDATE_URL) === false) {
+        if (!HttpUrlValidator::isValid($normalizedUrl)) {
             throw SeoInvalidArgumentException::invalidUrl($normalizedUrl);
         }
 
