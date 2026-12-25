@@ -229,7 +229,7 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
             'sitemap_lastmod_invalid_lexical' => self::ordinary('error', 'protocol', 'sitemaps', ['lastmod'], $sitemapEntry),
             'sitemap_changefreq_invalid' => self::ordinary('error', 'protocol', 'sitemaps', ['changefreq'], $sitemapUrl),
             'sitemap_priority_out_of_range' => self::ordinary('error', 'protocol', 'sitemaps', ['priority'], $sitemapUrl),
-            'sitemap_loc_length_exceeds_measure_boundary' => self::ordinary('warning', 'protocol', 'sitemaps', ['loc'], $sitemapUrl),
+            'sitemap_loc_length_exceeds_measure_boundary' => self::ordinary('warning', 'protocol', 'sitemaps', ['loc', 'sitemap'], $sitemapEntry),
             'sitemap_location_scope_unverified' => self::ordinary('warning', 'protocol', 'sitemaps', ['loc'], $sitemapUrl),
             'sitemap_location_scope_violation' => self::ordinary('error', 'protocol', 'sitemaps', ['loc', 'sitemap'], $sitemapEntry),
 
@@ -298,7 +298,7 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
 
     private static function assertConditionalTarget(string $code, ?string $field, SeoDiagnosticTargetDTO $target): void
     {
-        if (in_array($code, ['sitemap_loc_missing', 'sitemap_loc_invalid_uri_iri', 'sitemap_location_scope_violation'], true)) {
+        if (in_array($code, ['sitemap_loc_missing', 'sitemap_loc_invalid_uri_iri', 'sitemap_loc_length_exceeds_measure_boundary', 'sitemap_location_scope_violation'], true)) {
             $expectedScope = $field === 'sitemap' ? 'sitemap_index_entry' : 'sitemap_url';
             if ($target->scope !== $expectedScope) {
                 throw SeoInvalidArgumentException::invalidValue('target', 'The target scope must match the diagnostic field.');

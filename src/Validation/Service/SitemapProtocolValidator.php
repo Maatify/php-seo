@@ -15,6 +15,7 @@ final class SitemapProtocolValidator
 {
     private const MAX_ENTRIES = 50000;
     private const MAX_UNCOMPRESSED_SIZE_BYTES = 52428800;
+    private const LOC_MEASURE_BOUNDARY_BYTES = 2048;
 
     public function validate(
         SitemapValidationDocumentDTO $document,
@@ -94,7 +95,7 @@ final class SitemapProtocolValidator
             if ($loc === null) {
                 return;
             }
-            if (strlen($loc) >= 2048) {
+            if (strlen($loc) >= self::LOC_MEASURE_BOUNDARY_BYTES) {
                 $diagnostics[] = SitemapValidationSupport::diagnostic(
                     'sitemap_loc_length_exceeds_measure_boundary',
                     'warning',
@@ -173,6 +174,16 @@ final class SitemapProtocolValidator
                 $entryIndex,
             );
         } else {
+            if ($loc !== null && strlen($loc) >= self::LOC_MEASURE_BOUNDARY_BYTES) {
+                $diagnostics[] = SitemapValidationSupport::diagnostic(
+                    'sitemap_loc_length_exceeds_measure_boundary',
+                    'warning',
+                    'The supplied Sitemap Index child loc reaches the conservative 2,048-byte Sitemap measurement boundary.',
+                    'sitemap',
+                    'sitemap_index_entry',
+                    $entryIndex,
+                );
+            }
             $components = SitemapValidationSupport::urlComponents($loc, false);
             if ($components === null) {
                 $diagnostics[] = SitemapValidationSupport::diagnostic(

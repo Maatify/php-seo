@@ -1253,8 +1253,13 @@ foreach ([
 }
 $indexOutsideDirectory = $google->validate(stack4IndexDocument([new SitemapIndexEntryValidationInputDTO('https://example.com/child.xml')], $location));
 
+$indexLoc = static fn(int $bytes): string => str_pad('https://example.com/', $bytes, 'a');
+stack4AssertSame('a 2,047-byte Sitemap Index child loc is below the boundary', [], stack4Codes($protocol->validate(stack4IndexDocument([new SitemapIndexEntryValidationInputDTO($indexLoc(2047))]))));
+$longIndexLoc = $protocol->validate(stack4IndexDocument([new SitemapIndexEntryValidationInputDTO($indexLoc(2048))]));
+
 /** @var list<array{label: string, result: SeoCompanionValidationResultDTO, code: string, severity: string, field: string|null, evidenceState: string|null, scope: string, entryIndex: int|null, itemIndex: int|null}> $contractCases */
 $contractCases = [
+    ['label' => 'contract Index loc length', 'result' => $longIndexLoc, 'code' => 'sitemap_loc_length_exceeds_measure_boundary', 'severity' => 'warning', 'field' => 'sitemap', 'evidenceState' => null, 'scope' => 'sitemap_index_entry', 'entryIndex' => 0, 'itemIndex' => null],
     ['label' => 'contract URL scope unverified', 'result' => $unknownScope, 'code' => 'sitemap_location_scope_unverified', 'severity' => 'warning', 'field' => 'loc', 'evidenceState' => null, 'scope' => 'sitemap_url', 'entryIndex' => 0, 'itemIndex' => null],
     ['label' => 'contract Google Index child directory', 'result' => $indexOutsideDirectory, 'code' => 'google_sitemap_index_child_outside_directory', 'severity' => 'warning', 'field' => 'sitemap', 'evidenceState' => null, 'scope' => 'sitemap_index_entry', 'entryIndex' => 0, 'itemIndex' => null],
     ['label' => 'contract Image loc missing', 'result' => $badImageLocs, 'code' => 'google_image_loc_missing', 'severity' => 'warning', 'field' => 'loc', 'evidenceState' => null, 'scope' => 'sitemap_image', 'entryIndex' => 0, 'itemIndex' => 0],
