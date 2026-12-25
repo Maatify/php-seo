@@ -264,14 +264,18 @@ final class SeoPagePresetFactory
             ->twitterImage($imageUrl)
             ->buildMetaTags();
 
+        $socialHtml = $social->toHtml();
+        $head = (new SeoHeadHtmlRenderer())->renderDto($meta, $schemas);
+        $sections = array_filter([$head->metaHtml, $socialHtml, $head->jsonLdHtml], static fn(string $section): bool => $section !== '');
+
         return new SeoPagePresetOutputDTO(
             metaTags: $meta,
             canonicalUrl: $canonical,
             robots: $robots,
             socialTags: $social->toArray(),
-            socialHtml: $social->toHtml(),
+            socialHtml: $socialHtml,
             schemas: $schemas,
-            html: (new SeoHeadHtmlRenderer())->render($meta, $schemas),
+            html: implode("\n", $sections),
         );
     }
 
