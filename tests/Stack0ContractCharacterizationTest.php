@@ -224,7 +224,7 @@ $leadingWildcardRule = new RobotsRuleDTO('*', allow: ['*'], disallow: ['*/privat
 stack0AssertSame('robots rule preserves leading-wildcard allow path', ['*'], $leadingWildcardRule->allow);
 stack0AssertSame('robots rule preserves leading-wildcard disallow path', ['*/private'], $leadingWildcardRule->disallow);
 stack0AssertThrows('robots rule still rejects empty allow pattern', static fn() => new RobotsRuleDTO('*', allow: ['']));
-stack0AssertThrows('robots rule still rejects empty disallow pattern', static fn() => new RobotsRuleDTO('*', disallow: [' ']));
+stack0AssertThrows('robots rule still rejects blank disallow pattern', static fn() => new RobotsRuleDTO('*', disallow: [' ']));
 new RobotsTxtDTO(sitemaps: ['https://example.com/sitemap.xml']);
 stack0AssertThrows('robots Sitemap still uses ASCII-only FILTER_VALIDATE_URL for Unicode host', static fn() => new RobotsTxtDTO(sitemaps: ['https://مثال.com/sitemap.xml']));
 stack0AssertThrows('robots Sitemap still uses ASCII-only FILTER_VALIDATE_URL for Unicode path', static fn() => new RobotsTxtDTO(sitemaps: ['https://example.com/العربية/sitemap.xml']));

@@ -67,7 +67,12 @@ final class RobotsTxtRenderer
         }
 
         foreach ($rule->disallow as $disallow) {
-            $lines[] = "Disallow: {$disallow}";
+            $lines[] = $disallow === '' ? 'Disallow:' : "Disallow: {$disallow}";
+        }
+
+        // Without a rule line, crawlers merge this user agent into the next group.
+        if ($rule->allow === [] && $rule->disallow === []) {
+            $lines[] = 'Disallow:';
         }
 
         return implode("\n", $lines);

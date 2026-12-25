@@ -11,7 +11,7 @@ final readonly class RobotsRuleDTO
     /**
      * @param string $userAgent
      * @param list<string> $allow
-     * @param list<string> $disallow
+     * @param list<string> $disallow An empty string is the RFC 9309 empty pattern, which restricts nothing.
      * @param int|float|null $crawlDelay
      * @param list<string> $comments
      */
@@ -35,7 +35,7 @@ final readonly class RobotsRuleDTO
         }
 
         foreach ($this->disallow as $index => $path) {
-            if (trim($path) === '') {
+            if ($path !== '' && trim($path) === '') {
                 throw SeoInvalidArgumentException::emptyField('disallow path');
             }
             self::assertSafeValue($path, "disallow path {$index}");
