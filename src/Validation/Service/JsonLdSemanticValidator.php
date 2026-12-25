@@ -9,6 +9,35 @@ use Maatify\Seo\Validation\DTO\SeoValidationIssueDTO;
 final class JsonLdSemanticValidator
 {
     /**
+     * Entity types this validator can compare, with their Schema.org parents inside the same set.
+     * Any other type may be a subtype of an allowed one, so it is never reported as out of range.
+     */
+    private const KNOWN_TYPES = [
+        'AggregateOffer' => ['Offer'],
+        'AggregateRating' => [],
+        'Brand' => [],
+        'CategoryCode' => ['DefinedTerm'],
+        'DefinedTerm' => [],
+        'Demand' => [],
+        'ImageObject' => [],
+        'Offer' => [],
+        'OfferForLease' => ['Offer'],
+        'OfferForPurchase' => ['Offer'],
+        'Organization' => [],
+        'Person' => [],
+        'PhysicalActivityCategory' => [],
+        'Product' => [],
+        'ProductGroup' => ['Product'],
+        'ProductModel' => ['Product'],
+        'PropertyValue' => [],
+        'QuantitativeValue' => [],
+        'Review' => [],
+        'SizeSpecification' => [],
+        'TextObject' => [],
+        'Thing' => [],
+    ];
+
+    /**
      * @param array<array-key, mixed> $node
      * @param list<SeoValidationIssueDTO> $issues
      */
@@ -189,7 +218,7 @@ final class JsonLdSemanticValidator
                     self::validateProperty($issues, $value, $field . '.productGroupID', ['Text']);
                     break;
                 case 'variesBy':
-                    self::validateProperty($issues, $value, $field . '.variesBy', ['DefinedTerm', 'Text']);
+                    self::validateProperty($issues, $value, $field . '.variesBy', ['DefinedTerm', 'PropertyValue', 'Text']);
                     break;
                 case 'hasVariant':
                     self::validateProperty($issues, $value, $field . '.hasVariant', ['Product']);
@@ -340,9 +369,17 @@ final class JsonLdSemanticValidator
     /** @param list<string> $allowedTypes */
     private static function matchesNodeType(mixed $type, array $allowedTypes): bool
     {
-        $normalizedTypes = self::normalizedTypes($type);
-        foreach ($allowedTypes as $allowedType) {
-            if (!self::isScalarType($allowedType) && in_array($allowedType, $normalizedTypes, true)) {
+        if (!self::containsNodeType($allowedTypes)) {
+            return false;
+        }
+
+        if (in_array('Thing', $allowedTypes, true)) {
+            return true;
+        }
+
+        foreach (self::normalizedTypes($type) as $normalizedType) {
+            $parents = self::KNOWN_TYPES[$normalizedType] ?? null;
+            if ($parents === null || array_intersect([$normalizedType, ...$parents], $allowedTypes) !== []) {
                 return true;
             }
         }
