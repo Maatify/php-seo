@@ -78,6 +78,8 @@ function stack2AssertDiagnostics(string $label, SeoCompanionValidationResultDTO 
         'robots_google_document_invalid_utf8',
         'robots_google_present_path_leading_slash',
         'robots_google_sitemap_url_not_fully_qualified',
+        'robots_google_line_unknown',
+        'robots_google_rule_before_user_agent',
         'robots_meta_indexifembedded_without_noindex',
         'robots_meta_unavailable_after_missing',
         'robots_meta_unavailable_after_recognizability',
@@ -216,9 +218,9 @@ $googleSyntacticWhitespace = $googleValidator->validate(new RobotsTxtValidationI
 ));
 stack2AssertDiagnostics('Google ignores RFC syntactic HTAB around values', $googleSyntacticWhitespace, []);
 
-$googleBoundary = $googleValidator->validate(new RobotsTxtValidationInputDTO(str_repeat('a', 512000)));
+$googleBoundary = $googleValidator->validate(new RobotsTxtValidationInputDTO('#' . str_repeat('a', 511999)));
 stack2AssertDiagnostics('Google 512000-byte boundary', $googleBoundary, []);
-$googleOverBoundary = $googleValidator->validate(new RobotsTxtValidationInputDTO(str_repeat('a', 512001)));
+$googleOverBoundary = $googleValidator->validate(new RobotsTxtValidationInputDTO('#' . str_repeat('a', 512000)));
 stack2AssertDiagnostics('Google over-boundary diagnostic', $googleOverBoundary, [
     [
         'code' => 'robots_google_document_size_exceeds_parse_limit',
@@ -230,7 +232,7 @@ stack2AssertDiagnostics('Google over-boundary diagnostic', $googleOverBoundary, 
         'target' => ['scope' => 'robots_document', 'entry_index' => null, 'item_index' => null, 'line' => null],
     ],
 ]);
-$googleInvalidUtf8 = $googleValidator->validate(new RobotsTxtValidationInputDTO("User-agent: *\n\xC3\x28"));
+$googleInvalidUtf8 = $googleValidator->validate(new RobotsTxtValidationInputDTO("User-agent: *\n#\xC3\x28"));
 stack2AssertDiagnostics('Google invalid UTF-8 diagnostic', $googleInvalidUtf8, [
     [
         'code' => 'robots_google_document_invalid_utf8',
@@ -242,7 +244,7 @@ stack2AssertDiagnostics('Google invalid UTF-8 diagnostic', $googleInvalidUtf8, [
         'target' => ['scope' => 'robots_document', 'entry_index' => null, 'item_index' => null, 'line' => null],
     ],
 ]);
-$googleOverBoundaryInvalidUtf8 = $googleValidator->validate(new RobotsTxtValidationInputDTO(str_repeat('a', 512000) . "\xC3\x28"));
+$googleOverBoundaryInvalidUtf8 = $googleValidator->validate(new RobotsTxtValidationInputDTO('#' . str_repeat('a', 512000) . "\xC3\x28"));
 stack2AssertDiagnostics('Google size and UTF-8 diagnostics coexist', $googleOverBoundaryInvalidUtf8, [
     [
         'code' => 'robots_google_document_size_exceeds_parse_limit',
@@ -303,15 +305,6 @@ stack2AssertDiagnostics('Google path and Sitemap contracts', $googleRulesAndSite
         'origin' => 'provider',
         'profile' => 'google',
         'evidence_state' => null,
-        'target' => ['scope' => 'robots_rule', 'entry_index' => null, 'item_index' => null, 'line' => 8],
-    ],
-    [
-        'code' => 'robots_google_sitemap_url_not_fully_qualified',
-        'severity' => 'warning',
-        'field' => 'sitemap',
-        'origin' => 'provider',
-        'profile' => 'google',
-        'evidence_state' => null,
         'target' => ['scope' => 'robots_rule', 'entry_index' => null, 'item_index' => null, 'line' => 9],
     ],
     [
@@ -333,6 +326,16 @@ stack2AssertDiagnostics('Google path and Sitemap contracts', $googleRulesAndSite
         'target' => ['scope' => 'robots_rule', 'entry_index' => null, 'item_index' => null, 'line' => 11],
     ],
 ]);
+
+$googleLineCodes = static fn(string $content): array => array_map(
+    static fn(array $diagnostic): string => $diagnostic['target']['line'] . ' ' . $diagnostic['code'],
+    array_map(static fn($diagnostic): array => $diagnostic->toArray(), $googleValidator->validate(new RobotsTxtValidationInputDTO($content))->diagnostics),
+);
+stack2AssertSame('Google accepts comments and tabs around a Sitemap URL', [], $googleLineCodes("Sitemap: https://example.com/s.xml # main\nSitemap:\thttps://example.com/s.xml\t\n\tSitemap: https://example.com/s.xml\n"));
+stack2AssertSame('Google accepts a byte order mark', [], $googleLineCodes("\xEF\xBB\xBFUser-agent: *\nDisallow: /a\nCrawl-delay: 2\n \t\n# note: text\n"));
+stack2AssertSame('Google reports unknown lines', ['2 robots_google_line_unknown', '3 robots_google_line_unknown', '4 robots_google_line_unknown'], $googleLineCodes("User-agent: *\nDissalow: /a\n<html>\nDisallow /b # no colon\n"));
+stack2AssertSame('Google reports rules before the first user-agent', ['1 robots_google_rule_before_user_agent', '2 robots_google_rule_before_user_agent'], $googleLineCodes("Disallow: /a\nAllow: /b\nUser-agent: *\nDisallow: /c\n"));
+stack2AssertSame('RFC 9309 checks a first line after a byte order mark', 1, count($rfcValidator->validate(new RobotsTxtValidationInputDTO("\xEF\xBB\xBFUser-agent: bot/2\n"))->diagnostics));
 
 $googleLocalhostSitemap = $googleValidator->validate(new RobotsTxtValidationInputDTO(
     "Sitemap: https://localhost/sitemap.xml\n",
@@ -410,15 +413,6 @@ stack2AssertDiagnostics('Google Sitemap absolute-authority matrix', $googleSitem
         'profile' => 'google',
         'evidence_state' => null,
         'target' => ['scope' => 'robots_rule', 'entry_index' => null, 'item_index' => null, 'line' => 11],
-    ],
-    [
-        'code' => 'robots_google_sitemap_url_not_fully_qualified',
-        'severity' => 'warning',
-        'field' => 'sitemap',
-        'origin' => 'provider',
-        'profile' => 'google',
-        'evidence_state' => null,
-        'target' => ['scope' => 'robots_rule', 'entry_index' => null, 'item_index' => null, 'line' => 12],
     ],
     [
         'code' => 'robots_google_sitemap_url_not_fully_qualified',

@@ -207,6 +207,8 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
             'robots_google_document_invalid_utf8' => self::ordinary('warning', 'provider', 'google', ['document'], $robotsDocument),
             'robots_google_present_path_leading_slash' => self::ordinary('warning', 'provider', 'google', ['path'], $robotsRule),
             'robots_google_sitemap_url_not_fully_qualified' => self::ordinary('warning', 'provider', 'google', ['sitemap'], $robotsRule),
+            'robots_google_line_unknown' => self::ordinary('warning', 'provider', 'google', ['line'], $robotsRule),
+            'robots_google_rule_before_user_agent' => self::ordinary('warning', 'provider', 'google', ['user_agent'], $robotsRule),
             'robots_rfc9309_leading_wildcard_compatibility' => self::ordinary('warning', 'protocol', 'rfc9309', ['path'], $robotsRule),
             'robots_rfc9309_product_token_invalid' => self::ordinary('error', 'protocol', 'rfc9309', ['user_agent'], $robotsRule),
             'robots_rfc9309_path_pattern_invalid' => self::ordinary('error', 'protocol', 'rfc9309', ['path'], $robotsRule),
