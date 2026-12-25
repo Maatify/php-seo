@@ -67,4 +67,27 @@ final class JobPostingJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('directApply', $directApply);
     }
+
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $identifier */
+    public function setIdentifier(string|array|JsonLdBuilderInterface $identifier): static
+    {
+        return $this->set('identifier', $this->typeNodesAndKeepText($identifier, 'PropertyValue'));
+    }
+
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $educationRequirements */
+    public function setEducationRequirements(string|array|JsonLdBuilderInterface $educationRequirements): static
+    {
+        return $this->set('educationRequirements', $this->typeNodesAndKeepText($educationRequirements, 'EducationalOccupationalCredential'));
+    }
+
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $experienceRequirements */
+    public function setExperienceRequirements(string|array|JsonLdBuilderInterface $experienceRequirements): static
+    {
+        return $this->set('experienceRequirements', $this->typeNodesAndKeepText($experienceRequirements, 'OccupationalExperienceRequirements'));
+    }
+
+    public function setExperienceInPlaceOfEducation(bool $experienceInPlaceOfEducation): static
+    {
+        return $this->set('experienceInPlaceOfEducation', $experienceInPlaceOfEducation);
+    }
 }

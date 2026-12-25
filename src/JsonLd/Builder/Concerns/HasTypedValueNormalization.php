@@ -38,6 +38,32 @@ trait HasTypedValueNormalization
     }
 
     /**
+     * Applies the default type to nodes, for a property that also accepts plain text.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $value
+     * @return string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface
+     */
+    protected function typeNodesAndKeepText(string|array|JsonLdBuilderInterface $value, string $type): string|array|JsonLdBuilderInterface
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+
+        if (is_array($value) && $value !== [] && array_is_list($value)) {
+            return array_map(function (mixed $item) use ($type): mixed {
+                if (!is_array($item)) {
+                    return $item;
+                }
+
+                /** @var array<string, mixed> $item */
+                return $this->defaultTypedValue($item, $type);
+            }, $value);
+        }
+
+        return $this->normalizeTypedValues($value, $type);
+    }
+
+    /**
      * @param string|array<string, mixed>|JsonLdBuilderInterface $value
      * @return array<string, mixed>|JsonLdBuilderInterface
      */
