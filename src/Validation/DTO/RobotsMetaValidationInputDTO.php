@@ -10,9 +10,13 @@ final readonly class RobotsMetaValidationInputDTO
 {
     /**
      * @param list<string> $directives
+     * @param ?string $canonicalUrl the canonical URL that the page declares
+     * @param ?string $pageUrl the URL of the page itself
      */
     public function __construct(
         public array $directives,
+        public ?string $canonicalUrl = null,
+        public ?string $pageUrl = null,
     ) {
         self::assertDirectives($this->directives);
     }
