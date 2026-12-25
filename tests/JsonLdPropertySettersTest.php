@@ -18,6 +18,7 @@ use Maatify\Seo\JsonLd\Builder\WebSiteJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\MovieJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\SoftwareApplicationJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProfilePageJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
 
@@ -210,6 +211,16 @@ jsonLdPropertySettersAssertOutput(PersonJsonLdBuilder::class, [
     ['setAgentInteractionStatistic', ['name' => 'one'], ['name' => 'one', '@type' => 'InteractionCounter']],
     ['setAgentInteractionStatistic', ['@type' => 'Custom'], ['@type' => 'Custom']],
     ['setAgentInteractionStatistic', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'InteractionCounter'], ['name' => 'two', '@type' => 'InteractionCounter']]],
+]);
+
+jsonLdPropertySettersAssertOutput(ProductGroupJsonLdBuilder::class, [
+    ['setAggregateRating', ['name' => 'one'], ['name' => 'one', '@type' => 'AggregateRating']],
+    ['setAggregateRating', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setAggregateRating', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'AggregateRating'], ['name' => 'two', '@type' => 'AggregateRating']]],
+    ['setReview', ['name' => 'one'], ['name' => 'one', '@type' => 'Review']],
+    ['setReview', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setReview', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'Review'], ['name' => 'two', '@type' => 'Review']]],
+    ['setHasAdultConsideration', 'text', 'text'],
 ]);
 
 echo "JSON-LD property setter tests passed.\n";
