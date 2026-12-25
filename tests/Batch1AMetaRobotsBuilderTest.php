@@ -162,6 +162,15 @@ testBatch1AMetaRobotsBuilderTestAssertSameValue(
     'toHtml() escapes correctly',
 );
 
+testBatch1AMetaRobotsBuilderTestAssertSameValue(
+    '<meta name="googlebot-news" content="nosnippet">',
+    (new MetaRobotsBuilder())->noSnippet()->toHtml('googlebot-news'),
+    'toHtml() can name one crawler',
+);
+foreach (['', 'googlebot news', 'googlebot">', "googlebot\n"] as $badName) {
+    testBatch1AMetaRobotsBuilderTestAssertThrowsException(static fn() => (new MetaRobotsBuilder())->toHtml($badName), SeoInvalidArgumentException::class, 'Invalid crawler name');
+}
+
 // Test: has(), remove(), clear()
 $builder->clear();
 $builder->index()->follow();
