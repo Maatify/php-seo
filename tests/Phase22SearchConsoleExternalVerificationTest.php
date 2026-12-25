@@ -224,6 +224,27 @@ assertSameValue22('page fetch state', 'SUCCESSFUL', $result->indexStatusResult->
 assertSameValue22('google canonical', 'https://example.com/articles/search-console', $result->indexStatusResult->googleCanonical);
 assertSameValue22('user canonical', 'https://example.com/articles/search-console', $result->indexStatusResult->userCanonical);
 assertSameValue22('crawled as', 'MOBILE', $result->indexStatusResult->crawledAs);
+assertSameValue22('absent sitemap and referring URLs are empty lists', [[], []], [$result->indexStatusResult->sitemap, $result->indexStatusResult->referringUrls]);
+
+$discoveryBody = phase22BaseResponse();
+$discoveryBody['inspectionResult']['indexStatusResult'] += [
+    'sitemap' => ['https://example.com/sitemap.xml', 'https://example.com/news.xml'],
+    'referringUrls' => ['https://example.com/'],
+];
+$discoveryStatus = (new SearchConsoleInspectionService(phase22Service($discoveryBody), new SearchConsoleResponseMapper()))->inspect($request)->indexStatusResult;
+assertSameValue22('sitemaps', ['https://example.com/sitemap.xml', 'https://example.com/news.xml'], $discoveryStatus->sitemap);
+assertSameValue22('referring URLs', ['https://example.com/'], $discoveryStatus->referringUrls);
+assertSameValue22('serialized discovery data', [$discoveryStatus->sitemap, $discoveryStatus->referringUrls], [$discoveryStatus->jsonSerialize()['sitemap'], $discoveryStatus->jsonSerialize()['referring_urls']]);
+
+foreach (['sitemap' => 'https://example.com/sitemap.xml', 'referringUrls' => [7]] as $listField => $unusableList) {
+    $listFailure = '';
+    try {
+        (new SearchConsoleResponseMapper())->map(['inspectionResult' => ['indexStatusResult' => [$listField => $unusableList]]]);
+    } catch (SearchConsoleMalformedResponseException $exception) {
+        $listFailure = $exception->getMessage();
+    }
+    assertTrueValue22("unusable {$listField} is rejected", str_contains($listFailure, 'indexStatusResult.' . $listField));
+}
 
 $optionalBody = phase22BaseResponse();
 unset(
@@ -265,7 +286,7 @@ assertTrueValue22('malformed provider response throws dedicated exception', $mal
 // `{}` decodes to an empty array. As in the Merchant Center mapper, it is an object without fields.
 $emptyObjectBody = ['inspectionResult' => ['indexStatusResult' => [], 'richResultsResult' => ['verdict' => 'PASS', 'detectedItems' => [['richResultType' => 'Article', 'items' => [[]]]]]]];
 $emptyObjectResult = (new SearchConsoleInspectionService(phase22Service($emptyObjectBody), new SearchConsoleResponseMapper()))->inspect($request);
-assertSameValue22('empty index status object maps to null fields', array_fill_keys(array_keys($result->indexStatusResult->jsonSerialize()), null), $emptyObjectResult->indexStatusResult->jsonSerialize());
+assertSameValue22('empty index status object maps to empty fields', [], array_filter($emptyObjectResult->indexStatusResult->jsonSerialize()));
 assertSameValue22('empty rich-result item maps to null name', null, $emptyObjectResult->richResultsResult?->detectedItems[0]->items[0]->name);
 
 foreach ([

@@ -43,6 +43,8 @@ final class SearchConsoleResponseMapper
                 googleCanonical: $this->optionalString($indexStatusResult, 'googleCanonical', 'indexStatusResult.googleCanonical'),
                 userCanonical: $this->optionalString($indexStatusResult, 'userCanonical', 'indexStatusResult.userCanonical'),
                 crawledAs: $this->optionalString($indexStatusResult, 'crawledAs', 'indexStatusResult.crawledAs'),
+                sitemap: $this->optionalStringList($indexStatusResult, 'sitemap', 'indexStatusResult.sitemap'),
+                referringUrls: $this->optionalStringList($indexStatusResult, 'referringUrls', 'indexStatusResult.referringUrls'),
             ),
             richResultsResult: $this->mapRichResults($inspectionResult),
         );
@@ -196,6 +198,24 @@ final class SearchConsoleResponseMapper
         /** @var list<mixed> $value */
         $value = $parent[$field];
         return $value;
+    }
+
+    /**
+     * @param array<string, mixed> $parent
+     * @return list<string>
+     */
+    private function optionalStringList(array $parent, string $field, string $path): array
+    {
+        $strings = [];
+        foreach ($this->optionalList($parent, $field, $path) as $index => $value) {
+            if (!is_string($value)) {
+                throw SearchConsoleMalformedResponseException::forPath($path . '.' . $index, 'a string is required');
+            }
+
+            $strings[] = $value;
+        }
+
+        return $strings;
     }
 
     /**

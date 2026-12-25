@@ -2418,6 +2418,8 @@ $sampleProviderPayload = [
             'googleCanonical' => 'https://example.com/guides/seo',
             'userCanonical' => 'https://example.com/guides/seo',
             'crawledAs' => 'MOBILE',
+            'sitemap' => ['https://example.com/sitemap.xml'],
+            'referringUrls' => ['https://example.com/'],
         ],
         'richResultsResult' => [
             'verdict' => 'PASS',
@@ -2469,7 +2471,9 @@ The mapper returns this selected serialization for that exact fixture request:
     "page_fetch_state": "SUCCESSFUL",
     "google_canonical": "https://example.com/guides/seo",
     "user_canonical": "https://example.com/guides/seo",
-    "crawled_as": "MOBILE"
+    "crawled_as": "MOBILE",
+    "sitemap": ["https://example.com/sitemap.xml"],
+    "referring_urls": ["https://example.com/"]
   },
   "rich_results_result": {
     "verdict": "PASS",
