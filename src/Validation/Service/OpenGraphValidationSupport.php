@@ -89,6 +89,18 @@ final class OpenGraphValidationSupport
             );
         }
 
+        if (self::hasImageWithoutAlt($meta)) {
+            $diagnostics[] = new SeoCompanionDiagnosticDTO(
+                code: 'missing_og_image_alt',
+                severity: 'info',
+                message: 'A page that specifies og:image should also specify og:image:alt.',
+                field: 'og:image:alt',
+                origin: 'protocol',
+                profile: 'ogp',
+                target: new SeoDiagnosticTargetDTO('meta'),
+            );
+        }
+
         return new SeoCompanionValidationResultDTO($legacy, $diagnostics);
     }
 
@@ -128,6 +140,48 @@ final class OpenGraphValidationSupport
         };
 
         return self::value($meta, $topLevelNames);
+    }
+
+    /** @param array<string, mixed>|object $meta */
+    private static function hasImageWithoutAlt(array|object $meta): bool
+    {
+        $og = self::value($meta, ['openGraph', 'og']);
+        $isNested = is_array($og) || is_object($og);
+        $source = $isNested ? $og : $meta;
+        $altNames = $isNested ? ['og:image:alt', 'openGraphImageAlt', 'open_graph_image_alt'] : ['openGraphImageAlt', 'open_graph_image_alt'];
+        if (!self::isMissing(self::value($source, $altNames))) {
+            return false;
+        }
+
+        $imageNames = $isNested ? ['og:image', 'og:image:url', 'image', 'openGraphImage', 'open_graph_image'] : ['openGraphImage', 'open_graph_image'];
+        foreach ($imageNames as $imageName) {
+            if (self::imageLacksAlt(self::value($source, [$imageName]))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** An image is a URL, an object or array that holds its URL and alt text, or a list of them. */
+    private static function imageLacksAlt(mixed $image): bool
+    {
+        if (is_array($image) && array_is_list($image)) {
+            foreach ($image as $item) {
+                if (self::imageLacksAlt($item)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        if (is_array($image) || is_object($image)) {
+            return !self::isMissing(self::value($image, ['url', 'og:image', 'og:image:url']))
+                && self::isMissing(self::value($image, ['alt', 'og:image:alt']));
+        }
+
+        return !self::isMissing($image);
     }
 
     /**

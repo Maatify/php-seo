@@ -1289,6 +1289,11 @@ from this compact view:
 | Relative canonical candidate | `canonical_relative_provider_best_practice` / warning |
 | Open Graph with title only | warnings for missing `og:description`, `og:image`, `og:type`, and `og:url` |
 
+An Open Graph image without alt text gives `missing_og_image_alt` / info. Give the
+alt text as `['url' => …, 'alt' => …]`, `og:image:alt`, or `openGraphImageAlt`.
+`MetaTagsDTO` has no alt text, so its image always gives this diagnostic; to
+output the tag, use `OpenGraphBuilder` with `SocialImage::setAlt()`.
+
 Evidence is supplied by the caller, not discovered by these validators. For
 `unavailable_after_recognizability`, allowed values are `recognized`,
 `unrecognized`, and `unknown`; `unknown` means evidence is missing and is an

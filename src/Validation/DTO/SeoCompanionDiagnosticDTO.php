@@ -286,6 +286,7 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
 
             'missing_og_type' => self::ordinary('warning', 'protocol', 'ogp', ['og:type'], $meta),
             'missing_og_url' => self::ordinary('warning', 'protocol', 'ogp', ['og:url'], $meta),
+            'missing_og_image_alt' => self::ordinary('info', 'protocol', 'ogp', ['og:image:alt'], $meta),
             'title_too_short' => self::ordinary('warning', 'heuristic', 'seo-default', ['title'], $meta, 'same_as_code'),
             'title_too_long' => self::ordinary('warning', 'heuristic', 'seo-default', ['title'], $meta, 'same_as_code'),
             'description_too_short' => self::ordinary('warning', 'heuristic', 'seo-default', ['description'], $meta, 'same_as_code'),
