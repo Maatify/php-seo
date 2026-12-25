@@ -24,7 +24,7 @@ final readonly class SearchConsoleInspectionService
 
         $response = $this->transport->inspect($request);
         if ($response->httpStatus < 200 || $response->httpStatus >= 300) {
-            throw SearchConsoleTransportException::forHttpStatus($response->httpStatus);
+            throw SearchConsoleTransportException::forHttpStatus($response->httpStatus, $response->decodedBody);
         }
 
         return $this->responseMapper->map($response->decodedBody);

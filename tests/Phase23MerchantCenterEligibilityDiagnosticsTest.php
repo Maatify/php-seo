@@ -323,7 +323,7 @@ try {
 assertTrueValue23($malformedProductCaught, 'malformed product response throws dedicated exception');
 
 $nonTwoHundredProductCaught = false;
-$nonTwoHundredProductTransport = new Phase23FakeTransport(new MerchantCenterTransportResponseDTO(403, []));
+$nonTwoHundredProductTransport = new Phase23FakeTransport(new MerchantCenterTransportResponseDTO(403, ['error' => ['status' => 'PERMISSION_DENIED']]));
 $nonTwoHundredProductService = new MerchantCenterDiagnosticsService(
     $nonTwoHundredProductTransport,
     new MerchantCenterResponseMapper(),
@@ -331,7 +331,7 @@ $nonTwoHundredProductService = new MerchantCenterDiagnosticsService(
 try {
     $nonTwoHundredProductService->getProductDiagnostics($productRequest);
 } catch (MerchantCenterTransportException $exception) {
-    $nonTwoHundredProductCaught = $exception->httpStatus === 403;
+    $nonTwoHundredProductCaught = $exception->httpStatus === 403 && $exception->getMeta()['provider_status'] === 'PERMISSION_DENIED';
     assertSameValue23(1, $nonTwoHundredProductTransport->productCalls, 'non-2xx product call count');
 }
 assertTrueValue23($nonTwoHundredProductCaught, 'non-2xx product response throws transport exception');
