@@ -29,6 +29,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** Every typed JSON-LD setter that accepts an array for a nested node also accepts a builder, for example `ArticleJsonLdBuilder::setAuthor(new PersonJsonLdBuilder())`. Before, most of them threw a `TypeError`. Add methods also keep values that were stored with `set()` and that they dropped or split before: a single builder in the `HowTo`, `FAQPage`, `CollectionPage`, `Movie`, `MusicAlbum`, `Dataset`, and `Organization` builders, and in the first three also a single node with an `@type` and the builders in a list.
 - **Added:** `OfferJsonLdBuilder` has `setShippingDetails()`, `setHasMerchantReturnPolicy()`, `setPriceSpecification()`, and `setValidThrough()`.
 - **Added:** `AggregateRatingJsonLdBuilder` has `setItemReviewed()`.
+- **Added:** `LocalBusinessJsonLdBuilder` has `setOpeningHoursSpecification()`, `setReview()`, `setDepartment()`, `setMenu()`, and `setServesCuisine()`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

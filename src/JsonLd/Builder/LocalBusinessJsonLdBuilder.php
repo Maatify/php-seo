@@ -141,4 +141,38 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $openingHoursSpecification */
+    public function setOpeningHoursSpecification(array|JsonLdBuilderInterface $openingHoursSpecification): static
+    {
+        return $this->set('openingHoursSpecification', $this->normalizeTypedValues($openingHoursSpecification, 'OpeningHoursSpecification'));
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review */
+    public function setReview(array|JsonLdBuilderInterface $review): static
+    {
+        return $this->set('review', $this->normalizeTypedValues($review, 'Review'));
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $department */
+    public function setDepartment(array|JsonLdBuilderInterface $department): static
+    {
+        return $this->set('department', $this->normalizeTypedValues($department, 'LocalBusiness'));
+    }
+
+    /** The URL of the menu. Schema.org defines this for food establishments, so also set a type such as `Restaurant` with `set('@type', ...)`. */
+    public function setMenu(string $menu): static
+    {
+        return $this->set('menu', $menu);
+    }
+
+    /**
+     * Schema.org defines this for food establishments, so also set a type such as `Restaurant` with `set('@type', ...)`.
+     *
+     * @param string|array<int, string> $servesCuisine
+     */
+    public function setServesCuisine(string|array $servesCuisine): static
+    {
+        return $this->set('servesCuisine', $servesCuisine);
+    }
 }
