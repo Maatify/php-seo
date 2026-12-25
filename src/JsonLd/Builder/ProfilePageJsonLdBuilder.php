@@ -64,4 +64,8 @@ final class ProfilePageJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('mainEntity', $this->normalizeTypedValues($mainEntity, 'Person'));
     }
 
+    public function setDateCreated(string $dateCreated): static
+    {
+        return $this->set('dateCreated', $dateCreated);
+    }
 }

@@ -40,6 +40,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `WebSiteJsonLdBuilder` has `setAlternateName()`.
 - **Added:** `MovieJsonLdBuilder` has `setDateCreated()` and `setReview()`.
 - **Added:** `SoftwareApplicationJsonLdBuilder` has `setReview()`.
+- **Added:** `ProfilePageJsonLdBuilder` has `setDateCreated()`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
