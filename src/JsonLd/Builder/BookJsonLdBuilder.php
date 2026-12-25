@@ -70,7 +70,7 @@ final class BookJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
-    /** @param array<string, mixed>|list<array<string, mixed>>|JsonLdBuilderInterface $offers */
+    /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers */
     public function setOffers(array|JsonLdBuilderInterface $offers): static
     {
         return $this->set('offers', $offers);

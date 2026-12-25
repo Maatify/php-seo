@@ -54,7 +54,7 @@ final class CourseJsonLdBuilder extends AbstractJsonLdBuilder
         $instances[] = $this->defaultTypedValue($courseInstance, 'CourseInstance');
         return $this->set('hasCourseInstance', $instances);
     }
-    /** @param array<string, mixed>|list<array<string, mixed>>|JsonLdBuilderInterface $offers */
+    /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers */
     public function setOffers(array|JsonLdBuilderInterface $offers): static
     {
         return $this->set('offers', $offers);

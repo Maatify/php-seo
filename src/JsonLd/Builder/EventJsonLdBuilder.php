@@ -62,7 +62,7 @@ final class EventJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('performer', $this->normalizeTypedValues($performer, 'Person'));
     }
-    /** @param array<string, mixed>|list<array<string, mixed>>|JsonLdBuilderInterface $offers */
+    /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers */
     public function setOffers(array|JsonLdBuilderInterface $offers): static
     {
         return $this->set('offers', $offers);

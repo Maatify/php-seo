@@ -37,6 +37,12 @@ foreach (glob(__DIR__ . '/../src/JsonLd/Builder/*JsonLdBuilder.php') ?: [] as $f
     }
 
     foreach ((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+        preg_match_all('/@param\s+(.+?)\s+\$(\w+)/', (string) $method->getDocComment(), $documented, PREG_SET_ORDER);
+        foreach ($documented as [, $type, $name]) {
+            $acceptsNode = str_contains($type, 'array<string, mixed>');
+            jsonLdNestedBuilderAssertSame("{$class}::{$method->getName()} \${$name} accepts a builder where it accepts a node", $acceptsNode, $acceptsNode && str_contains($type, 'JsonLdBuilderInterface'));
+        }
+
         $first = $method->getParameters()[0] ?? null;
         if ($first === null || $method->getNumberOfRequiredParameters() > 1 || !str_contains((string) $first->getType(), 'JsonLdBuilderInterface')) {
             continue;
@@ -66,6 +72,10 @@ jsonLdNestedBuilderAssertSame('a single builder stays when an actor is added', [
 jsonLdNestedBuilderAssertSame('contact points', [$jane, ['telephone' => '1', '@type' => 'ContactPoint']], (new OrganizationJsonLdBuilder())->setContactPoint($newJane())->addContactPoint(['telephone' => '1'])->toArray()['contactPoint']);
 jsonLdNestedBuilderAssertSame('page parts', [['@type' => 'WebPage', 'url' => 'https://example.com/a'], ['@type' => 'WebPage', 'url' => 'https://example.com/b']], (new CollectionPageJsonLdBuilder())->setHasPart(['https://example.com/a'])->addHasPart((new WebPageJsonLdBuilder())->setUrl('https://example.com/b'))->toArray()['hasPart']);
 jsonLdNestedBuilderAssertSame('supplies', [$jane, ['@type' => 'HowToSupply', 'name' => 'Glue']], (new HowToJsonLdBuilder())->addSupply($newJane())->addSupply('Glue')->toArray()['supply']);
+jsonLdNestedBuilderAssertSame('step image', ['@type' => 'HowToStep', 'name' => 'Cut', 'image' => $jane], (new HowToJsonLdBuilder())->addStep('Cut', null, null, $newJane())->toArray()['step'][0]);
+$howTo = new HowToJsonLdBuilder();
+$howTo->set('supply', ['@type' => 'HowToSupply', 'name' => 'Glue', 'image' => $jane]);
+jsonLdNestedBuilderAssertSame('a single node stays when a supply is added', [['@type' => 'HowToSupply', 'name' => 'Glue', 'image' => $jane], ['@type' => 'HowToSupply', 'name' => 'Tape']], $howTo->addSupply('Tape')->toArray()['supply']);
 jsonLdNestedBuilderAssertSame('questions', [$jane, $jane], (new FAQPageJsonLdBuilder())->setMainEntity([$newJane()])->addQuestionArray($newJane())->toArray()['mainEntity']);
 jsonLdNestedBuilderAssertSame('list items', [
     ['@type' => 'ListItem', 'position' => 1, 'item' => $jane],

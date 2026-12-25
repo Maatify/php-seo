@@ -52,8 +52,8 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->appendTypedValue('tool', $tool, 'HowToTool');
     }
 
-    /** @param string|array<int, string>|array<string, mixed>|null $image */
-    public function addStep(string $name, ?string $text = null, ?string $url = null, string|array|null $image = null): static
+    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface|null $image */
+    public function addStep(string $name, ?string $text = null, ?string $url = null, string|array|JsonLdBuilderInterface|null $image = null): static
     {
         $step = ['@type' => 'HowToStep', 'name' => $name];
         if ($text !== null) {

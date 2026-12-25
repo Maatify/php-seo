@@ -39,7 +39,7 @@ final class SoftwareApplicationJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('softwareVersion', $softwareVersion);
     }
-    /** @param array<string, mixed>|list<array<string, mixed>>|JsonLdBuilderInterface $offers */
+    /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers */
     public function setOffers(array|JsonLdBuilderInterface $offers): static
     {
         return $this->set('offers', $offers);

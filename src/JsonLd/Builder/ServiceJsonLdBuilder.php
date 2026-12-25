@@ -45,7 +45,7 @@ final class ServiceJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('areaServed', $this->normalizeTypedValues($areaServed, 'Place'));
     }
 
-    /** @param array<string, mixed>|list<array<string, mixed>>|JsonLdBuilderInterface $offers */
+    /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers */
     public function setOffers(array|JsonLdBuilderInterface $offers): static
     {
         return $this->set('offers', $offers);
