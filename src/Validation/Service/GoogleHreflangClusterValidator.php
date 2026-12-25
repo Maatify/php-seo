@@ -47,6 +47,17 @@ final class GoogleHreflangClusterValidator
                     );
                 }
 
+                if ($tagValid && !self::isGoogleTag((string) $link->hreflang)) {
+                    $diagnostics[] = $this->diagnostic(
+                        'hreflang_tag_unsupported_by_google',
+                        'Google supports only two-letter language codes and two-letter region codes, so it does not support this value.',
+                        'hreflang',
+                        'hreflang_link',
+                        $pageIndex,
+                        $linkIndex,
+                    );
+                }
+
                 if (!$urlValid) {
                     $diagnostics[] = $this->diagnostic(
                         'hreflang_url_not_fully_qualified',
@@ -148,6 +159,12 @@ final class GoogleHreflangClusterValidator
         }
 
         return SitemapValidationSupport::result($diagnostics);
+    }
+
+    /** Checks the length of each code, not whether ISO lists it. */
+    private static function isGoogleTag(string $tag): bool
+    {
+        return preg_match('/\A(?:x-default|[a-z]{2}(?:-[a-z]{4})?(?:-[a-z]{2})?)\z/i', $tag) === 1;
     }
 
     /** @param list<array{tag: string, url: string}> $links */

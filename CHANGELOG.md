@@ -66,6 +66,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `MetaRobotsBuilder::toHtml()` accepts the name of one crawler, such as `googlebot` or `googlebot-news`. The default stays `robots`.
 - **Added:** `CanonicalUrlBuilder` and `HreflangLinkBuilder` have `toLinkHeader()`, which returns the HTTP `Link` header value for files without HTML, such as a PDF.
 - **Added:** `RobotsMetaValidationInputDTO` accepts `canonicalUrl` and `pageUrl`. With them, `GoogleRobotsMetaValidator` reports `noindex` together with the canonical URL of another page on the same host as `robots_meta_noindex_with_other_canonical`.
+- **Changed (breaking):** `GoogleHreflangClusterValidator` now reports `hreflang_tag_unsupported_by_google` for valid tags that Google does not support, such as `es-419` and three-letter languages. It previously reported nothing. Generation still accepts them.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
