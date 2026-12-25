@@ -60,4 +60,10 @@ final class WebSiteJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('potentialAction', $this->normalizeTypedValues($potentialAction, 'SearchAction'));
     }
+
+    /** @param string|array<int, string> $alternateName */
+    public function setAlternateName(string|array $alternateName): static
+    {
+        return $this->set('alternateName', $alternateName);
+    }
 }
