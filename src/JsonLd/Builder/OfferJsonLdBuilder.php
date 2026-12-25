@@ -58,4 +58,27 @@ final class OfferJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('seller', $seller instanceof JsonLdBuilderInterface ? $seller : $this->normalizeTypedValues($seller, 'Organization'));
     }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $shippingDetails */
+    public function setShippingDetails(array|JsonLdBuilderInterface $shippingDetails): static
+    {
+        return $this->set('shippingDetails', $this->normalizeTypedValues($shippingDetails, 'OfferShippingDetails'));
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasMerchantReturnPolicy */
+    public function setHasMerchantReturnPolicy(array|JsonLdBuilderInterface $hasMerchantReturnPolicy): static
+    {
+        return $this->set('hasMerchantReturnPolicy', $this->normalizeTypedValues($hasMerchantReturnPolicy, 'MerchantReturnPolicy'));
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $priceSpecification */
+    public function setPriceSpecification(array|JsonLdBuilderInterface $priceSpecification): static
+    {
+        return $this->set('priceSpecification', $this->normalizeTypedValues($priceSpecification, 'UnitPriceSpecification'));
+    }
+
+    public function setValidThrough(string $validThrough): static
+    {
+        return $this->set('validThrough', $validThrough);
+    }
 }
