@@ -68,6 +68,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `RobotsMetaValidationInputDTO` accepts `canonicalUrl` and `pageUrl`. With them, `GoogleRobotsMetaValidator` reports `noindex` together with the canonical URL of another page on the same host as `robots_meta_noindex_with_other_canonical`.
 - **Changed (breaking):** `GoogleHreflangClusterValidator` now reports `hreflang_tag_unsupported_by_google` for valid tags that Google does not support, such as `es-419` and three-letter languages. It previously reported nothing. Generation still accepts them.
 - **Added:** `RobotsRuleDTO` accepts `additionalUserAgents`, so that several crawlers share one robots.txt group.
+- **Fixed:** The message of `hreflang_alternate_set_inconsistent` no longer says that all pages must have the same alternates, because Google allows a page to omit some languages.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
