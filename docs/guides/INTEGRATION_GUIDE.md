@@ -708,7 +708,7 @@ try {
 }
 ```
 
-`SeoConflictException` is also part of the package's public exception taxonomy and its classification is tested, but the inspected current redirect/override/slug operations do not throw that generic class. The PDO duplicate path specifically throws `SeoCodeAlreadyExistsException`; catch the concrete type the operation documents instead of assuming all conflicts share one concrete class.
+`SeoConflictException` reports a missing optional dependency, not a duplicate record: `RedirectManagerService` throws it when it records a redirect without a `RedirectCommandService`, and `SeoPageRenderService` throws it when a method needs a service that it did not receive. The PDO duplicate path throws `SeoCodeAlreadyExistsException`. Catch the concrete type the operation documents instead of assuming all conflicts share one concrete class.
 
 The inherited `MaatifyException` API on the concrete SEO exception classes exposes `getErrorCode()`, `getCategory()`, `getHttpStatus()`, `isSafe()`, `isRetryable()`, and `getMeta()`. The `SeoExceptionInterface` marker itself only extends `Throwable`; code typed only to that marker should not assume those additional methods. The maintained `ExceptionArchitectureTest.php` verifies package classifications including Not Found `404`, invalid argument `400`, and conflict `409`. Treat those as package classifications available to Host policy, not a mandate that every operation map to the same response in every application. Log internal failures as appropriate and choose the user-facing response/message in the Host; do not expose internal exception messages automatically.
 

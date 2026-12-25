@@ -764,6 +764,8 @@ It returns this URL-set:
 > **URLs:** Every sitemap URL must be an absolute HTTP or HTTPS URL. The renderer percent-encodes non-ASCII characters in the path, query, and fragment, as the Sitemaps protocol requires. It does not convert host names: give a non-ASCII host in its Punycode form (`xn--…`), for example with `idn_to_ascii()`. A Unicode host throws `SeoInvalidArgumentException`.
 
 > **News Fields Handling:** When using `SitemapNewsDTO`, the `publicationDate` is accepted as-is and rendered exactly as provided. Required fields are trimmed, and providing empty required values throws a `SeoInvalidArgumentException`. Optional empty strings are normalized to `null` and are entirely omitted from the XML output. `XMLWriter` escapes markup in all text values. Text that is not valid UTF-8, or that contains a character XML 1.0 forbids, throws a `SeoInvalidArgumentException` naming the element; for example, truncating Arabic text with `substr()` can split a character.
+>
+> The optional `access`, `genres`, `keywords`, and `stockTickers` fields are not in Google's current [news sitemap reference](https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap). They are still rendered when you supply them.
 
 > **Google Image compatibility:** `SitemapImageDTO` still accepts and renders `title`, `caption`, `geoLocation`, and `license` for public/output compatibility. Google-deprecates these fields; they are not presented here as current indexing/search enhancements and have no Stack 4 runtime diagnostic. Current examples therefore use `loc` only.
 
@@ -928,6 +930,7 @@ executed HTML output is:
 ```
 
 The `content` attribute is `noindex, nofollow, noarchive, max-snippet:50`.
+Google no longer uses `noarchive`, but other search engines may.
 
 For rules that only one crawler should follow, pass its name. Google reads
 `googlebot` and `googlebot-news`. For example, `->toHtml('googlebot-news')` gives
