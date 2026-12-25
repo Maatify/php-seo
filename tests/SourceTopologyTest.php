@@ -28,7 +28,7 @@ foreach ($capabilities as $capability) {
     $declaredUses[$capability] = $uses;
 }
 
-$packageWide = ['Contract', 'Exception', 'Factory'];
+$packageWide = ['Common', 'Contract', 'Exception', 'Factory'];
 $directories = array_map(basename(...), glob($root . '/src/*', GLOB_ONLYDIR) ?: []);
 $expectedDirectories = [...$capabilities, ...$packageWide];
 sort($directories);
@@ -41,7 +41,7 @@ $responsibilities = [
     'Adapter', 'Builder', 'Command', 'Config', 'Contract', 'Criteria', 'DTO', 'Enum', 'Exception', 'Facade',
     'Factory', 'Mapper', 'Repository', 'Service', 'ValueObject',
 ];
-foreach ($capabilities as $capability) {
+foreach ([...$capabilities, 'Common'] as $capability) {
     foreach ([$capability, $capability . '/Management'] as $owner) {
         topologyAssertSame('no PHP file sits directly under ' . $owner, [], glob($root . '/src/' . $owner . '/*.php'));
         $allowed = $owner === $capability ? [...$responsibilities, 'Management'] : $responsibilities;
@@ -75,14 +75,14 @@ foreach ($files as $file) {
     topologyAssertSame('no grouped package import, which would hide a dependency: ' . $relative, 0, preg_match('/^use\s+Maatify\\\\Seo\\\\\s*\{/m', $source));
     $capability = explode('/', $relative)[0];
     preg_match_all('/Maatify\\\\Seo\\\\(\w+)/', $source, $matches);
-    if (in_array($capability, ['Contract', 'Exception'], true)) {
+    if (in_array($capability, ['Common', 'Contract', 'Exception'], true)) {
         topologyAssertSame('package-wide type depends on no capability: ' . $relative, [], array_values(array_intersect($matches[1], $capabilities)));
     }
     if (!isset($actualUses[$capability])) {
         continue;
     }
     foreach ($matches[1] as $used) {
-        if ($used !== $capability && !in_array($used, ['Contract', 'Exception'], true)) {
+        if ($used !== $capability && !in_array($used, ['Common', 'Contract', 'Exception'], true)) {
             $actualUses[$capability][$used] = $used;
         }
     }

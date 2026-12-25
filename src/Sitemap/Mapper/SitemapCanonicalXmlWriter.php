@@ -160,9 +160,7 @@ final class SitemapCanonicalXmlWriter
         }
 
         $normalizedLoc = trim((string) $loc);
-        if (filter_var($normalizedLoc, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::invalidUrl($normalizedLoc);
-        }
+        $normalizedLoc = SitemapUrlMapper::toSitemapUrl($normalizedLoc, 'loc');
 
         return [
             'loc' => $normalizedLoc,
@@ -184,7 +182,7 @@ final class SitemapCanonicalXmlWriter
     private function normalizeIndexValues(string $loc, ?string $lastmod): array
     {
         return [
-            'loc' => trim($loc),
+            'loc' => SitemapUrlMapper::toSitemapUrl(trim($loc), 'loc'),
             'lastmod' => $lastmod === null ? null : trim($lastmod),
         ];
     }
@@ -221,7 +219,7 @@ final class SitemapCanonicalXmlWriter
     {
         if ($url instanceof SitemapUrlDTO) {
             return [
-                'loc' => trim($url->loc),
+                'loc' => SitemapUrlMapper::toSitemapUrl(trim($url->loc), 'loc'),
                 'lastmod' => $this->nullableNonEmptyString($url->lastmod),
                 'changefreq' => $this->nullableNonEmptyString($url->changefreq),
                 'priority' => $url->priority,
@@ -242,9 +240,7 @@ final class SitemapCanonicalXmlWriter
         }
 
         $normalizedLoc = trim((string) $loc);
-        if (filter_var($normalizedLoc, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::invalidUrl($normalizedLoc);
-        }
+        $normalizedLoc = SitemapUrlMapper::toSitemapUrl($normalizedLoc, 'loc');
 
         $lastmod = $this->nullableArrayString($url, 'lastmod');
         if ($lastmod !== null && !SitemapUrlDTO::isValidLastmod($lastmod)) {
@@ -539,9 +535,7 @@ final class SitemapCanonicalXmlWriter
         if (!HreflangTagNormalizer::isStrictDomainCompatible($hreflang)) {
             throw SeoInvalidArgumentException::emptyField('hreflang');
         }
-        if (filter_var($url, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::invalidUrl($url);
-        }
+        $url = SitemapUrlMapper::toSitemapUrl($url, 'url');
 
         return [
             'hreflang' => HreflangTagNormalizer::normalize($hreflang),
@@ -563,13 +557,11 @@ final class SitemapCanonicalXmlWriter
         if ($loc === '') {
             throw SeoInvalidArgumentException::emptyField('loc');
         }
-        if (filter_var($loc, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::invalidUrl($loc);
-        }
+        $loc = SitemapUrlMapper::toSitemapUrl($loc, 'loc');
 
         $license = $this->nullableNonEmptyString($license);
-        if ($license !== null && filter_var($license, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::invalidUrl($license);
+        if ($license !== null) {
+            $license = SitemapUrlMapper::toSitemapUrl($license, 'license');
         }
 
         return [
@@ -597,9 +589,7 @@ final class SitemapCanonicalXmlWriter
         if ($thumbnailLoc === '') {
             throw SeoInvalidArgumentException::emptyField('thumbnailLoc');
         }
-        if (filter_var($thumbnailLoc, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::invalidUrl($thumbnailLoc);
-        }
+        $thumbnailLoc = SitemapUrlMapper::toSitemapUrl($thumbnailLoc, 'thumbnailLoc');
 
         $title = trim($title);
         if ($title === '') {
@@ -612,13 +602,13 @@ final class SitemapCanonicalXmlWriter
         }
 
         $contentLoc = $this->nullableNonEmptyString($contentLoc);
-        if ($contentLoc !== null && filter_var($contentLoc, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::invalidUrl($contentLoc);
+        if ($contentLoc !== null) {
+            $contentLoc = SitemapUrlMapper::toSitemapUrl($contentLoc, 'contentLoc');
         }
 
         $playerLoc = $this->nullableNonEmptyString($playerLoc);
-        if ($playerLoc !== null && filter_var($playerLoc, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::invalidUrl($playerLoc);
+        if ($playerLoc !== null) {
+            $playerLoc = SitemapUrlMapper::toSitemapUrl($playerLoc, 'playerLoc');
         }
 
         if ($contentLoc === null && $playerLoc === null) {

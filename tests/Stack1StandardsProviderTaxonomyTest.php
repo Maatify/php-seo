@@ -241,6 +241,6 @@ stack1AssertThrows('hreflang cluster pages must be a list', static fn() => stack
 stack1AssertThrows('hreflang cluster rejects duplicate exact page identity', static fn() => new HreflangValidationClusterDTO([$page, new HreflangValidationPageDTO('  page identity  ', [])]));
 
 stack1AssertThrows('existing strict sitemap URL DTO remains strict', static fn() => new SitemapUrlDTO('not-a-url'));
-stack1AssertThrows('existing strict RobotsTxtDTO remains strict for Unicode URL', static fn() => new RobotsTxtDTO(sitemaps: ['https://مثال.com/sitemap.xml']));
+stack1AssertThrows('existing strict RobotsTxtDTO remains strict', static fn() => new RobotsTxtDTO(sitemaps: ['not-a-url']));
 
 fwrite(STDOUT, "Stack 1 standards/provider taxonomy tests passed.\n");

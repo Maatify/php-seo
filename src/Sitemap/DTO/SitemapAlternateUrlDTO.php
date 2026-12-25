@@ -6,6 +6,7 @@ namespace Maatify\Seo\Sitemap\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\Mapper\HreflangTagNormalizer;
+use Maatify\Seo\Sitemap\Mapper\SitemapUrlMapper;
 
 final readonly class SitemapAlternateUrlDTO implements \JsonSerializable
 {
@@ -22,9 +23,7 @@ final readonly class SitemapAlternateUrlDTO implements \JsonSerializable
         if (trim($this->url) === '') {
             throw SeoInvalidArgumentException::emptyField('url');
         }
-        if (filter_var($this->url, FILTER_VALIDATE_URL) === false) {
-            throw SeoInvalidArgumentException::emptyField('url');
-        }
+        SitemapUrlMapper::toSitemapUrl($this->url, 'url');
     }
 
     /**

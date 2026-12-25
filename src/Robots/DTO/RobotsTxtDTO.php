@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Robots\DTO;
 
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 final readonly class RobotsTxtDTO
@@ -20,7 +21,7 @@ final readonly class RobotsTxtDTO
     ) {
         foreach ($this->sitemaps as $index => $sitemapUrl) {
             self::assertSafeValue($sitemapUrl, "sitemap {$index}");
-            if (filter_var($sitemapUrl, FILTER_VALIDATE_URL) === false) {
+            if (!HttpUrlValidator::isValid($sitemapUrl)) {
                 throw SeoInvalidArgumentException::invalidUrl($sitemapUrl);
             }
         }

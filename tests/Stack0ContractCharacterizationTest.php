@@ -226,8 +226,7 @@ stack0AssertSame('robots rule preserves leading-wildcard disallow path', ['*/pri
 stack0AssertThrows('robots rule still rejects empty allow pattern', static fn() => new RobotsRuleDTO('*', allow: ['']));
 stack0AssertThrows('robots rule still rejects blank disallow pattern', static fn() => new RobotsRuleDTO('*', disallow: [' ']));
 new RobotsTxtDTO(sitemaps: ['https://example.com/sitemap.xml']);
-stack0AssertThrows('robots Sitemap still uses ASCII-only FILTER_VALIDATE_URL for Unicode host', static fn() => new RobotsTxtDTO(sitemaps: ['https://مثال.com/sitemap.xml']));
-stack0AssertThrows('robots Sitemap still uses ASCII-only FILTER_VALIDATE_URL for Unicode path', static fn() => new RobotsTxtDTO(sitemaps: ['https://example.com/العربية/sitemap.xml']));
+new RobotsTxtDTO(sitemaps: ['https://مثال.com/sitemap.xml', 'https://example.com/العربية/sitemap.xml']);
 
 $ogResult = SeoMetaValidator::validate([
     'title' => 'A valid title for Stack Zero',

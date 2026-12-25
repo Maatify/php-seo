@@ -512,7 +512,7 @@ stack2AssertThrows('strict Sitemap control injection', static fn() => new Robots
 stack2AssertTrue('strict leading wildcard compatibility remains accepted', (new RobotsRuleDTO('*', disallow: ['*/private']))->disallow === ['*/private']);
 stack2AssertThrows('strict empty Allow behavior remains rejected', static fn() => new RobotsRuleDTO('*', allow: ['']));
 stack2AssertThrows('strict blank Disallow behavior remains rejected', static fn() => new RobotsRuleDTO('*', disallow: [' ']));
-stack2AssertThrows('strict Unicode Sitemap behavior remains rejected', static fn() => new RobotsTxtDTO(sitemaps: ['https://مثال.com/sitemap.xml']));
+stack2AssertTrue('strict generation accepts a Unicode Sitemap URL', (new RobotsTxtDTO(sitemaps: ['https://مثال.com/sitemap.xml']))->sitemaps === ['https://مثال.com/sitemap.xml']);
 
 $strictRenderer = new RobotsTxtRenderer();
 $strictRobots = new RobotsTxtDTO(
