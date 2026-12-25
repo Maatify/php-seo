@@ -840,6 +840,10 @@ Disallow: /private/
 Sitemap: https://example.com/sitemap.xml
 ```
 
+A rule without `allow` or `disallow` paths is rendered with an empty `Disallow:`,
+which restricts nothing. Without that line, crawlers would apply the next group's
+rules to this user agent as well. Pass `disallow: ['']` to state it explicitly.
+
 `Crawl-delay` is emitted as supplied for compatibility. It is not part of the
 RFC 9309 core rules or Google's supported robots directives. The separate RFC
 and Google candidate validators report their own profile diagnostics; rendering

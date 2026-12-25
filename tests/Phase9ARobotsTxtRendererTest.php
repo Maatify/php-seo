@@ -117,10 +117,47 @@ $dto = new RobotsTxtDTO(rules: [$rule]);
 $expected = <<<TXT
 User-agent: *
 Crawl-delay: 10
+Disallow:
 
 TXT;
 
 testPhase9ARobotsTxtRendererTestAssertSameValue('testRenderWithCrawlDelay', $expected, $renderer->render($dto));
+
+// testRuleWithoutPathsDoesNotJoinTheNextGroup
+$blockAll = new RobotsRuleDTO(userAgent: '*', disallow: ['/']);
+$expected = <<<TXT
+User-agent: Googlebot
+Disallow:
+
+User-agent: *
+Disallow: /
+
+TXT;
+
+foreach ([new RobotsRuleDTO(userAgent: 'Googlebot'), new RobotsRuleDTO(userAgent: 'Googlebot', disallow: [''])] as $unrestricted) {
+    testPhase9ARobotsTxtRendererTestAssertSameValue(
+        'testRuleWithoutPathsDoesNotJoinTheNextGroup',
+        $expected,
+        $renderer->render(new RobotsTxtDTO(rules: [$unrestricted, $blockAll])),
+    );
+}
+
+// testCrawlDelayRuleDoesNotJoinTheNextGroup
+$expected = <<<TXT
+User-agent: Googlebot
+Crawl-delay: 5
+Disallow:
+
+User-agent: *
+Disallow: /
+
+TXT;
+
+testPhase9ARobotsTxtRendererTestAssertSameValue(
+    'testCrawlDelayRuleDoesNotJoinTheNextGroup',
+    $expected,
+    $renderer->render(new RobotsTxtDTO(rules: [new RobotsRuleDTO(userAgent: 'Googlebot', crawlDelay: 5), $blockAll])),
+);
 
 // testEmptyUserAgentThrowsException
 assertException(
@@ -138,9 +175,9 @@ assertException(
     'Field [allow path] must not be empty.',
 );
 
-// testEmptyDisallowPathThrowsException
+// testBlankDisallowPathThrowsException
 assertException(
-    'testEmptyDisallowPathThrowsException',
+    'testBlankDisallowPathThrowsException',
     static fn() => new RobotsRuleDTO(userAgent: '*', disallow: ['   ']),
     SeoInvalidArgumentException::class,
     'Field [disallow path] must not be empty.',
