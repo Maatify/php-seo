@@ -61,7 +61,7 @@ final class SearchConsoleResponseMapper
         if ($rawRichResults === null) {
             return null;
         }
-        if (!is_array($rawRichResults) || array_is_list($rawRichResults)) {
+        if (!$this->isObjectArray($rawRichResults)) {
             throw SearchConsoleMalformedResponseException::forPath(
                 'inspectionResult.richResultsResult',
                 'an object or null is required',
@@ -72,7 +72,7 @@ final class SearchConsoleResponseMapper
         $richResults = $rawRichResults;
         $detectedItems = [];
         foreach ($this->optionalList($richResults, 'detectedItems', 'richResultsResult.detectedItems') as $index => $rawDetectedItem) {
-            if (!is_array($rawDetectedItem) || array_is_list($rawDetectedItem)) {
+            if (!$this->isObjectArray($rawDetectedItem)) {
                 throw SearchConsoleMalformedResponseException::forPath(
                     'richResultsResult.detectedItems.' . $index,
                     'an object is required',
@@ -83,7 +83,7 @@ final class SearchConsoleResponseMapper
             $detectedItem = $rawDetectedItem;
             $items = [];
             foreach ($this->requiredList($detectedItem, 'items', 'richResultsResult.detectedItems.' . $index . '.items') as $itemIndex => $rawItem) {
-                if (!is_array($rawItem) || array_is_list($rawItem)) {
+                if (!$this->isObjectArray($rawItem)) {
                     throw SearchConsoleMalformedResponseException::forPath(
                         'richResultsResult.detectedItems.' . $index . '.items.' . $itemIndex,
                         'an object is required',
@@ -94,7 +94,7 @@ final class SearchConsoleResponseMapper
                 $item = $rawItem;
                 $issues = [];
                 foreach ($this->optionalList($item, 'issues', 'richResultsResult.detectedItems.' . $index . '.items.' . $itemIndex . '.issues') as $issueIndex => $rawIssue) {
-                    if (!is_array($rawIssue) || array_is_list($rawIssue)) {
+                    if (!$this->isObjectArray($rawIssue)) {
                         throw SearchConsoleMalformedResponseException::forPath(
                             'richResultsResult.detectedItems.' . $index . '.items.' . $itemIndex . '.issues.' . $issueIndex,
                             'an object is required',
@@ -149,13 +149,19 @@ final class SearchConsoleResponseMapper
      */
     private function requiredObject(array $parent, string $field, string $path): array
     {
-        if (!array_key_exists($field, $parent) || !is_array($parent[$field]) || array_is_list($parent[$field])) {
+        if (!array_key_exists($field, $parent) || !$this->isObjectArray($parent[$field])) {
             throw SearchConsoleMalformedResponseException::forPath($path, 'an object is required');
         }
 
         /** @var array<string, mixed> $value */
         $value = $parent[$field];
         return $value;
+    }
+
+    /** An empty JSON object decodes to an empty array, like an empty list. */
+    private function isObjectArray(mixed $value): bool
+    {
+        return is_array($value) && ($value === [] || !array_is_list($value));
     }
 
     /**

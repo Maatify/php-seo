@@ -252,6 +252,26 @@ try {
 }
 assertTrueValue22('malformed provider response throws dedicated exception', $malformedCaught);
 
+// `{}` decodes to an empty array. As in the Merchant Center mapper, it is an object without fields.
+$emptyObjectBody = ['inspectionResult' => ['indexStatusResult' => [], 'richResultsResult' => ['verdict' => 'PASS', 'detectedItems' => [['richResultType' => 'Article', 'items' => [[]]]]]]];
+$emptyObjectResult = (new SearchConsoleInspectionService(phase22Service($emptyObjectBody), new SearchConsoleResponseMapper()))->inspect($request);
+assertSameValue22('empty index status object maps to null fields', array_fill_keys(array_keys($result->indexStatusResult->jsonSerialize()), null), $emptyObjectResult->indexStatusResult->jsonSerialize());
+assertSameValue22('empty rich-result item maps to null name', null, $emptyObjectResult->richResultsResult?->detectedItems[0]->items[0]->name);
+
+foreach ([
+    'inspectionResult.indexStatusResult' => ['inspectionResult' => []],
+    'richResultsResult.verdict' => ['inspectionResult' => ['indexStatusResult' => [], 'richResultsResult' => []]],
+    'issues.0.issueMessage' => ['inspectionResult' => ['indexStatusResult' => [], 'richResultsResult' => ['verdict' => 'FAIL', 'detectedItems' => [['richResultType' => 'Article', 'items' => [['issues' => [[]]]]]]]]],
+] as $missingPath => $incompleteBody) {
+    $missingFieldMessage = '';
+    try {
+        (new SearchConsoleInspectionService(phase22Service($incompleteBody), new SearchConsoleResponseMapper()))->inspect($request);
+    } catch (SearchConsoleMalformedResponseException $exception) {
+        $missingFieldMessage = $exception->getMessage();
+    }
+    assertTrueValue22("empty object still needs its required field {$missingPath}", str_contains($missingFieldMessage, $missingPath));
+}
+
 $nonTwoHundredCaught = false;
 try {
     (new SearchConsoleInspectionService(
