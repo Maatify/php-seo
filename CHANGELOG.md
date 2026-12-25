@@ -50,6 +50,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** `SitemapProtocolValidator` now also reports `sitemap_loc_length_exceeds_measure_boundary` for a Sitemap Index entry.
 - **Changed (breaking):** Sitemap output no longer rounds `priority` to one decimal. `0.85` was written as `0.9`; it is now written as given, with up to six decimals.
 - **Changed (breaking):** Sitemap dates with a time zone offset above `14:00`, such as `+23:59`, are now rejected in `lastmod`, video dates, and the sitemap validators, because the Sitemaps XML schema rejects them.
+- **Added:** `SeoValidationContextDTO` accepts the evidence `google_news.reference_time`. `GoogleNewsSitemapValidator` compares each publication date with it to report articles older than two days. Without it, the age stays `unknown`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

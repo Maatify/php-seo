@@ -1285,6 +1285,11 @@ The package exposes Google image, video, and news sitemap diagnostics through
 the complete entry-point matrix is listed above. Supply the matching candidate
 DTOs and evidence when using video/news profiles.
 
+To check that news articles are at most two days old, pass the current time as
+evidence, for example `'google_news.reference_time' => date(DATE_ATOM)`. The
+validators do not read the clock. `google_news.freshness` evidence for one
+article takes precedence.
+
 ---
 
 ## 12. Existing SitemapGeneratorService Example

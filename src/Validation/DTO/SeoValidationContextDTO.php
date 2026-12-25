@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Validation\DTO;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
 
 final readonly class SeoValidationContextDTO
 {
@@ -23,6 +24,7 @@ final readonly class SeoValidationContextDTO
         'google_news.original_publication' => ['shape' => 'nested', 'states' => ['original', 'not_original', 'unknown']],
         'google_news.publication_name_match' => ['shape' => 'nested', 'states' => ['matched', 'mismatched', 'unknown']],
         'google_news.freshness' => ['shape' => 'nested', 'states' => ['within_window', 'outside_window', 'unknown']],
+        'google_news.reference_time' => ['shape' => 'datetime', 'states' => []],
         'google_news.title_content_conformance' => ['shape' => 'nested', 'states' => ['conforming', 'nonconforming', 'unknown']],
         'robots_meta.unavailable_after_recognizability' => ['shape' => 'scalar', 'states' => ['recognized', 'unrecognized', 'unknown']],
     ];
@@ -43,6 +45,13 @@ final readonly class SeoValidationContextDTO
             $contract = self::EVIDENCE_CONTRACTS[$key];
             if ($contract['shape'] === 'scalar') {
                 self::assertState($key, $value, $contract['states']);
+                continue;
+            }
+
+            if ($contract['shape'] === 'datetime') {
+                if (!is_string($value) || !str_contains($value, 'T') || !SitemapUrlDTO::isValidLastmod($value)) {
+                    throw SeoInvalidArgumentException::invalidValue("evidence.{$key}", 'Expected a date and time with a time zone.');
+                }
                 continue;
             }
 
