@@ -39,23 +39,23 @@ final class SoftwareApplicationJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('softwareVersion', $softwareVersion);
     }
-    /** @param array<string, mixed>|list<array<string, mixed>> $offers */
-    public function setOffers(array $offers): static
+    /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers */
+    public function setOffers(array|JsonLdBuilderInterface $offers): static
     {
         return $this->set('offers', $offers);
     }
-    /** @param array<string, mixed>|list<mixed> $aggregateRating */
-    public function setAggregateRating(array $aggregateRating): static
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */
+    public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
-    /** @param string|array<string, mixed>|list<mixed> $author */
-    public function setAuthor(string|array $author): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author */
+    public function setAuthor(string|array|JsonLdBuilderInterface $author): static
     {
         return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
     }
-    /** @param string|array<string, mixed>|list<mixed> $publisher */
-    public function setPublisher(string|array $publisher): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
+    public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
@@ -63,8 +63,8 @@ final class SoftwareApplicationJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('downloadUrl', $downloadUrl);
     }
-    /** @param string|array<int, string>|array<string, mixed> $screenshot */
-    public function setScreenshot(string|array $screenshot): static
+    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $screenshot */
+    public function setScreenshot(string|array|JsonLdBuilderInterface $screenshot): static
     {
         return $this->set('screenshot', $screenshot);
     }

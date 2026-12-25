@@ -28,8 +28,8 @@ final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('url', $url);
     }
 
-    /** @param string|array<int, string> $image */
-    public function setImage(string|array $image): static
+    /** @param string|array<int, string>|JsonLdBuilderInterface $image */
+    public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $image);
     }
@@ -44,8 +44,8 @@ final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('jobTitle', $jobTitle);
     }
 
-    /** @param string|array<string, mixed>|list<mixed> $worksFor */
-    public function setWorksFor(string|array $worksFor): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $worksFor */
+    public function setWorksFor(string|array|JsonLdBuilderInterface $worksFor): static
     {
         return $this->set('worksFor', $this->normalizeTypedValues($worksFor, 'Organization'));
     }
@@ -80,8 +80,8 @@ final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('telephone', $telephone);
     }
 
-    /** @param array<string, mixed>|list<mixed> $address */
-    public function setAddress(array $address): static
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $address */
+    public function setAddress(array|JsonLdBuilderInterface $address): static
     {
         return $this->set('address', $this->normalizeTypedValues($address, 'PostalAddress'));
     }

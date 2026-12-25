@@ -75,8 +75,8 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('url', $url);
     }
 
-    /** @param string|array<int, string> $image */
-    public function setImage(string|array $image): static
+    /** @param string|array<int, string>|JsonLdBuilderInterface $image */
+    public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $image);
     }
@@ -87,8 +87,8 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->setImage($images);
     }
 
-    /** @param string|array<string, mixed> $author */
-    public function setAuthor(string|array $author): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $author */
+    public function setAuthor(string|array|JsonLdBuilderInterface $author): static
     {
         if (is_string($author)) {
             $author = [
@@ -100,8 +100,8 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('author', $author);
     }
 
-    /** @param string|array<string, mixed> $publisher */
-    public function setPublisher(string|array $publisher): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $publisher */
+    public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         if (is_string($publisher)) {
             $publisher = [
@@ -123,8 +123,8 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('dateModified', $dateModified);
     }
 
-    /** @param string|array<string, mixed> $mainEntityOfPage */
-    public function setMainEntityOfPage(string|array $mainEntityOfPage): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $mainEntityOfPage */
+    public function setMainEntityOfPage(string|array|JsonLdBuilderInterface $mainEntityOfPage): static
     {
         if (is_string($mainEntityOfPage)) {
             $mainEntityOfPage = [

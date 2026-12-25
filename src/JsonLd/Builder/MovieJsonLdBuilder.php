@@ -26,8 +26,8 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('url', $url);
     }
-    /** @param string|array<int, string>|array<string, mixed> $image */
-    public function setImage(string|array $image): static
+    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $image */
+    public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $image);
     }
@@ -35,15 +35,15 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed>|list<mixed> $director */
-    public function setDirector(string|array $director): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $director */
+    public function setDirector(string|array|JsonLdBuilderInterface $director): static
     {
         return $this->set('director', $this->normalizeTypedValues($director, 'Person'));
     }
-    /** @param array<int, string|array<string, mixed>> $actors */
+    /** @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $actors */
     public function setActors(array $actors): static
     {
-        /** @var list<array<string, mixed>> $normalizedActors */
+        /** @var list<array<string, mixed>|JsonLdBuilderInterface> $normalizedActors */
         $normalizedActors = [];
         foreach ($actors as $actor) {
             $normalizedActors[] = $this->normalizePerson($actor);
@@ -51,13 +51,13 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
 
         return $this->set('actor', $normalizedActors);
     }
-    /** @param string|array<string, mixed> $actor */
-    public function addActor(string|array $actor): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $actor */
+    public function addActor(string|array|JsonLdBuilderInterface $actor): static
     {
         return $this->appendValue('actor', $this->normalizePerson($actor));
     }
-    /** @param string|array<string, mixed>|list<mixed> $productionCompany */
-    public function setProductionCompany(string|array $productionCompany): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $productionCompany */
+    public function setProductionCompany(string|array|JsonLdBuilderInterface $productionCompany): static
     {
         return $this->set('productionCompany', $this->normalizeTypedValues($productionCompany, 'Organization'));
     }
@@ -74,26 +74,28 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('genre', $genre);
     }
-    /** @param array<string, mixed>|list<mixed> $aggregateRating */
-    public function setAggregateRating(array $aggregateRating): static
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */
+    public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
 
     /**
-     * @param string|array<string, mixed> $person
-     * @return array<string, mixed>
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $person
+     * @return array<string, mixed>|JsonLdBuilderInterface
      */
-    private function normalizePerson(string|array $person): array
+    private function normalizePerson(string|array|JsonLdBuilderInterface $person): array|JsonLdBuilderInterface
     {
         return $this->normalizeTypedValue($person, 'Person', 'name');
     }
 
-    /** @param array<string, mixed> $value */
-    private function appendValue(string $key, array $value): static
+    /** @param array<string, mixed>|JsonLdBuilderInterface $value */
+    private function appendValue(string $key, array|JsonLdBuilderInterface $value): static
     {
         $values = $this->get($key);
-        if (!is_array($values)) {
+        if ($values instanceof JsonLdBuilderInterface) {
+            $values = [$values];
+        } elseif (!is_array($values)) {
             $values = [];
         } elseif (isset($values['@type'])) {
             /** @var array<string, mixed> $existingValue */

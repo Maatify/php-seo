@@ -26,8 +26,8 @@ final class MusicAlbumJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('url', $url);
     }
-    /** @param string|array<int, string>|array<string, mixed> $image */
-    public function setImage(string|array $image): static
+    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $image */
+    public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $image);
     }
@@ -35,8 +35,8 @@ final class MusicAlbumJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed>|list<mixed> $artist */
-    public function setByArtist(string|array $artist): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $artist */
+    public function setByArtist(string|array|JsonLdBuilderInterface $artist): static
     {
         return $this->set('byArtist', $this->normalizeTypedValues($artist, 'MusicGroup'));
     }
@@ -57,10 +57,10 @@ final class MusicAlbumJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('genre', $genre);
     }
-    /** @param array<int, string|array<string, mixed>> $tracks */
+    /** @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $tracks */
     public function setTracks(array $tracks): static
     {
-        /** @var list<array<string, mixed>> $normalizedTracks */
+        /** @var list<array<string, mixed>|JsonLdBuilderInterface> $normalizedTracks */
         $normalizedTracks = [];
         foreach ($tracks as $track) {
             $normalizedTracks[] = $this->normalizeTrack($track);
@@ -68,8 +68,8 @@ final class MusicAlbumJsonLdBuilder extends AbstractJsonLdBuilder
 
         return $this->set('track', $normalizedTracks);
     }
-    /** @param string|array<string, mixed> $track */
-    public function addTrack(string|array $track): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $track */
+    public function addTrack(string|array|JsonLdBuilderInterface $track): static
     {
         return $this->appendValue('track', $this->normalizeTrack($track));
     }
@@ -79,19 +79,21 @@ final class MusicAlbumJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * @param string|array<string, mixed> $track
-     * @return array<string, mixed>
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $track
+     * @return array<string, mixed>|JsonLdBuilderInterface
      */
-    private function normalizeTrack(string|array $track): array
+    private function normalizeTrack(string|array|JsonLdBuilderInterface $track): array|JsonLdBuilderInterface
     {
         return $this->normalizeTypedValue($track, 'MusicRecording', 'name');
     }
 
-    /** @param array<string, mixed> $value */
-    private function appendValue(string $key, array $value): static
+    /** @param array<string, mixed>|JsonLdBuilderInterface $value */
+    private function appendValue(string $key, array|JsonLdBuilderInterface $value): static
     {
         $values = $this->get($key);
-        if (!is_array($values)) {
+        if ($values instanceof JsonLdBuilderInterface) {
+            $values = [$values];
+        } elseif (!is_array($values)) {
             $values = [];
         } elseif (isset($values['@type'])) {
             /** @var array<string, mixed> $existingValue */

@@ -26,8 +26,8 @@ final class CourseJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed>|list<mixed> $provider */
-    public function setProvider(string|array $provider): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $provider */
+    public function setProvider(string|array|JsonLdBuilderInterface $provider): static
     {
         return $this->set('provider', $this->normalizeTypedValues($provider, 'Organization'));
     }
@@ -39,13 +39,13 @@ final class CourseJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('educationalCredentialAwarded', $credential);
     }
-    /** @param array<string, mixed>|list<mixed> $courseInstance */
-    public function setHasCourseInstance(array $courseInstance): static
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $courseInstance */
+    public function setHasCourseInstance(array|JsonLdBuilderInterface $courseInstance): static
     {
         return $this->set('hasCourseInstance', $this->normalizeTypedValues($courseInstance, 'CourseInstance'));
     }
-    /** @param array<string, mixed> $courseInstance */
-    public function addCourseInstance(array $courseInstance): static
+    /** @param array<string, mixed>|JsonLdBuilderInterface $courseInstance */
+    public function addCourseInstance(array|JsonLdBuilderInterface $courseInstance): static
     {
         $instances = $this->get('hasCourseInstance');
         if (!is_array($instances) || isset($instances['@type'])) {
@@ -54,13 +54,13 @@ final class CourseJsonLdBuilder extends AbstractJsonLdBuilder
         $instances[] = $this->defaultTypedValue($courseInstance, 'CourseInstance');
         return $this->set('hasCourseInstance', $instances);
     }
-    /** @param array<string, mixed>|list<array<string, mixed>> $offers */
-    public function setOffers(array $offers): static
+    /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers */
+    public function setOffers(array|JsonLdBuilderInterface $offers): static
     {
         return $this->set('offers', $offers);
     }
-    /** @param array<string, mixed>|list<mixed> $aggregateRating */
-    public function setAggregateRating(array $aggregateRating): static
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */
+    public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }

@@ -26,13 +26,13 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<int, string>|array<string, mixed> $image */
-    public function setImage(string|array $image): static
+    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $image */
+    public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $image);
     }
-    /** @param string|array<string, mixed>|list<mixed> $author */
-    public function setAuthor(string|array $author): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author */
+    public function setAuthor(string|array|JsonLdBuilderInterface $author): static
     {
         return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
     }
@@ -74,32 +74,32 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->appendValue('recipeIngredient', $ingredient);
     }
-    /** @param array<int, string|array<string, mixed>> $instructions */
+    /** @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $instructions */
     public function setRecipeInstructions(array $instructions): static
     {
         return $this->set('recipeInstructions', array_map([$this, 'normalizeInstruction'], array_values($instructions)));
     }
-    /** @param string|array<string, mixed> $instruction */
-    public function addRecipeInstruction(string|array $instruction): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $instruction */
+    public function addRecipeInstruction(string|array|JsonLdBuilderInterface $instruction): static
     {
         return $this->appendValue('recipeInstructions', $this->normalizeInstruction($instruction));
     }
-    /** @param array<string, mixed>|list<mixed> $nutrition */
-    public function setNutrition(array $nutrition): static
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $nutrition */
+    public function setNutrition(array|JsonLdBuilderInterface $nutrition): static
     {
         return $this->set('nutrition', $this->normalizeTypedValues($nutrition, 'NutritionInformation'));
     }
-    /** @param array<string, mixed>|list<mixed> $aggregateRating */
-    public function setAggregateRating(array $aggregateRating): static
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */
+    public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
 
     /**
-     * @param string|array<string, mixed> $instruction
-     * @return array<string, mixed>
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $instruction
+     * @return array<string, mixed>|JsonLdBuilderInterface
      */
-    private function normalizeInstruction(string|array $instruction): array
+    private function normalizeInstruction(string|array|JsonLdBuilderInterface $instruction): array|JsonLdBuilderInterface
     {
         if (is_string($instruction)) {
             return ['@type' => 'HowToStep', 'text' => $instruction];

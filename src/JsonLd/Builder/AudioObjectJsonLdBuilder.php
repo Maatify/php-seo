@@ -50,13 +50,13 @@ final class AudioObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('encodingFormat', $encodingFormat);
     }
-    /** @param string|array<string, mixed>|list<mixed> $creator */
-    public function setCreator(string|array $creator): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $creator */
+    public function setCreator(string|array|JsonLdBuilderInterface $creator): static
     {
         return $this->set('creator', $this->normalizeTypedValues($creator, 'Person'));
     }
-    /** @param string|array<string, mixed>|list<mixed> $publisher */
-    public function setPublisher(string|array $publisher): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
+    public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }

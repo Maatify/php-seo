@@ -116,29 +116,31 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->setSameAs($normalizedSameAs);
     }
 
-    /** @param array<string, mixed>|list<mixed> $contactPoint */
-    public function setContactPoint(array $contactPoint): static
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $contactPoint */
+    public function setContactPoint(array|JsonLdBuilderInterface $contactPoint): static
     {
         return $this->set('contactPoint', $this->normalizeTypedValues($contactPoint, 'ContactPoint'));
     }
 
-    /** @param array<string, mixed> $contactPoint */
-    public function addContactPoint(array $contactPoint): static
+    /** @param array<string, mixed>|JsonLdBuilderInterface $contactPoint */
+    public function addContactPoint(array|JsonLdBuilderInterface $contactPoint): static
     {
         $contactPoints = $this->get('contactPoint');
-        if (!is_array($contactPoints)) {
+        if ($contactPoints instanceof JsonLdBuilderInterface) {
+            $contactPoints = [$contactPoints];
+        } elseif (!is_array($contactPoints)) {
             $contactPoints = [];
         } elseif (self::isAssociativeArray($contactPoints)) {
             $contactPoints = [$contactPoints];
         }
 
-        $contactPoints[] = self::withDefaultType($contactPoint, 'ContactPoint');
+        $contactPoints[] = $this->defaultTypedValue($contactPoint, 'ContactPoint');
 
         return $this->set('contactPoint', $contactPoints);
     }
 
-    /** @param array<string, mixed>|list<mixed> $address */
-    public function setAddress(array $address): static
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $address */
+    public function setAddress(array|JsonLdBuilderInterface $address): static
     {
         return $this->set('address', $this->normalizeTypedValues($address, 'PostalAddress'));
     }
@@ -169,19 +171,6 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         }
 
         return $this->setAddress($address);
-    }
-
-    /**
-     * @param array<string, mixed> $schema
-     * @return array<string, mixed>
-     */
-    private static function withDefaultType(array $schema, string $type): array
-    {
-        if (!isset($schema['@type'])) {
-            $schema['@type'] = $type;
-        }
-
-        return $schema;
     }
 
     /** @param array<mixed> $value */

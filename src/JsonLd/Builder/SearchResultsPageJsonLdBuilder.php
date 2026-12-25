@@ -32,18 +32,18 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed>|list<mixed> $website */
-    public function setIsPartOf(string|array $website): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $website */
+    public function setIsPartOf(string|array|JsonLdBuilderInterface $website): static
     {
         return $this->set('isPartOf', $this->normalizeTypedValues($website, 'WebSite', 'url'));
     }
-    /** @param string|array<string, mixed>|list<mixed> $breadcrumb */
-    public function setBreadcrumb(string|array $breadcrumb): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $breadcrumb */
+    public function setBreadcrumb(string|array|JsonLdBuilderInterface $breadcrumb): static
     {
         return $this->set('breadcrumb', $this->normalizeTypedValues($breadcrumb, 'BreadcrumbList', '@id'));
     }
-    /** @param string|array<string, mixed>|list<mixed> $image */
-    public function setPrimaryImageOfPage(string|array $image): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $image */
+    public function setPrimaryImageOfPage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('primaryImageOfPage', $this->normalizeTypedValues($image, 'ImageObject', 'url'));
     }
@@ -55,13 +55,13 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('dateModified', $dateModified);
     }
-    /** @param string|array<string, mixed>|list<mixed> $about */
-    public function setAbout(string|array $about): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $about */
+    public function setAbout(string|array|JsonLdBuilderInterface $about): static
     {
         return $this->set('about', $this->normalizeTypedValues($about, 'Thing'));
     }
-    /** @param string|array<string, mixed>|list<mixed> $mainEntity */
-    public function setMainEntity(string|array $mainEntity): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $mainEntity */
+    public function setMainEntity(string|array|JsonLdBuilderInterface $mainEntity): static
     {
         return $this->set('mainEntity', $this->normalizeTypedValues($mainEntity, 'Thing'));
     }
@@ -75,7 +75,7 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
     /**
      * Adds an `ItemList` with these results to the page's `mainEntity`. A second call replaces it.
      *
-     * @param array<int, string|array<string, mixed>> $items
+     * @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $items
      */
     public function setItemListElement(array $items): static
     {
@@ -90,9 +90,9 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
     /**
      * Adds a result to the `ItemList` in the page's `mainEntity`.
      *
-     * @param string|array<string, mixed> $item
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $item
      */
-    public function addResult(string|array $item, ?string $name = null): static
+    public function addResult(string|array|JsonLdBuilderInterface $item, ?string $name = null): static
     {
         $results = $this->results();
         $results[] = $this->normalizeResult($item, count($results) + 1, $name);
@@ -120,10 +120,10 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * @param string|array<string, mixed> $item
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $item
      * @return array<string, mixed>
      */
-    private function normalizeResult(string|array $item, int $position, ?string $name = null): array
+    private function normalizeResult(string|array|JsonLdBuilderInterface $item, int $position, ?string $name = null): array
     {
         if (is_array($item) && ($item['@type'] ?? null) === 'ListItem') {
             $item['position'] = $position;

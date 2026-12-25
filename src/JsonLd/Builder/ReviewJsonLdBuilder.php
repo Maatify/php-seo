@@ -18,29 +18,39 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    /** @param string|array<string, mixed> $itemReviewed */
-    public function setItemReviewed(string|array $itemReviewed): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $itemReviewed */
+    public function setItemReviewed(string|array|JsonLdBuilderInterface $itemReviewed): static
     {
         return $this->set('itemReviewed', $itemReviewed);
     }
 
-    /** @param int|float|string|array<string, mixed>|list<mixed> $rating */
-    public function setReviewRating(int|float|string|array $rating, ?float $bestRating = null, ?float $worstRating = null): static
+    /** @param int|float|string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $rating */
+    public function setReviewRating(int|float|string|array|JsonLdBuilderInterface $rating, ?float $bestRating = null, ?float $worstRating = null): static
     {
         $toNode = static fn(mixed $value): mixed => is_int($value) || is_float($value) ? ['@type' => 'Rating', 'ratingValue' => $value] : $value;
         $isList = is_array($rating) && array_is_list($rating);
-        /** @var string|array<string, mixed>|list<mixed> $value */
+        /** @var string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $value */
         $value = $isList ? array_map($toNode, $rating) : $toNode($rating);
         $ratings = $this->normalizeTypedValues($value, 'Rating', 'ratingValue');
         $bounds = array_filter(['bestRating' => $bestRating, 'worstRating' => $worstRating], static fn(?float $bound): bool => $bound !== null);
 
-        return $this->set('reviewRating', array_is_list($ratings)
-            ? array_map(static fn(mixed $item): mixed => is_array($item) ? array_replace($item, $bounds) : $item, $ratings)
-            : array_replace($ratings, $bounds));
+        $withBounds = static function (mixed $item) use ($bounds): mixed {
+            if ($item instanceof JsonLdBuilderInterface && $bounds !== []) {
+                // Leave the caller's builder unchanged.
+                $item = clone $item;
+                foreach ($bounds as $key => $bound) {
+                    $item->set($key, $bound);
+                }
+            }
+
+            return is_array($item) ? array_replace($item, $bounds) : $item;
+        };
+
+        return $this->set('reviewRating', is_array($ratings) && array_is_list($ratings) ? array_map($withBounds, $ratings) : $withBounds($ratings));
     }
 
-    /** @param string|array<string, mixed>|list<mixed> $author */
-    public function setAuthor(string|array $author): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author */
+    public function setAuthor(string|array|JsonLdBuilderInterface $author): static
     {
         return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
     }
@@ -60,8 +70,8 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('datePublished', $datePublished);
     }
 
-    /** @param string|array<string, mixed>|list<mixed> $publisher */
-    public function setPublisher(string|array $publisher): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
+    public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }

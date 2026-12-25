@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -27,25 +31,16 @@ final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    /** @param array<string, mixed> $question */
-    public function addQuestionArray(array $question): static
+    /** @param array<string, mixed>|JsonLdBuilderInterface $question */
+    public function addQuestionArray(array|JsonLdBuilderInterface $question): static
     {
-        $questions = $this->get('mainEntity');
-        $normalizedQuestions = [];
-        if (is_array($questions)) {
-            foreach ($questions as $existingQuestion) {
-                if (is_array($existingQuestion)) {
-                    $normalizedQuestions[] = $this->normalizeQuestion($existingQuestion);
-                }
-            }
-        }
-
+        $normalizedQuestions = array_map($this->normalizeQuestion(...), $this->existingNodes('mainEntity'));
         $normalizedQuestions[] = $this->normalizeQuestion($question);
 
         return $this->set('mainEntity', $normalizedQuestions);
     }
 
-    /** @param array<int, array<string, mixed>> $questions */
+    /** @param array<int, array<string, mixed>|JsonLdBuilderInterface> $questions */
     public function setMainEntity(array $questions): static
     {
         $normalizedQuestions = [];
@@ -62,11 +57,15 @@ final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * @param array<array-key, mixed> $question
-     * @return array<array-key, mixed>
+     * @param array<array-key, mixed>|JsonLdBuilderInterface $question
+     * @return array<array-key, mixed>|JsonLdBuilderInterface
      */
-    private function normalizeQuestion(array $question): array
+    private function normalizeQuestion(array|JsonLdBuilderInterface $question): array|JsonLdBuilderInterface
     {
+        if ($question instanceof JsonLdBuilderInterface) {
+            return $question;
+        }
+
         if (!isset($question['@type'])) {
             $question['@type'] = 'Question';
         }

@@ -26,8 +26,8 @@ final class BookJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('url', $url);
     }
-    /** @param string|array<int, string>|array<string, mixed> $image */
-    public function setImage(string|array $image): static
+    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $image */
+    public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $image);
     }
@@ -35,13 +35,13 @@ final class BookJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed>|list<mixed> $author */
-    public function setAuthor(string|array $author): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $author */
+    public function setAuthor(string|array|JsonLdBuilderInterface $author): static
     {
         return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
     }
-    /** @param string|array<string, mixed>|list<mixed> $publisher */
-    public function setPublisher(string|array $publisher): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
+    public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
@@ -65,13 +65,13 @@ final class BookJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('inLanguage', $inLanguage);
     }
-    /** @param array<string, mixed>|list<mixed> $aggregateRating */
-    public function setAggregateRating(array $aggregateRating): static
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */
+    public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
-    /** @param array<string, mixed>|list<array<string, mixed>> $offers */
-    public function setOffers(array $offers): static
+    /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers */
+    public function setOffers(array|JsonLdBuilderInterface $offers): static
     {
         return $this->set('offers', $offers);
     }

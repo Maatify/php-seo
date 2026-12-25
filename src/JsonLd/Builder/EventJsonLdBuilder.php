@@ -42,28 +42,28 @@ final class EventJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('eventAttendanceMode', $eventAttendanceMode);
     }
-    /** @param string|array<string, mixed>|list<mixed> $location */
-    public function setLocation(string|array $location): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $location */
+    public function setLocation(string|array|JsonLdBuilderInterface $location): static
     {
         return $this->set('location', $this->normalizeTypedValues($location, 'Place'));
     }
-    /** @param string|array<int, string>|array<string, mixed> $image */
-    public function setImage(string|array $image): static
+    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $image */
+    public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $image);
     }
-    /** @param string|array<string, mixed>|list<mixed> $organizer */
-    public function setOrganizer(string|array $organizer): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $organizer */
+    public function setOrganizer(string|array|JsonLdBuilderInterface $organizer): static
     {
         return $this->set('organizer', $this->normalizeTypedValues($organizer, 'Organization'));
     }
-    /** @param string|array<string, mixed>|list<mixed> $performer */
-    public function setPerformer(string|array $performer): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $performer */
+    public function setPerformer(string|array|JsonLdBuilderInterface $performer): static
     {
         return $this->set('performer', $this->normalizeTypedValues($performer, 'Person'));
     }
-    /** @param array<string, mixed>|list<array<string, mixed>> $offers */
-    public function setOffers(array $offers): static
+    /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers */
+    public function setOffers(array|JsonLdBuilderInterface $offers): static
     {
         return $this->set('offers', $offers);
     }
