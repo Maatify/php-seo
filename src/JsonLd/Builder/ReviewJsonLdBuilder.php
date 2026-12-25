@@ -27,9 +27,11 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param int|float|string|array<string, mixed>|list<mixed> $rating */
     public function setReviewRating(int|float|string|array $rating, ?float $bestRating = null, ?float $worstRating = null): static
     {
-        $ratings = is_array($rating)
-            ? $this->normalizeTypedValues($rating, 'Rating', 'ratingValue')
-            : ['@type' => 'Rating', 'ratingValue' => $rating];
+        $toNode = static fn(mixed $value): mixed => is_int($value) || is_float($value) ? ['@type' => 'Rating', 'ratingValue' => $value] : $value;
+        $isList = is_array($rating) && array_is_list($rating);
+        /** @var string|array<string, mixed>|list<mixed> $value */
+        $value = $isList ? array_map($toNode, $rating) : $toNode($rating);
+        $ratings = $this->normalizeTypedValues($value, 'Rating', 'ratingValue');
         $bounds = array_filter(['bestRating' => $bestRating, 'worstRating' => $worstRating], static fn(?float $bound): bool => $bound !== null);
 
         return $this->set('reviewRating', array_is_list($ratings)

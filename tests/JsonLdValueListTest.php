@@ -71,4 +71,19 @@ jsonLdValueListAssertSame(
     (new ReviewJsonLdBuilder())->setReviewRating([['ratingValue' => 4], ['ratingValue' => 3]], 5.0)->toArray()['reviewRating'],
 );
 
+jsonLdValueListAssertSame(
+    'numeric and string ratings in a list become typed ratings',
+    [
+        ['@type' => 'Rating', 'ratingValue' => 4, 'bestRating' => 5.0, 'worstRating' => 1.0],
+        ['@type' => 'Rating', 'ratingValue' => 4.5, 'bestRating' => 5.0, 'worstRating' => 1.0],
+        ['@type' => 'Rating', 'ratingValue' => '3', 'bestRating' => 5.0, 'worstRating' => 1.0],
+    ],
+    (new ReviewJsonLdBuilder())->setReviewRating([4, 4.5, '3'], 5.0, 1.0)->toArray()['reviewRating'],
+);
+jsonLdValueListAssertSame(
+    'a rating object keeps its numeric properties',
+    ['ratingValue' => 4, 'bestRating' => 10, '@type' => 'Rating'],
+    (new ReviewJsonLdBuilder())->setReviewRating(['ratingValue' => 4, 'bestRating' => 10])->toArray()['reviewRating'],
+);
+
 echo "JSON-LD value list tests passed ({$checkedSetters} setters).\n";
