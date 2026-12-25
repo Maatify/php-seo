@@ -75,4 +75,45 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
 
         return $this->setRegionsAllowed($normalizedRegionsAllowed);
     }
+
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $creator */
+    public function setCreator(string|array|JsonLdBuilderInterface $creator): static
+    {
+        return $this->set('creator', $this->normalizeTypedValues($creator, 'Person'));
+    }
+
+    public function setExpires(string $expires): static
+    {
+        return $this->set('expires', $expires);
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasPart */
+    public function setHasPart(array|JsonLdBuilderInterface $hasPart): static
+    {
+        return $this->set('hasPart', $this->normalizeTypedValues($hasPart, 'Clip'));
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $potentialAction */
+    public function setPotentialAction(array|JsonLdBuilderInterface $potentialAction): static
+    {
+        return $this->set('potentialAction', $this->normalizeTypedValues($potentialAction, 'SeekToAction'));
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publication */
+    public function setPublication(array|JsonLdBuilderInterface $publication): static
+    {
+        return $this->set('publication', $this->normalizeTypedValues($publication, 'BroadcastEvent'));
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $interactionStatistic */
+    public function setInteractionStatistic(array|JsonLdBuilderInterface $interactionStatistic): static
+    {
+        return $this->set('interactionStatistic', $this->normalizeTypedValues($interactionStatistic, 'InteractionCounter'));
+    }
+
+    /** @param string|array<int, string> $ineligibleRegion */
+    public function setIneligibleRegion(string|array $ineligibleRegion): static
+    {
+        return $this->set('ineligibleRegion', $ineligibleRegion);
+    }
 }
