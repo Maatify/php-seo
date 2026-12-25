@@ -63,11 +63,11 @@ final class RobotsTxtRenderer
         }
 
         foreach ($rule->allow as $allow) {
-            $lines[] = "Allow: {$allow}";
+            $lines[] = 'Allow: ' . self::encodePath($allow);
         }
 
         foreach ($rule->disallow as $disallow) {
-            $lines[] = $disallow === '' ? 'Disallow:' : "Disallow: {$disallow}";
+            $lines[] = $disallow === '' ? 'Disallow:' : 'Disallow: ' . self::encodePath($disallow);
         }
 
         // Without a rule line, crawlers merge this user agent into the next group.
@@ -76,5 +76,11 @@ final class RobotsTxtRenderer
         }
 
         return implode("\n", $lines);
+    }
+
+    /** Crawlers read an unencoded "#" as the start of a comment, which would shorten and widen the rule. */
+    private static function encodePath(string $path): string
+    {
+        return str_replace('#', '%23', $path);
     }
 }
