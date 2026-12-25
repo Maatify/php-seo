@@ -1599,6 +1599,11 @@ pages. Presets accept package options for canonical, robots, social metadata,
 breadcrumbs, and extra schemas. The last breadcrumb may have a `null` `url`, which
 omits its `item`; Google then uses the URL of the page.
 
+Product presets set `og:type` to `product`. The [Open Graph protocol](https://ogp.me/#types)
+does not define this type, but Pinterest [requires](https://developers.pinterest.com/docs/web-features/product-rich-pins/)
+`product` or `og:product` when product Rich Pins use Open Graph. To use only types from the protocol, pass
+`'openGraphType' => 'website'`.
+
 `social_html` and `html` are newline-separated rendered strings. The runnable
 [`seo-page-presets.php`](../../examples/seo-page-presets.php) prints their full
 values along with the complete `social_tags` list. The preset composes from
