@@ -119,6 +119,39 @@ $openGraphMissing = SeoMetaValidator::validate(['title' => 'A valid title', 'des
 assertContainsCode11A('OpenGraph missing description warning exists', $openGraphMissing, 'missing_og_description');
 assertContainsCode11A('OpenGraph missing image warning exists', $openGraphMissing, 'missing_og_image');
 
+$openGraphCodes = static fn(array $image): array => array_column(SeoMetaValidator::validate([
+    'title' => 'A valid title',
+    'description' => 'This page has a valid description that exceeds the configured minimum length.',
+    'openGraph' => ['title' => 'OG title', 'description' => 'OG description', ...$image],
+])->issues, 'code');
+$imageUrl = 'https://example.com/a.jpg';
+foreach ([
+    'string' => ['image' => $imageUrl],
+    'list of URLs' => ['og:image' => [$imageUrl, 'https://example.com/b.jpg']],
+    'array with url' => ['image' => ['url' => $imageUrl, 'width' => 1200]],
+    'list of arrays' => ['image' => [['url' => $imageUrl], ['url' => 'https://example.com/b.jpg']]],
+    'object with url' => ['image' => (object) ['url' => $imageUrl]],
+    'og:image:url only' => ['og:image:url' => $imageUrl],
+    'list after an empty entry' => ['image' => ['', $imageUrl]],
+] as $form => $image) {
+    assertSameValue11A('OpenGraph image is found as ' . $form, [], $openGraphCodes($image));
+}
+foreach ([
+    'empty list' => ['image' => []],
+    'list of empty values' => ['image' => ['', null, ['url' => '']]],
+    'array without url' => ['image' => ['width' => 1200]],
+    'image width only' => ['og:image:width' => 1200],
+] as $form => $image) {
+    assertSameValue11A('OpenGraph image is missing in ' . $form, ['missing_og_image'], $openGraphCodes($image));
+}
+assertSameValue11A('top-level OpenGraph image list is found', [], array_column(SeoMetaValidator::validate([
+    'title' => 'A valid title',
+    'description' => 'This page has a valid description that exceeds the configured minimum length.',
+    'openGraphTitle' => 'OG title',
+    'openGraphDescription' => 'OG description',
+    'openGraphImage' => [['url' => $imageUrl]],
+])->issues, 'code'));
+
 $twitterMissing = SeoMetaValidator::validate(['title' => 'A valid title', 'description' => 'This page has a valid description that exceeds the configured minimum length.', 'twitter' => ['card' => 'summary']]);
 assertContainsCode11A('Twitter missing title warning exists', $twitterMissing, 'missing_twitter_title');
 assertContainsCode11A('Twitter missing description warning exists', $twitterMissing, 'missing_twitter_description');
