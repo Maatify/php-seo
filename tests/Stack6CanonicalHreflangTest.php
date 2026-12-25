@@ -141,6 +141,14 @@ function stack6AssertLinkCodeTarget(SeoCompanionValidationResultDTO $result, str
 $canonicalValidator = new GoogleCanonicalValidator();
 $hreflangValidator = new GoogleHreflangClusterValidator();
 
+// 0. Google supports only two-letter language and region codes, and an optional script.
+foreach (['en' => 0, 'EN-us' => 0, 'zh-Hant' => 0, 'zh-Hans-US' => 0, 'X-Default' => 0, 'es-419' => 1, 'fil' => 1, 'fil-PH' => 1, 'zh-Hant-419' => 1] as $googleTag => $expectedCount) {
+    $googleTagResult = $hreflangValidator->validate(new HreflangValidationClusterDTO([
+        new HreflangValidationPageDTO('https://example.com/a', [new HreflangValidationLinkDTO($googleTag, 'https://example.com/a')]),
+    ]));
+    stack6AssertSame("Google support for {$googleTag}", array_fill(0, $expectedCount, 'hreflang_tag_unsupported_by_google'), stack6Codes($googleTagResult));
+}
+
 // 1. The two new public profile signatures are exact and standalone.
 stack6AssertProfileSignature(
     'GoogleCanonicalValidator signature',

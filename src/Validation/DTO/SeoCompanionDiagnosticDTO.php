@@ -283,6 +283,7 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
             'hreflang_reciprocal_link_missing' => self::ordinary('warning', 'provider', 'google', ['href'], $hreflangPage),
             'hreflang_alternate_set_inconsistent' => self::ordinary('warning', 'provider', 'google', ['href'], $hreflangPage),
             'hreflang_url_not_fully_qualified' => self::ordinary('warning', 'provider', 'google', ['href'], $hreflangLink),
+            'hreflang_tag_unsupported_by_google' => self::ordinary('warning', 'provider', 'google', ['hreflang'], $hreflangLink),
             'hreflang_tag_invalid_syntax' => self::ordinary('warning', 'provider', 'google', ['hreflang'], $hreflangLink),
 
             'missing_og_type' => self::ordinary('warning', 'protocol', 'ogp', ['og:type'], $meta),

@@ -1761,6 +1761,9 @@ values, and emits a canonical link tag with the query value HTML-escaped.
 `GoogleHreflangClusterValidator` return separate companion diagnostics. The
 hreflang profile checks its defined lexical, URL, self-reference, reciprocity,
 and alternate-set boundaries; it does not establish ISO registry membership.
+Syntactically valid tags with a three-letter language, such as `fil`, or a numeric
+region, such as `es-419`, give `hreflang_tag_unsupported_by_google`, because
+Google supports only two-letter codes. The builder still generates them.
 Generation alone does not assert that a cluster passes validation.
 
 A file without HTML, such as a PDF, needs these links in the HTTP `Link` header.
