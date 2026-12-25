@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** Image and news sitemap elements now follow the order that Google's XML schemas require. Any code that compares the exact XML must expect `image:caption` and `image:geo_location` before `image:title`, and `news:access` and `news:genres` before `news:publication_date`.
 - **Changed (breaking):** `ContactPageJsonLdBuilder` and `SearchResultsPageJsonLdBuilder` now write contact points, results, and the query under `mainEntity`, as `ContactPoint`, `ItemList`, and `SearchAction`. Schema.org does not define `contactPoint`, `itemListElement`, or `query` for these pages. The contact page preset changes the same way, and a new search page builder no longer starts with an empty `itemListElement`. An entity from `setMainEntity()` stays next to them in a list, and `remove('mainEntity')` removes them all.
 - **Fixed:** An import dry run now rejects the rows that the import itself rejects, such as a 302 redirect or a 301 redirect without a target. It previously counted them as created.
+- **Changed (breaking):** `MerchantCenterTransportException` and `SearchConsoleTransportException` now return `true` from `isRetryable()` for a provider 429 or 503. Their `getMeta()` now holds the provider HTTP status, error status, and error reason (from `ErrorInfo` or `errors`), without the provider message.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

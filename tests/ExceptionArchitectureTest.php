@@ -195,6 +195,46 @@ testExceptionArchitectureTestAssertSameValue($merchantCenterPrevious, $merchantC
 testExceptionArchitectureTestAssertSameValue('Merchant Center provider request failed with HTTP status [429].', MerchantCenterTransportException::forHttpStatus(429)->getMessage(), 'Merchant Center transport factory message');
 testExceptionArchitectureTestAssertSameValue(429, MerchantCenterTransportException::forHttpStatus(429)->httpStatus, 'Merchant Center transport factory provider status');
 
+foreach ([SearchConsoleTransportException::class, MerchantCenterTransportException::class] as $transportException) {
+    foreach ([403 => false, 429 => true, 500 => false, 503 => true] as $providerStatus => $isRetryable) {
+        testExceptionArchitectureTestAssertSameValue($isRetryable, $transportException::forHttpStatus($providerStatus)->isRetryable(), "{$transportException} retry for {$providerStatus}");
+        testExceptionArchitectureTestAssertSameValue($isRetryable, (new $transportException('Failed.', $providerStatus))->isRetryable(), "{$transportException} constructor retry for {$providerStatus}");
+    }
+    testExceptionArchitectureTestAssertSameValue(false, (new $transportException('Failed.'))->isRetryable(), "{$transportException} retry without a status");
+    testExceptionArchitectureTestAssertSameValue(['provider_http_status' => 503], $transportException::forHttpStatus(503)->getMeta(), "{$transportException} meta without a body");
+    testExceptionArchitectureTestAssertSameValue(
+        ['provider_http_status' => 429, 'provider_status' => 'RESOURCE_EXHAUSTED', 'provider_reason' => 'rateLimitExceeded'],
+        $transportException::forHttpStatus(429, ['error' => [
+            'code' => 429,
+            'message' => 'Quota exceeded for account 12345',
+            'status' => 'RESOURCE_EXHAUSTED',
+            'errors' => [['reason' => 'rateLimitExceeded', 'message' => 'Quota exceeded for account 12345']],
+            'details' => [['metadata' => ['consumer' => 'projects/12345']]],
+        ]])->getMeta(),
+        "{$transportException} meta keeps the cause without the provider message",
+    );
+    $errorInfo = [
+        '@type' => 'type.googleapis.com/google.rpc.ErrorInfo',
+        'reason' => 'quotaExceeded',
+        'domain' => 'merchantapi.googleapis.com',
+        'metadata' => ['REASON' => 'QUOTA_REQUEST_RATE_TOO_HIGH', 'ACCOUNT_IDS' => '[12345]'],
+    ];
+    foreach ([
+        'QUOTA_REQUEST_RATE_TOO_HIGH' => [['@type' => 'type.googleapis.com/google.rpc.Help'], $errorInfo],
+        'quotaExceeded' => [['metadata' => ['ACCOUNT_IDS' => '[12345]']] + $errorInfo],
+        'rateLimitExceeded' => [['metadata' => ['REASON' => 'account 12345'], 'reason' => 'user@example.com'] + $errorInfo],
+    ] as $expectedReason => $details) {
+        testExceptionArchitectureTestAssertSameValue(
+            ['provider_http_status' => 429, 'provider_status' => 'RESOURCE_EXHAUSTED', 'provider_reason' => $expectedReason],
+            $transportException::forHttpStatus(429, ['error' => ['status' => 'RESOURCE_EXHAUSTED', 'details' => $details, 'errors' => [['reason' => 'rateLimitExceeded']]]])->getMeta(),
+            "{$transportException} meta reads the most specific reason: {$expectedReason}",
+        );
+    }
+    foreach (['text', ['status' => 'account 12345', 'errors' => [['reason' => 'user@example.com']]], ['status' => 7, 'errors' => 'x']] as $unusable) {
+        testExceptionArchitectureTestAssertSameValue(['provider_http_status' => 400], $transportException::forHttpStatus(400, ['error' => $unusable])->getMeta(), "{$transportException} meta ignores unusable error values");
+    }
+}
+
 $jsonException = new JsonException('invalid UTF-8 sequence', 73);
 $jsonLdBuild = JsonLdBuildException::encodingFailed($jsonException);
 assertSeoMarker($jsonLdBuild, 'JSON-LD build exception');

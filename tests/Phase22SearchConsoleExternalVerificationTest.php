@@ -255,11 +255,11 @@ assertTrueValue22('malformed provider response throws dedicated exception', $mal
 $nonTwoHundredCaught = false;
 try {
     (new SearchConsoleInspectionService(
-        phase22Service(['ignored' => true], 403),
+        phase22Service(['error' => ['status' => 'PERMISSION_DENIED']], 403),
         new SearchConsoleResponseMapper(),
     ))->inspect($request);
 } catch (SearchConsoleTransportException $exception) {
-    $nonTwoHundredCaught = $exception->httpStatus === 403;
+    $nonTwoHundredCaught = $exception->httpStatus === 403 && $exception->getMeta()['provider_status'] === 'PERMISSION_DENIED';
 }
 assertTrueValue22('non-2xx response throws provider exception', $nonTwoHundredCaught);
 

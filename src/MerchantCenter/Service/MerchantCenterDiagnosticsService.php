@@ -9,6 +9,7 @@ use Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateRequestDTO;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterAggregateStatusListResultDTO;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductRequestDTO;
 use Maatify\Seo\MerchantCenter\DTO\MerchantCenterProductStatusResultDTO;
+use Maatify\Seo\MerchantCenter\DTO\MerchantCenterTransportResponseDTO;
 use Maatify\Seo\MerchantCenter\Exception\MerchantCenterInvalidRequestException;
 use Maatify\Seo\MerchantCenter\Exception\MerchantCenterTransportException;
 use Maatify\Seo\MerchantCenter\Mapper\MerchantCenterResponseMapper;
@@ -26,7 +27,7 @@ final readonly class MerchantCenterDiagnosticsService
         $this->validateProductRequest($request);
 
         $response = $this->transport->getProduct($request);
-        $this->assertSuccessfulResponse($response->httpStatus);
+        $this->assertSuccessfulResponse($response);
 
         return $this->responseMapper->mapProductResponse($response->decodedBody);
     }
@@ -37,7 +38,7 @@ final readonly class MerchantCenterDiagnosticsService
         $this->validateAggregateRequest($request);
 
         $response = $this->transport->listAggregateProductStatuses($request);
-        $this->assertSuccessfulResponse($response->httpStatus);
+        $this->assertSuccessfulResponse($response);
 
         return $this->responseMapper->mapAggregateStatusListResponse($response->decodedBody);
     }
@@ -83,10 +84,10 @@ final readonly class MerchantCenterDiagnosticsService
         }
     }
 
-    private function assertSuccessfulResponse(int $httpStatus): void
+    private function assertSuccessfulResponse(MerchantCenterTransportResponseDTO $response): void
     {
-        if ($httpStatus < 200 || $httpStatus >= 300) {
-            throw MerchantCenterTransportException::forHttpStatus($httpStatus);
+        if ($response->httpStatus < 200 || $response->httpStatus >= 300) {
+            throw MerchantCenterTransportException::forHttpStatus($response->httpStatus, $response->decodedBody);
         }
     }
 }
