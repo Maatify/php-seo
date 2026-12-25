@@ -82,6 +82,10 @@ function stack2AssertDiagnostics(string $label, SeoCompanionValidationResultDTO 
         'robots_google_rule_before_user_agent',
         'robots_meta_indexifembedded_without_noindex',
         'robots_meta_unavailable_after_missing',
+        'robots_meta_unknown_rule',
+        'robots_meta_invalid_value',
+        'robots_meta_conflicting_rules',
+        'robots_meta_rule_unused_by_google',
         'robots_meta_unavailable_after_recognizability',
     ];
 
@@ -457,6 +461,34 @@ stack2AssertDiagnostics('indexifembedded provider diagnostic', $indexIfEmbedded,
     ],
 ]);
 stack2AssertDiagnostics('indexifembedded with noindex', $metaValidator->validate(new RobotsMetaValidationInputDTO(['noindex', 'indexifembedded'])), []);
+stack2AssertDiagnostics('indexifembedded with none', $metaValidator->validate(new RobotsMetaValidationInputDTO(['none', 'indexifembedded'])), []);
+foreach ([
+    [['index', 'follow', 'max-snippet:-1', 'max-image-preview:large', 'max-video-preview: 0', 'notranslate', 'noimageindex', ''], []],
+    [['ALL', 'Max-Image-Preview:Standard'], []],
+    [['noindex', 'nofollow', 'none'], []],
+    [['nosnippet', 'max-snippet:0'], []],
+    [['max-snippet:50', 'max-snippet:50'], []],
+    [['nosnippet', 'max-snippet:50'], ['robots_meta_conflicting_rules']],
+    [['max-snippet:10', 'max-snippet:50'], ['robots_meta_conflicting_rules']],
+    [['max-image-preview:none', 'max-image-preview:large'], ['robots_meta_conflicting_rules']],
+    [['foo'], ['robots_meta_unknown_rule']],
+    [['noindex:x'], ['robots_meta_unknown_rule']],
+    [['max-snippet:abc'], ['robots_meta_invalid_value']],
+    [['max-snippet:-2'], ['robots_meta_invalid_value']],
+    [['max-video-preview'], ['robots_meta_invalid_value']],
+    [['max-image-preview:huge'], ['robots_meta_invalid_value']],
+    [['unavailable_after'], ['robots_meta_unavailable_after_missing']],
+    [['index', 'noindex'], ['robots_meta_conflicting_rules']],
+    [['follow', 'nofollow'], ['robots_meta_conflicting_rules']],
+    [['index', 'none'], ['robots_meta_conflicting_rules']],
+    [['all', 'none'], ['robots_meta_conflicting_rules']],
+    [['noarchive', 'nocache'], ['robots_meta_rule_unused_by_google', 'robots_meta_rule_unused_by_google']],
+] as [$metaRules, $metaCodes]) {
+    stack2AssertSame('Google robots meta codes for ' . implode(', ', $metaRules), $metaCodes, array_map(
+        static fn($diagnostic): string => $diagnostic->code,
+        $metaValidator->validate(new RobotsMetaValidationInputDTO($metaRules))->diagnostics,
+    ));
+}
 stack2AssertDiagnostics('unavailable_after missing diagnostic', $metaValidator->validate(new RobotsMetaValidationInputDTO(['unavailable_after:   '])), [
     [
         'code' => 'robots_meta_unavailable_after_missing',

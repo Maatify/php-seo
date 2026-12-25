@@ -11,6 +11,8 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
  */
 final class MetaRobotsBuilder
 {
+    private const DIRECTIVE_ALL = 'all';
+    private const DIRECTIVE_NONE = 'none';
     private const DIRECTIVE_INDEX = 'index';
     private const DIRECTIVE_NOINDEX = 'noindex';
     private const DIRECTIVE_INDEXIFEMBEDDED = 'indexifembedded';
@@ -35,7 +37,7 @@ final class MetaRobotsBuilder
      */
     public function index(): static
     {
-        return $this->addExclusive(self::DIRECTIVE_INDEX, [self::DIRECTIVE_NOINDEX]);
+        return $this->expandCombined()->addExclusive(self::DIRECTIVE_INDEX, [self::DIRECTIVE_NOINDEX]);
     }
 
     /**
@@ -43,7 +45,7 @@ final class MetaRobotsBuilder
      */
     public function noIndex(): static
     {
-        return $this->addExclusive(self::DIRECTIVE_NOINDEX, [self::DIRECTIVE_INDEX]);
+        return $this->expandCombined()->addExclusive(self::DIRECTIVE_NOINDEX, [self::DIRECTIVE_INDEX]);
     }
 
     /**
@@ -51,7 +53,7 @@ final class MetaRobotsBuilder
      */
     public function follow(): static
     {
-        return $this->addExclusive(self::DIRECTIVE_FOLLOW, [self::DIRECTIVE_NOFOLLOW]);
+        return $this->expandCombined()->addExclusive(self::DIRECTIVE_FOLLOW, [self::DIRECTIVE_NOFOLLOW]);
     }
 
     /**
@@ -59,7 +61,7 @@ final class MetaRobotsBuilder
      */
     public function noFollow(): static
     {
-        return $this->addExclusive(self::DIRECTIVE_NOFOLLOW, [self::DIRECTIVE_FOLLOW]);
+        return $this->expandCombined()->addExclusive(self::DIRECTIVE_NOFOLLOW, [self::DIRECTIVE_FOLLOW]);
     }
 
     /**
@@ -152,10 +154,20 @@ final class MetaRobotsBuilder
 
     /**
      * Add an arbitrary directive while preserving uniqueness and known exclusivity rules.
+     *
+     * `none` means `noindex, nofollow`, and `all` means `index, follow`, so each one replaces those four rules.
      */
     public function add(string $directive): static
     {
         return match ($directive) {
+            self::DIRECTIVE_ALL, self::DIRECTIVE_NONE => $this->addExclusive($directive, [
+                self::DIRECTIVE_ALL,
+                self::DIRECTIVE_NONE,
+                self::DIRECTIVE_INDEX,
+                self::DIRECTIVE_NOINDEX,
+                self::DIRECTIVE_FOLLOW,
+                self::DIRECTIVE_NOFOLLOW,
+            ]),
             self::DIRECTIVE_INDEX => $this->index(),
             self::DIRECTIVE_NOINDEX => $this->noIndex(),
             self::DIRECTIVE_FOLLOW => $this->follow(),
@@ -227,6 +239,24 @@ final class MetaRobotsBuilder
         $content = htmlspecialchars($this->build(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         return '<meta name="robots" content="' . $content . '">';
+    }
+
+    /**
+     * Split `none` or `all` into its two rules, so that changing one of them keeps the other.
+     */
+    private function expandCombined(): static
+    {
+        $expanded = [];
+        foreach ($this->directives as $directive) {
+            array_push($expanded, ...match ($directive) {
+                self::DIRECTIVE_NONE => [self::DIRECTIVE_NOINDEX, self::DIRECTIVE_NOFOLLOW],
+                self::DIRECTIVE_ALL => [self::DIRECTIVE_INDEX, self::DIRECTIVE_FOLLOW],
+                default => [$directive],
+            });
+        }
+        $this->directives = $expanded;
+
+        return $this;
     }
 
     /**

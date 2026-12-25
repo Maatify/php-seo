@@ -98,6 +98,18 @@ testBatch1AMetaRobotsBuilderTestAssertSameValue('follow', $builder->build(), 'fo
 $builder->add('nofollow');
 testBatch1AMetaRobotsBuilderTestAssertSameValue('nofollow', $builder->build(), 'add(nofollow) should replace follow');
 
+// Test: none and all replace, and are replaced by, the rules they combine
+foreach ([
+    'none' => (new MetaRobotsBuilder())->index()->follow()->add('none'),
+    'noarchive, all' => (new MetaRobotsBuilder())->noIndex()->noArchive()->noFollow()->add('all'),
+    'nofollow, index' => (new MetaRobotsBuilder())->add('none')->index(),
+    'noindex, follow' => (new MetaRobotsBuilder())->add('none')->follow(),
+    'follow, noindex' => (new MetaRobotsBuilder())->add('all')->noIndex(),
+    'index, nofollow' => (new MetaRobotsBuilder())->add('all')->add('nofollow'),
+] as $expected => $combined) {
+    testBatch1AMetaRobotsBuilderTestAssertSameValue($expected, $combined->build(), 'none and all should stay consistent with index and follow rules');
+}
+
 // Test: max-* replacement
 $builder->clear();
 $builder->maxSnippet(10)->maxSnippet(20);
