@@ -866,6 +866,10 @@ A rule without `allow` or `disallow` paths is rendered with an empty `Disallow:`
 which restricts nothing. Without that line, crawlers would apply the next group's
 rules to this user agent as well. Pass `disallow: ['']` to state it explicitly.
 
+To give several crawlers the same rules, pass the others as
+`additionalUserAgents: ['Bingbot', 'Applebot']`. The group then has one
+`User-agent:` line for each crawler.
+
 A `#` in an `allow` or `disallow` path is rendered as `%23`, because crawlers
 read an unencoded `#` as the start of a comment. URL fragments never reach the
 server, so a rule such as `/#/admin` cannot block a client-side route.

@@ -14,6 +14,7 @@ final readonly class RobotsRuleDTO
      * @param list<string> $disallow An empty string is the RFC 9309 empty pattern, which restricts nothing.
      * @param int|float|null $crawlDelay
      * @param list<string> $comments
+     * @param list<string> $additionalUserAgents other crawlers that follow the same rule
      */
     public function __construct(
         public string $userAgent,
@@ -21,11 +22,12 @@ final readonly class RobotsRuleDTO
         public array $disallow = [],
         public int|float|null $crawlDelay = null,
         public array $comments = [],
+        public array $additionalUserAgents = [],
     ) {
-        if (trim($this->userAgent) === '') {
-            throw SeoInvalidArgumentException::emptyField('userAgent');
+        self::assertUserAgent($this->userAgent, 'userAgent');
+        foreach ($this->additionalUserAgents as $index => $additionalUserAgent) {
+            self::assertUserAgent($additionalUserAgent, "additionalUserAgents {$index}");
         }
-        self::assertSafeValue($this->userAgent, 'userAgent');
 
         foreach ($this->allow as $index => $path) {
             if (trim($path) === '') {
@@ -48,6 +50,14 @@ final readonly class RobotsRuleDTO
         if ($this->crawlDelay !== null && $this->crawlDelay < 0) {
             throw SeoInvalidArgumentException::invalidValue('crawlDelay', 'must be greater than or equal to 0.');
         }
+    }
+
+    private static function assertUserAgent(string $userAgent, string $field): void
+    {
+        if (trim($userAgent) === '') {
+            throw SeoInvalidArgumentException::emptyField($field);
+        }
+        self::assertSafeValue($userAgent, $field);
     }
 
     private static function assertSafeValue(string $value, string $field): void

@@ -123,6 +123,19 @@ TXT;
 
 testPhase9ARobotsTxtRendererTestAssertSameValue('testRenderWithCrawlDelay', $expected, $renderer->render($dto));
 
+// testSeveralUserAgentsShareOneGroup
+$expected = <<<TXT
+# Shared rules
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+Disallow: /private
+
+TXT;
+testPhase9ARobotsTxtRendererTestAssertSameValue('testSeveralUserAgentsShareOneGroup', $expected, $renderer->render(new RobotsTxtDTO(rules: [
+    new RobotsRuleDTO(userAgent: 'Googlebot', disallow: ['/private'], comments: ['Shared rules'], additionalUserAgents: ['Bingbot', 'Applebot']),
+])));
+
 // testRuleWithoutPathsDoesNotJoinTheNextGroup
 $blockAll = new RobotsRuleDTO(userAgent: '*', disallow: ['/']);
 $expected = <<<TXT
