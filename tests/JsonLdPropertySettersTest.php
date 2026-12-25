@@ -9,6 +9,7 @@ use Maatify\Seo\JsonLd\Builder\AggregateRatingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\LocalBusinessJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\VideoObjectJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ImageObjectJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
 
@@ -100,6 +101,28 @@ jsonLdPropertySettersAssertOutput(ImageObjectJsonLdBuilder::class, [
     ['setCreditText', 'text', 'text'],
     ['setCopyrightNotice', 'text', 'text'],
     ['setAcquireLicensePage', 'text', 'text'],
+]);
+
+jsonLdPropertySettersAssertOutput(OrganizationJsonLdBuilder::class, [
+    ['setAlternateName', 'one', 'one'],
+    ['setAlternateName', ['one', 'two'], ['one', 'two']],
+    ['setLegalName', 'text', 'text'],
+    ['setEmail', 'text', 'text'],
+    ['setTelephone', 'text', 'text'],
+    ['setFoundingDate', 'text', 'text'],
+    ['setNumberOfEmployees', 25, ['@type' => 'QuantitativeValue', 'value' => 25]],
+    ['setNumberOfEmployees', ['minValue' => 10, 'maxValue' => 50], ['minValue' => 10, 'maxValue' => 50, '@type' => 'QuantitativeValue']],
+    ['setTaxID', 'text', 'text'],
+    ['setVatID', 'text', 'text'],
+    ['setDuns', 'text', 'text'],
+    ['setLeiCode', 'text', 'text'],
+    ['setNaics', 'text', 'text'],
+    ['setIso6523Code', 'one', 'one'],
+    ['setIso6523Code', ['one', 'two'], ['one', 'two']],
+    ['setGlobalLocationNumber', 'text', 'text'],
+    ['setHasMerchantReturnPolicy', ['name' => 'one'], ['name' => 'one', '@type' => 'MerchantReturnPolicy']],
+    ['setHasMerchantReturnPolicy', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setHasMerchantReturnPolicy', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'MerchantReturnPolicy'], ['name' => 'two', '@type' => 'MerchantReturnPolicy']]],
 ]);
 
 echo "JSON-LD property setter tests passed.\n";
