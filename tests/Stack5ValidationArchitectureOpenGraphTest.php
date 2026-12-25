@@ -324,8 +324,7 @@ $completeOpenGraph = stack5ValidMeta([
 $completeResult = SeoMetaValidator::validateWithCompanion($completeOpenGraph);
 stack5AssertSame('no absent legacy issue produces a classification', [], stack5Codes($completeResult));
 
-// 4. strlen() byte semantics and the existing warning deduction remain unchanged.
-stack5AssertSame('Arabic test value is two UTF-8 bytes', 2, strlen('م'));
+// Lengths count characters, and the existing warning deduction remains unchanged.
 $asciiBoundary = SeoMetaValidator::validate(
     ['title' => 'AB', 'description' => 'CD'],
     ['titleMinLength' => 2, 'titleMaxLength' => 2, 'descriptionMinLength' => 2, 'descriptionMaxLength' => 2],
