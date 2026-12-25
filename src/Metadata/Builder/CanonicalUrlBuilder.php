@@ -87,12 +87,21 @@ final class CanonicalUrlBuilder
             return $url;
         }
 
-        return $url . (str_contains($url, '?') ? '&' : '?') . $queryString;
+        $parts = explode('#', $url, 2);
+        $parts[0] .= (str_contains($parts[0], '?') ? '&' : '?') . $queryString;
+
+        return implode('#', $parts);
     }
 
+    /** Returns an empty string when there is no URL to render. */
     public function toHtml(): string
     {
-        $href = htmlspecialchars($this->build(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $url = $this->build();
+        if (trim($url) === '') {
+            return '';
+        }
+
+        $href = htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         return '<link rel="canonical" href="' . $href . '">';
     }
@@ -104,7 +113,7 @@ final class CanonicalUrlBuilder
         }
 
         if ($this->path === '') {
-            return rtrim($this->baseUrl, '/');
+            return $this->baseUrl;
         }
 
         return rtrim($this->baseUrl, '/') . '/' . ltrim($this->path, '/');

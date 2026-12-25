@@ -47,7 +47,18 @@ testPhase15ACanonicalUrlBuilderTestAssertSameValue('https://example.com', $build
 
 $builder = new CanonicalUrlBuilder();
 $builder->setBaseUrl('https://example.com/');
-testPhase15ACanonicalUrlBuilderTestAssertSameValue('https://example.com', $builder->build(), 'setBaseUrl should strip trailing slash when no path');
+testPhase15ACanonicalUrlBuilderTestAssertSameValue('https://example.com/', $builder->build(), 'setBaseUrl should keep its trailing slash when no path');
+
+$builder = new CanonicalUrlBuilder('https://example.com/shop/');
+testPhase15ACanonicalUrlBuilderTestAssertSameValue('https://example.com/shop/', $builder->build(), 'A base path should keep its trailing slash');
+testPhase15ACanonicalUrlBuilderTestAssertSameValue('https://example.com/shop/?page=2', $builder->addQueryParam('page', 2)->build(), 'A base path should keep its trailing slash before a query');
+
+testPhase15ACanonicalUrlBuilderTestAssertSameValue('', (new CanonicalUrlBuilder())->toHtml(), 'No URL should render no tag');
+testPhase15ACanonicalUrlBuilderTestAssertSameValue('', (new CanonicalUrlBuilder(' '))->toHtml(), 'A blank URL should render no tag');
+
+$builder = (new CanonicalUrlBuilder('https://example.com'))->setPath('/a#f')->addQueryParam('p', 2);
+testPhase15ACanonicalUrlBuilderTestAssertSameValue('https://example.com/a?p=2#f', $builder->build(), 'The query should come before the fragment');
+testPhase15ACanonicalUrlBuilderTestAssertSameValue('https://example.com/a?x=1&p=2#f?', $builder->setPath('/a?x=1#f?')->build(), 'The query should join the query before the fragment');
 
 // 2. Path behavior
 $builder = new CanonicalUrlBuilder('https://example.com');
