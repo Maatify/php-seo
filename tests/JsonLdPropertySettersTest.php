@@ -13,6 +13,7 @@ use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JobPostingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\EventJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ReviewJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
 
@@ -158,6 +159,15 @@ jsonLdPropertySettersAssertOutput(RecipeJsonLdBuilder::class, [
     ['setVideo', ['name' => 'one'], ['name' => 'one', '@type' => 'VideoObject']],
     ['setVideo', ['@type' => 'Custom'], ['@type' => 'Custom']],
     ['setVideo', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'VideoObject'], ['name' => 'two', '@type' => 'VideoObject']]],
+]);
+
+jsonLdPropertySettersAssertOutput(ReviewJsonLdBuilder::class, [
+    ['setPositiveNotes', ['name' => 'one'], ['name' => 'one', '@type' => 'ItemList']],
+    ['setPositiveNotes', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setPositiveNotes', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'ItemList'], ['name' => 'two', '@type' => 'ItemList']]],
+    ['setNegativeNotes', ['name' => 'one'], ['name' => 'one', '@type' => 'ItemList']],
+    ['setNegativeNotes', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setNegativeNotes', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'ItemList'], ['name' => 'two', '@type' => 'ItemList']]],
 ]);
 
 echo "JSON-LD property setter tests passed.\n";
