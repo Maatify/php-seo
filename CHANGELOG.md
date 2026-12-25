@@ -55,6 +55,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `SchemaGeneratorService::generateGraph()`, which `SeoPageRenderService` uses for several schemas, now keeps a custom `@context`, such as one with prefixes, on its node. It previously removed it, so the prefixes had no definition. The plain Schema.org context is still written once.
 - **Changed (breaking):** `SpatieSchemaAdapter` no longer decodes HTML character references in the output of `toScript()`, because browsers and crawlers do not decode them inside a `<script>` element. Text such as `&amp;` now stays as written.
 - **Changed (breaking):** `SearchConsoleResponseMapper` now accepts an empty JSON object, such as `"indexStatusResult": {}`, as an object without fields, like `MerchantCenterResponseMapper` does. It previously threw `SearchConsoleMalformedResponseException`. A missing required field still throws.
+- **Fixed:** `SearchConsoleInspectionService` now passes `inspectionUrl`, `siteUrl`, and `languageCode` to the transport without leading and trailing whitespace. It validated the trimmed values but sent the original ones.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

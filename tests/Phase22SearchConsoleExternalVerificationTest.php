@@ -154,6 +154,16 @@ assertSameValue22('rich results verdict', 'PASS', $result->richResultsResult?->v
 assertSameValue22('transport called once', 1, $transport->calls);
 assertSameValue22('request forwarded', $request, $transport->receivedRequest);
 
+$paddedTransport = phase22Service(phase22BaseResponse());
+(new SearchConsoleInspectionService($paddedTransport, new SearchConsoleResponseMapper()))->inspect(
+    new SearchConsoleInspectionRequestDTO(" https://example.com/page\n", "\tsc-domain:example.com ", ' en-US '),
+);
+assertSameValue22(
+    'transport receives the trimmed values',
+    ['https://example.com/page', 'sc-domain:example.com', 'en-US'],
+    [$paddedTransport->receivedRequest?->inspectionUrl, $paddedTransport->receivedRequest?->siteUrl, $paddedTransport->receivedRequest?->languageCode],
+);
+
 foreach ([
     'https://example.com/',
     'https://example.com/blog/',
