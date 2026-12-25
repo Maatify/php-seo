@@ -2398,6 +2398,10 @@ only; it does not alter `SeoMetaValidator`, scoring, summaries, batch reports, o
 existing exporters. A missing provider `richResultsResult` remains `null` rather
 than being treated as a pass, and this API is not a live Rich Results Test.
 
+The mapper does not map `ampResult` or `mobileUsabilityResult`. Google deprecated
+the second one. To use the AMP result, read it from the decoded body in the Host
+transport.
+
 [`search-console-response-mapping.php`](../../examples/search-console-response-mapping.php)
 uses a local sample transport to demonstrate request → response mapping. Its
 fixture is a **sample provider payload**, not a captured response or proof of
