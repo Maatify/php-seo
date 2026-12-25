@@ -220,7 +220,7 @@ final class SeoPagePresetFactory
     }
 
     /**
-     * @param list<array{name: string, url: string}> $breadcrumbs
+     * @param list<array{name: string, url: string|null}> $breadcrumbs a null url omits `item`, for the last breadcrumb only
      * @param array<string, mixed> $options
      */
     public static function breadcrumb(string $title, ?string $description, array $breadcrumbs, array $options = []): SeoPagePresetOutputDTO
@@ -431,8 +431,9 @@ final class SeoPagePresetFactory
 
             $name = $item['name'] ?? null;
             $url = $item['url'] ?? null;
-            if (!is_string($name) || $name === '' || !is_string($url) || $url === '') {
-                throw SeoInvalidArgumentException::invalidValue('breadcrumbs', 'Each breadcrumb must contain non-empty string name and url.');
+            $isUrlOmitted = $url === null && array_key_exists('url', $item);
+            if (!is_string($name) || $name === '' || (!$isUrlOmitted && (!is_string($url) || $url === ''))) {
+                throw SeoInvalidArgumentException::invalidValue('breadcrumbs', 'Each breadcrumb must contain non-empty string name and url. The last url may be null.');
             }
 
             $builder->addItem($name, $url);
