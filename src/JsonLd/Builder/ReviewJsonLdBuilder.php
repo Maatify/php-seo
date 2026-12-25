@@ -18,10 +18,14 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    /** @param string|array<string, mixed>|JsonLdBuilderInterface $itemReviewed */
+    /**
+     * A string becomes a `Thing` with that name. For a Google review snippet, pass a node or builder of a supported type.
+     *
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $itemReviewed
+     */
     public function setItemReviewed(string|array|JsonLdBuilderInterface $itemReviewed): static
     {
-        return $this->set('itemReviewed', $itemReviewed);
+        return $this->set('itemReviewed', is_string($itemReviewed) ? $this->normalizeTypedValue($itemReviewed, 'Thing', 'name') : $itemReviewed);
     }
 
     /** @param int|float|string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $rating */

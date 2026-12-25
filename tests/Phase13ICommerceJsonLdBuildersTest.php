@@ -40,7 +40,7 @@ $review = (new ReviewJsonLdBuilder())
     ->toArray();
 
 testPhase13ICommerceJsonLdBuildersTestAssertSameValue('Review', $review['@type']);
-testPhase13ICommerceJsonLdBuildersTestAssertSameValue('Product Name', $review['itemReviewed']);
+testPhase13ICommerceJsonLdBuildersTestAssertSameValue(['@type' => 'Thing', 'name' => 'Product Name'], $review['itemReviewed'], 'text item reviewed becomes a node');
 testPhase13ICommerceJsonLdBuildersTestAssertSameValue(['@type' => 'Rating', 'ratingValue' => 4, 'bestRating' => 5.0, 'worstRating' => 1.0], $review['reviewRating']);
 testPhase13ICommerceJsonLdBuildersTestAssertSameValue(['@type' => 'Person', 'name' => 'John Doe'], $review['author']);
 testPhase13ICommerceJsonLdBuildersTestAssertSameValue('Great product!', $review['name']);
