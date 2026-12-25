@@ -12,6 +12,7 @@ use Maatify\Seo\JsonLd\Builder\ImageObjectJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JobPostingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\EventJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
 
@@ -150,6 +151,13 @@ jsonLdPropertySettersAssertOutput(JobPostingJsonLdBuilder::class, [
 jsonLdPropertySettersAssertOutput(EventJsonLdBuilder::class, [
     ['setPreviousStartDate', 'one', 'one'],
     ['setPreviousStartDate', ['one', 'two'], ['one', 'two']],
+]);
+
+jsonLdPropertySettersAssertOutput(RecipeJsonLdBuilder::class, [
+    ['setKeywords', 'text', 'text'],
+    ['setVideo', ['name' => 'one'], ['name' => 'one', '@type' => 'VideoObject']],
+    ['setVideo', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setVideo', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'VideoObject'], ['name' => 'two', '@type' => 'VideoObject']]],
 ]);
 
 echo "JSON-LD property setter tests passed.\n";
