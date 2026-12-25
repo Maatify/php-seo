@@ -23,6 +23,8 @@ final readonly class SchemaGeneratorService
     }
 
     /**
+     * A node keeps its own `@context`, for example custom prefixes, unless it is the plain Schema.org one of the graph.
+     *
      * @param list<\JsonSerializable> $schemas
      */
     public function generateGraph(array $schemas): JsonLdSchemaDTO
@@ -34,7 +36,9 @@ final readonly class SchemaGeneratorService
         $graph = [];
         foreach ($schemas as $schema) {
             $serialized = $this->generate($schema)->jsonSerialize();
-            unset($serialized['@context']);
+            if (self::isSchemaOrgContext($serialized['@context'] ?? null)) {
+                unset($serialized['@context']);
+            }
             $graph[] = $serialized;
         }
 
@@ -42,5 +46,10 @@ final readonly class SchemaGeneratorService
             '@context' => 'https://schema.org',
             '@graph' => $graph,
         ]);
+    }
+
+    private static function isSchemaOrgContext(mixed $context): bool
+    {
+        return is_string($context) && preg_match('#\Ahttps?://schema\.org/?\z#i', $context) === 1;
     }
 }
