@@ -483,7 +483,14 @@ $authorizedScope = $protocol->validate(
 );
 stack4AssertNotHasCode('authorized cross-submission suppresses URL scope violation', $authorizedScope, 'sitemap_location_scope_violation');
 $unknownScope = $protocol->validate(stack4UrlDocument([stack4Url('https://other.example.com/other')], $location));
-stack4AssertNotHasCode('unknown cross-submission evidence does not fabricate scope failure', $unknownScope, 'sitemap_location_scope_violation');
+stack4AssertSame('missing cross-submission evidence is a warning, not a scope failure', ['sitemap_location_scope_unverified'], stack4Codes($unknownScope));
+stack4AssertSame('unknown cross-submission evidence is the same as missing evidence', ['sitemap_location_scope_unverified'], stack4Codes($protocol->validate(
+    stack4UrlDocument([stack4Url('https://other.example.com/other')], $location),
+    stack4Evidence(['sitemaps.cross_submission_authority' => [0 => 'unknown']]),
+)));
+stack4AssertSame('authorized cross-submission has no scope diagnostic', [], stack4Codes($authorizedScope));
+stack4AssertSame('unauthorized cross-submission is only a violation', ['sitemap_location_scope_violation'], stack4Codes($unauthorizedScope));
+stack4AssertSame('a URL in scope has no scope diagnostic', [], stack4Codes($withinScope));
 $defaultHttpLocation = new SitemapValidationLocationDTO('http', 'example.com', null, '/folder/index.xml');
 foreach ([
     'http://example.com/folder/page',
@@ -1248,6 +1255,7 @@ $indexOutsideDirectory = $google->validate(stack4IndexDocument([new SitemapIndex
 
 /** @var list<array{label: string, result: SeoCompanionValidationResultDTO, code: string, severity: string, field: string|null, evidenceState: string|null, scope: string, entryIndex: int|null, itemIndex: int|null}> $contractCases */
 $contractCases = [
+    ['label' => 'contract URL scope unverified', 'result' => $unknownScope, 'code' => 'sitemap_location_scope_unverified', 'severity' => 'warning', 'field' => 'loc', 'evidenceState' => null, 'scope' => 'sitemap_url', 'entryIndex' => 0, 'itemIndex' => null],
     ['label' => 'contract Google Index child directory', 'result' => $indexOutsideDirectory, 'code' => 'google_sitemap_index_child_outside_directory', 'severity' => 'warning', 'field' => 'sitemap', 'evidenceState' => null, 'scope' => 'sitemap_index_entry', 'entryIndex' => 0, 'itemIndex' => null],
     ['label' => 'contract Image loc missing', 'result' => $badImageLocs, 'code' => 'google_image_loc_missing', 'severity' => 'warning', 'field' => 'loc', 'evidenceState' => null, 'scope' => 'sitemap_image', 'entryIndex' => 0, 'itemIndex' => 0],
     ['label' => 'contract Image loc invalid URL', 'result' => $badImageLocs, 'code' => 'google_image_loc_invalid_url', 'severity' => 'warning', 'field' => 'loc', 'evidenceState' => null, 'scope' => 'sitemap_image', 'entryIndex' => 0, 'itemIndex' => 1],

@@ -230,6 +230,7 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
             'sitemap_changefreq_invalid' => self::ordinary('error', 'protocol', 'sitemaps', ['changefreq'], $sitemapUrl),
             'sitemap_priority_out_of_range' => self::ordinary('error', 'protocol', 'sitemaps', ['priority'], $sitemapUrl),
             'sitemap_loc_length_exceeds_measure_boundary' => self::ordinary('warning', 'protocol', 'sitemaps', ['loc'], $sitemapUrl),
+            'sitemap_location_scope_unverified' => self::ordinary('warning', 'protocol', 'sitemaps', ['loc'], $sitemapUrl),
             'sitemap_location_scope_violation' => self::ordinary('error', 'protocol', 'sitemaps', ['loc', 'sitemap'], $sitemapEntry),
 
             'google_sitemap_priority_ignored' => self::ordinary('info', 'provider', 'google', ['priority'], $sitemapUrl),

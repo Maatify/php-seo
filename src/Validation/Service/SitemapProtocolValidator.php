@@ -210,7 +210,21 @@ final class SitemapProtocolValidator
     /** @param list<\Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO> $diagnostics */
     private function appendUrlScopeDiagnostic(int $entryIndex, ?SeoValidationContextDTO $context, array &$diagnostics): void
     {
-        if (SitemapValidationSupport::crossSubmissionState($context, $entryIndex) !== 'unauthorized') {
+        $state = SitemapValidationSupport::crossSubmissionState($context, $entryIndex);
+        if ($state === 'authorized') {
+            return;
+        }
+
+        if ($state === 'unknown') {
+            $diagnostics[] = SitemapValidationSupport::diagnostic(
+                'sitemap_location_scope_unverified',
+                'warning',
+                'The URL Sitemap entry is outside the document location scope, and no cross-submission evidence was supplied.',
+                'loc',
+                'sitemap_url',
+                $entryIndex,
+            );
+
             return;
         }
 
