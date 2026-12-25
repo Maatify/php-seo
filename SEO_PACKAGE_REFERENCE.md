@@ -167,7 +167,7 @@ Lexical shape checks or normalization do not prove membership in an ISO registry
 
 - **Maatify\Seo\Social\Builder**: OpenGraphBuilder, TwitterCardBuilder, SocialPreviewBuilder.
 - **Maatify\Seo\Social\Factory**: SocialImageFactory.
-- **Maatify\Seo\Social\ValueObject**: SocialMetaTag, SocialMetaCollection, SocialMetaRenderOutput, SocialImage.
+- **Maatify\Seo\Social\ValueObject**: SocialMetaTag, SocialMetaCollection, SocialMetaRenderOutput, SocialImage, SocialAudio, SocialVideo.
 
 The package generates Open Graph and Twitter Card compatibility output. Open Graph behavior has been source-reviewed where documented. Twitter/X provider conformance was not source-verified; the presence of builders or renderers does not establish provider conformance.
 

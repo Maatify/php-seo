@@ -3,13 +3,17 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaTag.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialAudio.php';
 require_once __DIR__ . '/../src/Social/ValueObject/SocialImage.php';
+require_once __DIR__ . '/../src/Social/ValueObject/SocialVideo.php';
 require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaCollection.php';
 require_once __DIR__ . '/../src/Social/ValueObject/SocialMetaRenderOutput.php';
 require_once __DIR__ . '/../src/Social/Builder/OpenGraphBuilder.php';
 
 use Maatify\Seo\Social\ValueObject\SocialMetaTag;
+use Maatify\Seo\Social\ValueObject\SocialAudio;
 use Maatify\Seo\Social\ValueObject\SocialImage;
+use Maatify\Seo\Social\ValueObject\SocialVideo;
 use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
 use Maatify\Seo\Social\ValueObject\SocialMetaRenderOutput;
 use Maatify\Seo\Social\Builder\OpenGraphBuilder;
@@ -135,6 +139,27 @@ testPhase14BOpenGraphBuilderTestAssertSameValue(
     array_map(static fn(array $tag): array => [$tag['name'], $tag['content']], $localized->toArray()),
     'alternate locales',
 );
+
+// Each audio and video file is followed by its own properties.
+$media = (new OpenGraphBuilder())
+    ->setVideo('https://example.com/replaced.mp4')
+    ->setVideo(new SocialVideo('https://example.com/a.mp4', secureUrl: 'https://secure.example.com/a.mp4', type: 'video/mp4', width: 1280, height: 720))
+    ->addVideo('https://example.com/b.mp4')
+    ->setAudio(new SocialAudio('https://example.com/a.mp3', secureUrl: 'https://secure.example.com/a.mp3', type: 'audio/mpeg'))
+    ->addAudio('https://example.com/b.mp3');
+testPhase14BOpenGraphBuilderTestAssertSameValue([
+    ['og:audio', 'https://example.com/a.mp3'],
+    ['og:audio:secure_url', 'https://secure.example.com/a.mp3'],
+    ['og:audio:type', 'audio/mpeg'],
+    ['og:audio', 'https://example.com/b.mp3'],
+    ['og:video', 'https://example.com/a.mp4'],
+    ['og:video:secure_url', 'https://secure.example.com/a.mp4'],
+    ['og:video:type', 'video/mp4'],
+    ['og:video:width', '1280'],
+    ['og:video:height', '720'],
+    ['og:video', 'https://example.com/b.mp4'],
+], array_map(static fn(array $tag): array => [$tag['name'], $tag['content']], $media->toArray()), 'audio and video files');
+testPhase14BOpenGraphBuilderTestAssertSameValue(['https://example.com/c.mp3', 'https://example.com/c.mp4'], array_column((new OpenGraphBuilder())->addAudio('x')->setAudio('https://example.com/c.mp3')->addVideo('y')->setVideo('https://example.com/c.mp4')->toArray(), 'content'), 'set replaces earlier files');
 
 // article:* tags
 $article = (new OpenGraphBuilder())

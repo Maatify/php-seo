@@ -249,6 +249,15 @@ the published time, modified time, and section from the article data.
 `setAlternateLocales()` writes one `og:locale:alternate` tag for each other locale
 of the page, such as `fr_FR`.
 
+`addVideo()` and `addAudio()` accept several files. Pass a `SocialVideo` or
+`SocialAudio` instead of a URL to add the secure URL, the type, and the video size:
+
+```php
+use Maatify\Seo\Social\ValueObject\SocialVideo;
+
+$og->addVideo(new SocialVideo('https://example.com/a.mp4', type: 'video/mp4', width: 1280, height: 720));
+```
+
 These are generated compatibility tags. In particular, the package does not
 claim verified Twitter/X provider conformance.
 

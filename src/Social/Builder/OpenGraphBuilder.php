@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Social\Builder;
 
+use Maatify\Seo\Social\ValueObject\SocialAudio;
 use Maatify\Seo\Social\ValueObject\SocialImage;
 use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
 use Maatify\Seo\Social\ValueObject\SocialMetaRenderOutput;
 use Maatify\Seo\Social\ValueObject\SocialMetaTag;
+use Maatify\Seo\Social\ValueObject\SocialVideo;
 
 final class OpenGraphBuilder
 {
@@ -21,8 +23,12 @@ final class OpenGraphBuilder
     private array $alternateLocales = [];
 
     private ?string $determiner = null;
-    private ?string $audio = null;
-    private ?string $video = null;
+
+    /** @var list<SocialAudio> */
+    private array $audio = [];
+
+    /** @var list<SocialVideo> */
+    private array $videos = [];
 
     /** @var list<SocialImage> */
     private array $images = [];
@@ -97,16 +103,30 @@ final class OpenGraphBuilder
         return $this;
     }
 
-    public function setAudio(string $audio): static
+    public function setAudio(string|SocialAudio $audio): static
     {
-        $this->audio = $audio;
+        $this->audio = [];
+
+        return $this->addAudio($audio);
+    }
+
+    public function addAudio(string|SocialAudio $audio): static
+    {
+        $this->audio[] = is_string($audio) ? new SocialAudio($audio) : $audio;
 
         return $this;
     }
 
-    public function setVideo(string $video): static
+    public function setVideo(string|SocialVideo $video): static
     {
-        $this->video = $video;
+        $this->videos = [];
+
+        return $this->addVideo($video);
+    }
+
+    public function addVideo(string|SocialVideo $video): static
+    {
+        $this->videos[] = is_string($video) ? new SocialVideo($video) : $video;
 
         return $this;
     }
@@ -236,8 +256,20 @@ final class OpenGraphBuilder
             $this->addTagWhenPresent($collection, 'og:locale:alternate', $locale);
         }
         $this->addTagWhenPresent($collection, 'og:determiner', $this->determiner);
-        $this->addTagWhenPresent($collection, 'og:audio', $this->audio);
-        $this->addTagWhenPresent($collection, 'og:video', $this->video);
+
+        foreach ($this->audio as $audio) {
+            $this->addTagWhenPresent($collection, 'og:audio', $audio->url);
+            $this->addTagWhenPresent($collection, 'og:audio:secure_url', $audio->secureUrl);
+            $this->addTagWhenPresent($collection, 'og:audio:type', $audio->type);
+        }
+
+        foreach ($this->videos as $video) {
+            $this->addTagWhenPresent($collection, 'og:video', $video->url);
+            $this->addTagWhenPresent($collection, 'og:video:secure_url', $video->secureUrl);
+            $this->addTagWhenPresent($collection, 'og:video:type', $video->type);
+            $this->addTagWhenPresent($collection, 'og:video:width', $video->width === null ? null : (string) $video->width);
+            $this->addTagWhenPresent($collection, 'og:video:height', $video->height === null ? null : (string) $video->height);
+        }
     }
 
     private function addArticleTags(SocialMetaCollection $collection): void
