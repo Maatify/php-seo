@@ -45,7 +45,7 @@ foreach (glob(__DIR__ . '/../src/JsonLd/Builder/*JsonLdBuilder.php') ?: [] as $f
 
         $first = $method->getParameters()[0] ?? null;
         $takesBuilder = $first !== null && str_contains((string) $first->getType(), 'JsonLdBuilderInterface');
-        $takesBuilderList = !$takesBuilder && str_contains($documented[0][1] ?? '', 'JsonLdBuilderInterface') && ($documented[0][2] ?? null) === $first?->getName();
+        $takesBuilderList = !$takesBuilder && str_contains($documented[0][1] ?? '', 'JsonLdBuilderInterface') && $documented[0][2] === $first?->getName();
         if ((!$takesBuilder && !$takesBuilderList) || $method->getNumberOfRequiredParameters() > 1) {
             continue;
         }
