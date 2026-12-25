@@ -733,7 +733,7 @@ final class SitemapCanonicalXmlWriter
             $this->writeTextElement($writer, 'changefreq', $url['changefreq']);
         }
         if ($url['priority'] !== null) {
-            $this->writeTextElement($writer, 'priority', number_format($url['priority'], 1, '.', ''));
+            $this->writeTextElement($writer, 'priority', self::formatPriority($url['priority']));
         }
         foreach ($url['alternates'] as $alternate) {
             $writer->startElement('xhtml:link');
@@ -836,6 +836,14 @@ final class SitemapCanonicalXmlWriter
         if ($value !== null) {
             $this->writeTextElement($writer, $name, is_bool($value) ? ($value ? 'yes' : 'no') : (string) $value);
         }
+    }
+
+    /** Keeps up to six decimals, and at least one. */
+    private static function formatPriority(float $priority): string
+    {
+        $formatted = rtrim(number_format($priority, 6, '.', ''), '0');
+
+        return str_ends_with($formatted, '.') ? $formatted . '0' : $formatted;
     }
 
     /** @param array<string, string> $attributes */
