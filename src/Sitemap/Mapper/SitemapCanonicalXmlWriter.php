@@ -784,16 +784,16 @@ final class SitemapCanonicalXmlWriter
         if ($declareAlternateNamespace && $url['news'] !== []) {
             $writer->writeAttribute('xmlns:news', 'http://www.google.com/schemas/sitemap-news/0.9');
         }
-        $writer->writeElement('loc', $url['loc']);
+        $this->writeTextElement($writer, 'loc', $url['loc']);
 
         if ($url['lastmod'] !== null) {
-            $writer->writeElement('lastmod', $url['lastmod']);
+            $this->writeTextElement($writer, 'lastmod', $url['lastmod']);
         }
         if ($url['changefreq'] !== null) {
-            $writer->writeElement('changefreq', $url['changefreq']);
+            $this->writeTextElement($writer, 'changefreq', $url['changefreq']);
         }
         if ($url['priority'] !== null) {
-            $writer->writeElement('priority', number_format($url['priority'], 1, '.', ''));
+            $this->writeTextElement($writer, 'priority', number_format($url['priority'], 1, '.', ''));
         }
         foreach ($url['alternates'] as $alternate) {
             $writer->startElement('xhtml:link');
@@ -804,59 +804,59 @@ final class SitemapCanonicalXmlWriter
         }
         foreach ($url['images'] as $image) {
             $writer->startElement('image:image');
-            $writer->writeElement('image:loc', $image['loc']);
+            $this->writeTextElement($writer, 'image:loc', $image['loc']);
             if ($image['title'] !== null) {
-                $writer->writeElement('image:title', $image['title']);
+                $this->writeTextElement($writer, 'image:title', $image['title']);
             }
             if ($image['caption'] !== null) {
-                $writer->writeElement('image:caption', $image['caption']);
+                $this->writeTextElement($writer, 'image:caption', $image['caption']);
             }
             if ($image['geoLocation'] !== null) {
-                $writer->writeElement('image:geo_location', $image['geoLocation']);
+                $this->writeTextElement($writer, 'image:geo_location', $image['geoLocation']);
             }
             if ($image['license'] !== null) {
-                $writer->writeElement('image:license', $image['license']);
+                $this->writeTextElement($writer, 'image:license', $image['license']);
             }
             $writer->endElement();
         }
         foreach ($url['videos'] as $video) {
             $writer->startElement('video:video');
-            $writer->writeElement('video:thumbnail_loc', $video['thumbnailLoc']);
-            $writer->writeElement('video:title', $video['title']);
-            $writer->writeElement('video:description', $video['description']);
+            $this->writeTextElement($writer, 'video:thumbnail_loc', $video['thumbnailLoc']);
+            $this->writeTextElement($writer, 'video:title', $video['title']);
+            $this->writeTextElement($writer, 'video:description', $video['description']);
             if ($video['contentLoc'] !== null) {
-                $writer->writeElement('video:content_loc', $video['contentLoc']);
+                $this->writeTextElement($writer, 'video:content_loc', $video['contentLoc']);
             }
             if ($video['playerLoc'] !== null) {
-                $writer->writeElement('video:player_loc', $video['playerLoc']);
+                $this->writeTextElement($writer, 'video:player_loc', $video['playerLoc']);
             }
             if ($video['duration'] !== null) {
-                $writer->writeElement('video:duration', (string) $video['duration']);
+                $this->writeTextElement($writer, 'video:duration', (string) $video['duration']);
             }
             if ($video['publicationDate'] !== null) {
-                $writer->writeElement('video:publication_date', $video['publicationDate']);
+                $this->writeTextElement($writer, 'video:publication_date', $video['publicationDate']);
             }
             $writer->endElement();
         }
         foreach ($url['news'] as $newsEntry) {
             $writer->startElement('news:news');
             $writer->startElement('news:publication');
-            $writer->writeElement('news:name', $newsEntry['publicationName']);
-            $writer->writeElement('news:language', $newsEntry['publicationLanguage']);
+            $this->writeTextElement($writer, 'news:name', $newsEntry['publicationName']);
+            $this->writeTextElement($writer, 'news:language', $newsEntry['publicationLanguage']);
             $writer->endElement();
-            $writer->writeElement('news:publication_date', $newsEntry['publicationDate']);
-            $writer->writeElement('news:title', $newsEntry['title']);
+            $this->writeTextElement($writer, 'news:publication_date', $newsEntry['publicationDate']);
+            $this->writeTextElement($writer, 'news:title', $newsEntry['title']);
             if ($newsEntry['access'] !== null) {
-                $writer->writeElement('news:access', $newsEntry['access']);
+                $this->writeTextElement($writer, 'news:access', $newsEntry['access']);
             }
             if ($newsEntry['genres'] !== null) {
-                $writer->writeElement('news:genres', $newsEntry['genres']);
+                $this->writeTextElement($writer, 'news:genres', $newsEntry['genres']);
             }
             if ($newsEntry['keywords'] !== null) {
-                $writer->writeElement('news:keywords', $newsEntry['keywords']);
+                $this->writeTextElement($writer, 'news:keywords', $newsEntry['keywords']);
             }
             if ($newsEntry['stockTickers'] !== null) {
-                $writer->writeElement('news:stock_tickers', $newsEntry['stockTickers']);
+                $this->writeTextElement($writer, 'news:stock_tickers', $newsEntry['stockTickers']);
             }
             $writer->endElement();
         }
@@ -870,13 +870,23 @@ final class SitemapCanonicalXmlWriter
     private function writeIndexEntry(XMLWriter $writer, array $entry): void
     {
         $writer->startElement('sitemap');
-        $writer->writeElement('loc', $entry['loc']);
+        $this->writeTextElement($writer, 'loc', $entry['loc']);
 
         if ($entry['lastmod'] !== null) {
-            $writer->writeElement('lastmod', $entry['lastmod']);
+            $this->writeTextElement($writer, 'lastmod', $entry['lastmod']);
         }
 
         $writer->endElement();
+    }
+
+    private function writeTextElement(XMLWriter $writer, string $name, string $value): void
+    {
+        // XMLWriter escapes markup but writes characters that XML 1.0 forbids, which makes the whole document unreadable.
+        if (preg_match('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', $value) !== 0) {
+            throw SeoInvalidArgumentException::invalidValue($name, 'must be valid UTF-8 and contain only characters allowed in XML 1.0.');
+        }
+
+        $writer->writeElement($name, $value);
     }
 
     private function createWriter(): XMLWriter
