@@ -419,6 +419,9 @@ foreach ([
     '2026-07',
     '2026-07-01T10:00Z',
     '2026-07-01T10:00:00',
+    '2026-07-01T10:00:00+14:01',
+    '2026-07-01T10:00:00+23:59',
+    '2026-07-01T10:00:00-15:00',
     '2026-07-01T10:00:00+25:00',
     '2026-02-30T10:00:00Z',
 ] as $invalidLastmod) {
@@ -428,7 +431,7 @@ foreach ([
         'sitemap_lastmod_invalid_lexical',
     );
 }
-foreach (['2026-07-01', '2026-07-01T10:00:00Z', $validFractional] as $acceptedLastmod) {
+foreach (['2026-07-01', '2026-07-01T10:00:00Z', '2026-07-01T10:00:00+14:00', '2026-07-01T10:00:00-13:59', $validFractional] as $acceptedLastmod) {
     stack4AssertNotHasCode(
         'accepted URL lastmod form: ' . $acceptedLastmod,
         $protocol->validate(stack4UrlDocument([stack4Url(options: ['lastmod' => $acceptedLastmod])])),
