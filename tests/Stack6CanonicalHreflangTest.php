@@ -149,6 +149,12 @@ foreach (['en' => 0, 'EN-us' => 0, 'zh-Hant' => 0, 'zh-Hans-US' => 0, 'X-Default
     stack6AssertSame("Google support for {$googleTag}", array_fill(0, $expectedCount, 'hreflang_tag_unsupported_by_google'), stack6Codes($googleTagResult));
 }
 
+$partialSet = $hreflangValidator->validate(new HreflangValidationClusterDTO([
+    new HreflangValidationPageDTO('https://example.com/en', [new HreflangValidationLinkDTO('en', 'https://example.com/en'), new HreflangValidationLinkDTO('fr', 'https://example.com/fr')]),
+    new HreflangValidationPageDTO('https://example.com/fr', [new HreflangValidationLinkDTO('en', 'https://example.com/en'), new HreflangValidationLinkDTO('fr', 'https://example.com/fr'), new HreflangValidationLinkDTO('de', 'https://example.com/de')]),
+]));
+stack6AssertSame('a partial set is described as allowed but not recommended', ['hreflang_alternate_set_inconsistent' => 'This page does not list the same usable alternates as the first page. Google recommends that each version lists all versions, but it still processes the pages that link to each other.'], array_column($partialSet->toArray()['diagnostics'], 'message', 'code'));
+
 // 1. The two new public profile signatures are exact and standalone.
 stack6AssertProfileSignature(
     'GoogleCanonicalValidator signature',

@@ -151,7 +151,7 @@ final class GoogleHreflangClusterValidator
 
             $diagnostics[] = $this->diagnostic(
                 'hreflang_alternate_set_inconsistent',
-                'Supplied hreflang pages must represent the same usable alternate set.',
+                'This page does not list the same usable alternates as the first page. Google recommends that each version lists all versions, but it still processes the pages that link to each other.',
                 'href',
                 'hreflang_page',
                 $pageIndex,
