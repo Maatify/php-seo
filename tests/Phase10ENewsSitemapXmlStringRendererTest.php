@@ -77,7 +77,7 @@ assertSameValue10E(
 assertSameValue10E(
     'array URL entry renders required and optional news sitemap tags with local namespace',
     $xmlHeader
-    . '<url xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"><loc>https://example.com/news/story-2</loc><news:news><news:publication><news:name>Example Tribune</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-07-01T10:00:00+00:00</news:publication_date><news:title>Market Update</news:title><news:access>Subscription</news:access><news:genres>PressRelease, Blog</news:genres><news:keywords>markets, stocks</news:keywords><news:stock_tickers>NASDAQ:EXM</news:stock_tickers></news:news></url>' . "\n",
+    . '<url xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"><loc>https://example.com/news/story-2</loc><news:news><news:publication><news:name>Example Tribune</news:name><news:language>en</news:language></news:publication><news:access>Subscription</news:access><news:genres>PressRelease, Blog</news:genres><news:publication_date>2026-07-01T10:00:00+00:00</news:publication_date><news:title>Market Update</news:title><news:keywords>markets, stocks</news:keywords><news:stock_tickers>NASDAQ:EXM</news:stock_tickers></news:news></url>' . "\n",
     $renderer->renderUrlEntry($arrayUrl),
 );
 
@@ -107,7 +107,7 @@ assertSameValue10E(
 assertSameValue10E(
     'full URL set with news declares news namespace once on urlset',
     $xmlHeader
-    . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"><url><loc>https://example.com/news/story</loc><news:news><news:publication><news:name>Example Daily</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-07-01</news:publication_date><news:title>Breaking News</news:title></news:news></url><url><loc>https://example.com/news/story-2</loc><news:news><news:publication><news:name>Example Tribune</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-07-01T10:00:00+00:00</news:publication_date><news:title>Market Update</news:title><news:access>Subscription</news:access><news:genres>PressRelease, Blog</news:genres><news:keywords>markets, stocks</news:keywords><news:stock_tickers>NASDAQ:EXM</news:stock_tickers></news:news></url></urlset>' . "\n",
+    . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"><url><loc>https://example.com/news/story</loc><news:news><news:publication><news:name>Example Daily</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-07-01</news:publication_date><news:title>Breaking News</news:title></news:news></url><url><loc>https://example.com/news/story-2</loc><news:news><news:publication><news:name>Example Tribune</news:name><news:language>en</news:language></news:publication><news:access>Subscription</news:access><news:genres>PressRelease, Blog</news:genres><news:publication_date>2026-07-01T10:00:00+00:00</news:publication_date><news:title>Market Update</news:title><news:keywords>markets, stocks</news:keywords><news:stock_tickers>NASDAQ:EXM</news:stock_tickers></news:news></url></urlset>' . "\n",
     $renderer->renderUrlSet([$dtoUrl, $arrayUrl]),
 );
 
@@ -136,7 +136,7 @@ assertSameValue10E(
 assertSameValue10E(
     'XML special characters in news fields are escaped safely',
     $xmlHeader
-    . '<url xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"><loc>https://example.com/search</loc><news:news><news:publication><news:name>News &amp; &lt;Daily&gt;</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-07-01T10:00:00+00:00</news:publication_date><news:title>Title &quot;quoted&quot; &amp; safe</news:title><news:access>Registration</news:access><news:genres>Opinion &amp; Blog</news:genres><news:keywords>one &amp; two</news:keywords><news:stock_tickers>NASDAQ:ABC &amp; NYSE:XYZ</news:stock_tickers></news:news></url>' . "\n",
+    . '<url xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"><loc>https://example.com/search</loc><news:news><news:publication><news:name>News &amp; &lt;Daily&gt;</news:name><news:language>en</news:language></news:publication><news:access>Registration</news:access><news:genres>Opinion &amp; Blog</news:genres><news:publication_date>2026-07-01T10:00:00+00:00</news:publication_date><news:title>Title &quot;quoted&quot; &amp; safe</news:title><news:keywords>one &amp; two</news:keywords><news:stock_tickers>NASDAQ:ABC &amp; NYSE:XYZ</news:stock_tickers></news:news></url>' . "\n",
     $renderer->renderUrlEntry([
         'loc' => 'https://example.com/search',
         'news' => [[

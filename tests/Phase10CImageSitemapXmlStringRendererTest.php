@@ -73,14 +73,14 @@ $arrayUrl = [
 assertSameValue10C(
     'DTO URL entry renders image sitemap tags with local namespace',
     $xmlHeader
-    . '<url xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><loc>https://example.com/product</loc><image:image><image:loc>https://cdn.example.com/products/product-1.jpg</image:loc><image:title>Product 1</image:title><image:caption>Product 1 image</image:caption><image:geo_location>Cairo, Egypt</image:geo_location><image:license>https://example.com/license</image:license></image:image></url>' . "\n",
+    . '<url xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><loc>https://example.com/product</loc><image:image><image:loc>https://cdn.example.com/products/product-1.jpg</image:loc><image:caption>Product 1 image</image:caption><image:geo_location>Cairo, Egypt</image:geo_location><image:title>Product 1</image:title><image:license>https://example.com/license</image:license></image:image></url>' . "\n",
     $renderer->renderUrlEntry($dtoUrl),
 );
 
 assertSameValue10C(
     'array URL entry renders image sitemap tags with local namespace',
     $xmlHeader
-    . '<url xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><loc>https://example.com/category</loc><image:image><image:loc>https://cdn.example.com/categories/category-1.jpg</image:loc><image:title>Category 1</image:title><image:caption>Category 1 image</image:caption></image:image></url>' . "\n",
+    . '<url xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><loc>https://example.com/category</loc><image:image><image:loc>https://cdn.example.com/categories/category-1.jpg</image:loc><image:caption>Category 1 image</image:caption><image:title>Category 1</image:title></image:image></url>' . "\n",
     $renderer->renderUrlEntry($arrayUrl),
 );
 
@@ -100,7 +100,7 @@ assertSameValue10C(
 assertSameValue10C(
     'full URL set with images declares image namespace once on urlset',
     $xmlHeader
-    . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>https://example.com/product</loc><image:image><image:loc>https://cdn.example.com/products/product-1.jpg</image:loc><image:title>Product 1</image:title><image:caption>Product 1 image</image:caption><image:geo_location>Cairo, Egypt</image:geo_location><image:license>https://example.com/license</image:license></image:image></url><url><loc>https://example.com/category</loc><image:image><image:loc>https://cdn.example.com/categories/category-1.jpg</image:loc><image:title>Category 1</image:title><image:caption>Category 1 image</image:caption></image:image></url></urlset>' . "\n",
+    . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>https://example.com/product</loc><image:image><image:loc>https://cdn.example.com/products/product-1.jpg</image:loc><image:caption>Product 1 image</image:caption><image:geo_location>Cairo, Egypt</image:geo_location><image:title>Product 1</image:title><image:license>https://example.com/license</image:license></image:image></url><url><loc>https://example.com/category</loc><image:image><image:loc>https://cdn.example.com/categories/category-1.jpg</image:loc><image:caption>Category 1 image</image:caption><image:title>Category 1</image:title></image:image></url></urlset>' . "\n",
     $renderer->renderUrlSet([$dtoUrl, $arrayUrl]),
 );
 
@@ -134,7 +134,7 @@ assertSameValue10C(
 assertSameValue10C(
     'XML special characters in image fields are escaped safely',
     $xmlHeader
-    . '<url xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><loc>https://example.com/search</loc><image:image><image:loc>https://cdn.example.com/search.jpg?x=1&amp;y=2</image:loc><image:title>Title &amp; &lt;tag&gt;</image:title><image:caption>Caption &quot;quoted&quot; &amp; safe</image:caption><image:geo_location>Cairo &amp; Giza</image:geo_location><image:license>https://example.com/license?x=1&amp;y=2</image:license></image:image></url>' . "\n",
+    . '<url xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><loc>https://example.com/search</loc><image:image><image:loc>https://cdn.example.com/search.jpg?x=1&amp;y=2</image:loc><image:caption>Caption &quot;quoted&quot; &amp; safe</image:caption><image:geo_location>Cairo &amp; Giza</image:geo_location><image:title>Title &amp; &lt;tag&gt;</image:title><image:license>https://example.com/license?x=1&amp;y=2</image:license></image:image></url>' . "\n",
     $renderer->renderUrlEntry([
         'loc' => 'https://example.com/search',
         'images' => [[
