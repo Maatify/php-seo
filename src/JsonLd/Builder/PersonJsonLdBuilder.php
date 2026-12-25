@@ -113,4 +113,28 @@ final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
 
         return $this->setAddress($address);
     }
+
+    /** @param string|array<int, string> $alternateName */
+    public function setAlternateName(string|array $alternateName): static
+    {
+        return $this->set('alternateName', $alternateName);
+    }
+
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $identifier */
+    public function setIdentifier(string|array|JsonLdBuilderInterface $identifier): static
+    {
+        return $this->set('identifier', $this->typeNodesAndKeepText($identifier, 'PropertyValue'));
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $interactionStatistic */
+    public function setInteractionStatistic(array|JsonLdBuilderInterface $interactionStatistic): static
+    {
+        return $this->set('interactionStatistic', $this->normalizeTypedValues($interactionStatistic, 'InteractionCounter'));
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $agentInteractionStatistic */
+    public function setAgentInteractionStatistic(array|JsonLdBuilderInterface $agentInteractionStatistic): static
+    {
+        return $this->set('agentInteractionStatistic', $this->normalizeTypedValues($agentInteractionStatistic, 'InteractionCounter'));
+    }
 }
