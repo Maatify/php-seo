@@ -65,6 +65,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** The Open Graph companion validation now also reports `missing_og_image_alt` as `info` when an image has no alt text, because the Open Graph protocol says that a page with `og:image` should have `og:image:alt`.
 - **Added:** `MetaRobotsBuilder::toHtml()` accepts the name of one crawler, such as `googlebot` or `googlebot-news`. The default stays `robots`.
 - **Added:** `CanonicalUrlBuilder` and `HreflangLinkBuilder` have `toLinkHeader()`, which returns the HTTP `Link` header value for files without HTML, such as a PDF.
+- **Added:** `RobotsMetaValidationInputDTO` accepts `canonicalUrl` and `pageUrl`. With them, `GoogleRobotsMetaValidator` reports `noindex` together with the canonical URL of another page on the same host as `robots_meta_noindex_with_other_canonical`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

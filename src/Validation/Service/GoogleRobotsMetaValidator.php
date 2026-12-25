@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Validation\DTO\RobotsMetaValidationInputDTO;
 use Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
@@ -71,6 +72,10 @@ final class GoogleRobotsMetaValidator
             $diagnostics[] = self::diagnostic('robots_meta_conflicting_rules', 'warning', 'The rules conflict, and Google applies the more restrictive one.');
         }
 
+        if ($hasNoIndex && self::hasOtherCanonical($input)) {
+            $diagnostics[] = self::diagnostic('robots_meta_noindex_with_other_canonical', 'warning', 'noindex blocks the page from Search. To make Google prefer another page of the same site, use the canonical link alone.');
+        }
+
         foreach ($input->directives as $directive) {
             if (strtolower(trim($directive)) !== 'indexifembedded' || $hasNoIndex) {
                 continue;
@@ -99,6 +104,21 @@ final class GoogleRobotsMetaValidator
         }
 
         return new SeoCompanionValidationResultDTO(diagnostics: $diagnostics);
+    }
+
+    /**
+     * Compares two absolute URLs on the same host. Google gives this advice for one site only,
+     * and recommends noindex for content that is syndicated to another site.
+     */
+    private static function hasOtherCanonical(RobotsMetaValidationInputDTO $input): bool
+    {
+        $canonicalUrl = trim($input->canonicalUrl ?? '');
+        $pageUrl = trim($input->pageUrl ?? '');
+
+        return HttpUrlValidator::isValid($canonicalUrl)
+            && HttpUrlValidator::isValid($pageUrl)
+            && $canonicalUrl !== $pageUrl
+            && strcasecmp((string) parse_url($canonicalUrl, PHP_URL_HOST), (string) parse_url($pageUrl, PHP_URL_HOST)) === 0;
     }
 
     private static function diagnostic(string $code, string $severity, string $message): SeoCompanionDiagnosticDTO

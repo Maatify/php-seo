@@ -1298,6 +1298,13 @@ alt text as `['url' => …, 'alt' => …]`, `og:image:alt`, or `openGraphImageAl
 `MetaTagsDTO` has no alt text, so its image always gives this diagnostic; to
 output the tag, use `OpenGraphBuilder` with `SocialImage::setAlt()`.
 
+`RobotsMetaValidationInputDTO` also accepts `canonicalUrl` and `pageUrl`. With
+both, `noindex` and a canonical URL of another page on the same host give
+`robots_meta_noindex_with_other_canonical` / warning, because Google does not
+recommend `noindex` as a way to choose the canonical page within one site. A
+canonical URL on another host, including a subdomain, gives no warning. Only
+absolute URLs are compared, as exact text.
+
 Evidence is supplied by the caller, not discovered by these validators. For
 `unavailable_after_recognizability`, allowed values are `recognized`,
 `unrecognized`, and `unknown`; `unknown` means evidence is missing and is an

@@ -489,6 +489,24 @@ foreach ([
         $metaValidator->validate(new RobotsMetaValidationInputDTO($metaRules))->diagnostics,
     ));
 }
+$pageUrl = 'https://example.com/shoes?color=red';
+$otherUrl = 'https://example.com/shoes';
+foreach ([
+    'noindex and another canonical' => [['noindex'], $otherUrl, $pageUrl, 1],
+    'none and another canonical' => [['none'], $otherUrl, $pageUrl, 1],
+    'index and another canonical' => [['index'], $otherUrl, $pageUrl, 0],
+    'noindex and its own canonical' => [['noindex'], " {$pageUrl} ", $pageUrl, 0],
+    'noindex and a canonical on another site' => [['noindex'], 'https://other.example/shoes', $pageUrl, 0],
+    'noindex and a canonical with an uppercase host' => [['noindex'], 'https://EXAMPLE.com/shoes', $pageUrl, 1],
+    'noindex and a relative canonical' => [['noindex'], '/shoes', $pageUrl, 0],
+    'noindex without a page URL' => [['noindex'], $otherUrl, null, 0],
+    'noindex without a canonical' => [['noindex'], null, $pageUrl, 0],
+] as $label => [$metaRules, $canonicalUrl, $metaPageUrl, $expectedCount]) {
+    stack2AssertSame($label, array_fill(0, $expectedCount, ['robots_meta_noindex_with_other_canonical', 'warning']), array_map(
+        static fn($diagnostic): array => [$diagnostic->code, $diagnostic->severity],
+        $metaValidator->validate(new RobotsMetaValidationInputDTO($metaRules, $canonicalUrl, $metaPageUrl))->diagnostics,
+    ));
+}
 stack2AssertDiagnostics('unavailable_after missing diagnostic', $metaValidator->validate(new RobotsMetaValidationInputDTO(['unavailable_after:   '])), [
     [
         'code' => 'robots_meta_unavailable_after_missing',
