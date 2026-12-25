@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** Moved every class outside `Maatify\Seo\Exception` from the `Shared`, `Admin`, `Web`, and `Bootstrap` namespaces to capability-based namespaces, without aliases. See the [namespace migration guide](docs/guides/NAMESPACE_MIGRATION.md).
 - **Changed (breaking):** Merged the two `SitemapIndexEntryDTO` classes into `Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO`. A malformed URL now always reports `SeoErrorCode::INVALID_URL`.
 - **Fixed:** Updating a redirect or SEO override with its current values no longer throws `SeoNotFoundException`. `RedirectRepositoryInterface::update()` and `SeoOverrideRepositoryInterface::update()` now document that `false` means no active row has the given ID.
-- **Fixed:** A robots.txt rule without `allow` or `disallow` paths is now rendered with an empty `Disallow:`, so the next group's rules no longer apply to its user agent. To give several user agents the same rules, repeat the paths in each rule. `RobotsRuleDTO` accepts an empty string as a `disallow` path.
+- **Fixed:** A robots.txt rule without `allow` or `disallow` paths is now rendered with an empty `Disallow:`, so the next group's rules no longer apply to its user agent. To give several user agents the same rules, use `additionalUserAgents`. `RobotsRuleDTO` accepts an empty string as a `disallow` path.
 - **Fixed:** `RobotsTxtRenderer` now encodes `#` as `%23` in `allow` and `disallow` paths. Crawlers previously read the rest of the path as a comment, which widened the rule.
 - **Fixed:** Sitemap generation now throws `SeoInvalidArgumentException` for text that is not valid UTF-8 or contains characters forbidden in XML 1.0. Previously one such value produced an unreadable sitemap without an error.
 - **Fixed:** JSON-LD builder setters that apply a default `@type` now accept a list of values and type each item. Previously a list, such as several job locations or recipe authors, was merged into one malformed object.
@@ -67,6 +67,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `CanonicalUrlBuilder` and `HreflangLinkBuilder` have `toLinkHeader()`, which returns the HTTP `Link` header value for files without HTML, such as a PDF.
 - **Added:** `RobotsMetaValidationInputDTO` accepts `canonicalUrl` and `pageUrl`. With them, `GoogleRobotsMetaValidator` reports `noindex` together with the canonical URL of another page on the same host as `robots_meta_noindex_with_other_canonical`.
 - **Changed (breaking):** `GoogleHreflangClusterValidator` now reports `hreflang_tag_unsupported_by_google` for valid tags that Google does not support, such as `es-419` and three-letter languages. It previously reported nothing. Generation still accepts them.
+- **Added:** `RobotsRuleDTO` accepts `additionalUserAgents`, so that several crawlers share one robots.txt group.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

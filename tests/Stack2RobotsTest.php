@@ -548,6 +548,8 @@ stack2AssertThrows('max-snippet below -1 remains invalid', static fn() => (new M
 stack2AssertThrows('max-video-preview below -1 remains invalid', static fn() => (new MetaRobotsBuilder())->maxVideoPreview(-2));
 
 stack2AssertThrows('strict user-agent control injection', static fn() => new RobotsRuleDTO("bot\nInjected"));
+stack2AssertThrows('strict additional user-agent control injection', static fn() => new RobotsRuleDTO('*', additionalUserAgents: ["bot\nInjected"]));
+stack2AssertThrows('empty additional user-agent', static fn() => new RobotsRuleDTO('*', additionalUserAgents: ['Bingbot', ' ']));
 stack2AssertThrows('strict Allow control injection', static fn() => new RobotsRuleDTO('*', allow: ["/safe\r\nInjected"]));
 stack2AssertThrows('strict Disallow control injection', static fn() => new RobotsRuleDTO('*', disallow: ["/safe\x01"]));
 stack2AssertThrows('strict rule comment control injection', static fn() => new RobotsRuleDTO('*', comments: ["comment\x7F"]));

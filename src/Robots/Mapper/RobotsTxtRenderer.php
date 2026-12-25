@@ -56,7 +56,9 @@ final class RobotsTxtRenderer
             }
         }
 
-        $lines[] = "User-agent: {$rule->userAgent}";
+        foreach ([$rule->userAgent, ...$rule->additionalUserAgents] as $userAgent) {
+            $lines[] = "User-agent: {$userAgent}";
+        }
 
         if ($rule->crawlDelay !== null) {
             $lines[] = "Crawl-delay: {$rule->crawlDelay}";
