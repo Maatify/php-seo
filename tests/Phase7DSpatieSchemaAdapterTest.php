@@ -79,6 +79,14 @@ final class FakeScriptSchema
     }
 }
 
+final class FakeEntityScriptSchema
+{
+    public function toScript(): string
+    {
+        return '<script type="application/ld+json">{"@type":"WebPage","name":"Tom &amp; Jerry &quot;live&quot;"}</script>';
+    }
+}
+
 final class FakeInvalidSchema {}
 
 final class FakeEmptyArraySchema
@@ -113,6 +121,8 @@ testPhase7DSpatieSchemaAdapterTestAssertTrueValue('supports returns true for jso
 $scriptDto = $adapter->toJsonLdSchemaDTO(new FakeScriptSchema());
 testPhase7DSpatieSchemaAdapterTestAssertSameValue('toScript schema maps to DTO', ['@type' => 'WebPage', 'name' => 'Script schema'], $scriptDto->jsonSerialize());
 testPhase7DSpatieSchemaAdapterTestAssertTrueValue('supports returns true for toScript schema', $adapter->supports(new FakeScriptSchema()));
+
+testPhase7DSpatieSchemaAdapterTestAssertSameValue('toScript text keeps its character references', ['@type' => 'WebPage', 'name' => 'Tom &amp; Jerry &quot;live&quot;'], $adapter->toJsonLdSchemaDTO(new FakeEntityScriptSchema())->jsonSerialize());
 
 $multipleSchemas = $adapter->toJsonLdSchemaDTOs([
     new FakeToArraySchema(),

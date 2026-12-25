@@ -121,7 +121,8 @@ final class SpatieSchemaAdapter
             return null;
         }
 
-        $json = html_entity_decode(trim($matches[1]), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
+        // HTML does not decode character references inside a script element.
+        $json = trim($matches[1]);
 
         return $json === '' ? null : $json;
     }
