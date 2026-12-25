@@ -293,4 +293,12 @@ testPhase7ESitemapXmlStringRendererTestAssertSameValue(
     (new SpatieSchemaAdapter())->toJsonLdSchemaDTO(new Phase7EFakeSpatieSchema())->jsonSerialize(),
 );
 
+foreach ([[0.85, '0.85'], [0.25, '0.25'], [0.8, '0.8'], [0.1 + 0.2, '0.3'], [0.123456, '0.123456'], [0.0, '0.0'], [1.0, '1.0']] as [$priority, $expectedPriority]) {
+    foreach ([new SitemapUrlDTO('https://example.com/p', priority: $priority), ['loc' => 'https://example.com/p', 'priority' => $priority]] as $priorityEntry) {
+        $priorityXml = (new SitemapXmlStringRenderer())->renderUrlEntry($priorityEntry);
+        preg_match('~<priority>(.*)</priority>~', $priorityXml, $priorityMatch);
+        testPhase7ESitemapXmlStringRendererTestAssertSameValue('priority ' . $expectedPriority, $expectedPriority, $priorityMatch[1] ?? null);
+    }
+}
+
 echo "Phase 7E sitemap XML string renderer tests passed.\n";

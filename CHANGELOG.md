@@ -48,6 +48,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `GoogleSitemapValidator` now accepts a Sitemap Index, which it rejected with `SeoInvalidArgumentException`. It reports a child Sitemap outside the directory of the index as `google_sitemap_index_child_outside_directory`.
 - **Fixed:** `SitemapProtocolValidator` now reports a URL outside the Sitemap's location as `sitemap_location_scope_unverified` when there is no `sitemaps.cross_submission_authority` evidence for it. It previously reported nothing.
 - **Fixed:** `SitemapProtocolValidator` now also reports `sitemap_loc_length_exceeds_measure_boundary` for a Sitemap Index entry.
+- **Changed (breaking):** Sitemap output no longer rounds `priority` to one decimal. `0.85` was written as `0.9`; it is now written as given, with up to six decimals.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
