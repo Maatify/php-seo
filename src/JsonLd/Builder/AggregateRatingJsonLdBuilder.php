@@ -38,4 +38,14 @@ final class AggregateRatingJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('worstRating', $worstRating);
     }
+
+    /**
+     * The item needs its own `@type`. A rating that is nested in the item it rates does not need this.
+     *
+     * @param array<string, mixed>|JsonLdBuilderInterface $itemReviewed
+     */
+    public function setItemReviewed(array|JsonLdBuilderInterface $itemReviewed): static
+    {
+        return $this->set('itemReviewed', $itemReviewed);
+    }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\AggregateRatingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
 
@@ -49,6 +50,10 @@ jsonLdPropertySettersAssertOutput(OfferJsonLdBuilder::class, [
     ['setPriceSpecification', ['@type' => 'Custom'], ['@type' => 'Custom']],
     ['setPriceSpecification', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'UnitPriceSpecification'], ['name' => 'two', '@type' => 'UnitPriceSpecification']]],
     ['setValidThrough', 'text', 'text'],
+]);
+
+jsonLdPropertySettersAssertOutput(AggregateRatingJsonLdBuilder::class, [
+    ['setItemReviewed', ['@type' => 'Product', 'name' => 'Desk'], ['@type' => 'Product', 'name' => 'Desk']],
 ]);
 
 echo "JSON-LD property setter tests passed.\n";
