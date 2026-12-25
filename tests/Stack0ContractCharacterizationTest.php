@@ -239,18 +239,19 @@ $ogScore = SeoValidationScoreCalculator::score($ogResult);
 stack0AssertSame('three current OGP warnings retain default five-point deductions', 85, $ogScore->score);
 stack0AssertSame('each current OGP warning participates in legacy score', [5, 5, 5], array_column($ogScore->deductions, 'points'));
 
-$byteBoundaryOptions = [
+$lengthBoundaryOptions = [
     'titleMinLength' => 0,
     'titleMaxLength' => 4,
     'descriptionMinLength' => 0,
     'descriptionMaxLength' => 4,
 ];
-$asciiBoundary = SeoMetaValidator::validate(['title' => 'abcd', 'description' => 'abcd'], $byteBoundaryOptions);
-stack0AssertSame('ASCII four-byte title and description remain at max boundary', [], $asciiBoundary->issues);
-$unicodeBeyondByteBoundary = SeoMetaValidator::validate(['title' => 'عرب', 'description' => 'عرب'], $byteBoundaryOptions);
-stack0AssertSame('Unicode title and description use strlen byte length', ['title_too_long', 'description_too_long'], array_map(static fn(SeoValidationIssueDTO $issue): string => $issue->code, $unicodeBeyondByteBoundary->issues));
-stack0AssertSame('title and description length issues retain warning severity', ['warning', 'warning'], array_map(static fn(SeoValidationIssueDTO $issue): string => $issue->severity, $unicodeBeyondByteBoundary->issues));
-stack0AssertSame('Unicode byte-length warnings retain default score deduction', 90, SeoValidationScoreCalculator::score($unicodeBeyondByteBoundary)->score);
+$asciiBoundary = SeoMetaValidator::validate(['title' => 'abcd', 'description' => 'abcd'], $lengthBoundaryOptions);
+stack0AssertSame('ASCII four-character title and description remain at max boundary', [], $asciiBoundary->issues);
+stack0AssertSame('Arabic four-character title and description remain at max boundary', [], SeoMetaValidator::validate(['title' => 'عربي', 'description' => 'عربي'], $lengthBoundaryOptions)->issues);
+$unicodeBeyondBoundary = SeoMetaValidator::validate(['title' => 'عربية', 'description' => 'عربية'], $lengthBoundaryOptions);
+stack0AssertSame('Unicode title and description are measured in characters', ['title_too_long', 'description_too_long'], array_map(static fn(SeoValidationIssueDTO $issue): string => $issue->code, $unicodeBeyondBoundary->issues));
+stack0AssertSame('title and description length issues retain warning severity', ['warning', 'warning'], array_map(static fn(SeoValidationIssueDTO $issue): string => $issue->severity, $unicodeBeyondBoundary->issues));
+stack0AssertSame('Unicode length warnings retain default score deduction', 90, SeoValidationScoreCalculator::score($unicodeBeyondBoundary)->score);
 
 $issue = new SeoValidationIssueDTO('stack0_warning', SeoValidationIssueDTO::SEVERITY_WARNING, 'Stack 0 warning.', 'title');
 stack0AssertSame('validation issue serialized shape', ['code' => 'stack0_warning', 'severity' => 'warning', 'message' => 'Stack 0 warning.', 'field' => 'title'], $issue->toArray());

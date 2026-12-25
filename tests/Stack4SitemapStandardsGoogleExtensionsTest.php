@@ -973,15 +973,14 @@ $playerOnlyResult = $videos->validate(stack4UrlDocument([stack4Url(options: ['vi
 stack4AssertNotHasCode('one valid player location satisfies Video presence', $playerOnlyResult, 'google_video_content_or_player_loc_missing');
 stack4AssertDiagnostic('player-only Video emits content preference', $playerOnlyResult, 'google_video_content_loc_preference', 'info', 'content_loc', null, 'sitemap_video', 0, 0);
 stack4AssertNotHasCode('valid player-only location has no player URL diagnostic', $playerOnlyResult, 'google_video_player_loc_invalid_url');
-foreach ([str_repeat('a', 2048), str_repeat('a', 2049), str_repeat('é', 1024), str_repeat('é', 1025)] as $descriptionValue) {
+foreach ([[str_repeat('a', 2048), false], [str_repeat('a', 2049), true], [str_repeat('م', 2048), false], [str_repeat('م', 2049), true]] as [$descriptionValue, $expectedLengthDiagnostic]) {
     $descriptionBoundary = $videos->validate(stack4UrlDocument([stack4Url(options: ['videos' => [new SitemapVideoValidationInputDTO(
         thumbnailLoc: 'https://cdn.example.com/thumb.jpg',
         title: 'Title',
         description: $descriptionValue,
         contentLoc: 'https://cdn.example.com/video.mp4',
     )]])]));
-    $expectedLengthDiagnostic = strlen($descriptionValue) > 2048;
-    stack4AssertSame('Video description byte boundary: ' . strlen($descriptionValue), $expectedLengthDiagnostic, in_array('google_video_description_length_exceeds_measure_boundary', stack4Codes($descriptionBoundary), true));
+    stack4AssertSame('Video description character boundary: ' . strlen($descriptionValue) . ' bytes', $expectedLengthDiagnostic, in_array('google_video_description_length_exceeds_measure_boundary', stack4Codes($descriptionBoundary), true));
 }
 stack4AssertNotHasCode('empty optional Video publication date has no diagnostic', $videos->validate(stack4UrlDocument([stack4Url(options: ['videos' => [new SitemapVideoValidationInputDTO(
     thumbnailLoc: 'https://cdn.example.com/thumb.jpg',

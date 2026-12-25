@@ -928,8 +928,8 @@ date format.
 The `SeoMetaValidator` allows you to audit generated SEO metadata (arrays or objects) to verify that essential tags and formats are correctly configured. It does not output HTML or throw exceptions for bad SEO data; instead, it returns an aggregated `SeoValidationResultDTO`. This is extremely useful for pre-flight checks, automated tests, or admin dashboard warnings.
 
 The validator natively covers:
-* **Title:** Presence, minimum length, maximum length.
-* **Description:** Presence, minimum length, maximum length.
+* **Title:** Presence, minimum length, maximum length, in characters.
+* **Description:** Presence, minimum length, maximum length, in characters.
 * **Canonical:** Presence (optional), and absolute HTTP or HTTPS URL format. Non-ASCII URLs are accepted.
 * **Robots Conflicts:** Checks if both `index` and `noindex` (or `follow` and `nofollow`) are concurrently set.
 * **OpenGraph Missing Fields:** Validates `og:title`, `og:description`, and `og:image` are provided when an OpenGraph context is requested.

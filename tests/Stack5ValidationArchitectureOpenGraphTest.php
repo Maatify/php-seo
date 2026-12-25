@@ -324,31 +324,36 @@ $completeOpenGraph = stack5ValidMeta([
 $completeResult = SeoMetaValidator::validateWithCompanion($completeOpenGraph);
 stack5AssertSame('no absent legacy issue produces a classification', [], stack5Codes($completeResult));
 
-// 4. strlen() byte semantics and the existing warning deduction remain unchanged.
-stack5AssertSame('Arabic test value is two UTF-8 bytes', 2, strlen('م'));
+// 4. Lengths count characters, and the existing warning deduction remains unchanged.
 $asciiBoundary = SeoMetaValidator::validate(
     ['title' => 'AB', 'description' => 'CD'],
     ['titleMinLength' => 2, 'titleMaxLength' => 2, 'descriptionMinLength' => 2, 'descriptionMaxLength' => 2],
 );
-stack5AssertSame('ASCII exact byte boundaries produce no length issue', [], array_values(array_filter(array_map(static fn($issue): string => $issue->code, $asciiBoundary->issues), static fn(string $code): bool => str_contains($code, '_too_'))));
+stack5AssertSame('ASCII exact character boundaries produce no length issue', [], array_values(array_filter(array_map(static fn($issue): string => $issue->code, $asciiBoundary->issues), static fn(string $code): bool => str_contains($code, '_too_'))));
 
 $unicodeBoundary = SeoMetaValidator::validate(
-    ['title' => 'م', 'description' => 'م'],
+    ['title' => 'مص', 'description' => 'مص'],
     ['titleMinLength' => 2, 'titleMaxLength' => 2, 'descriptionMinLength' => 2, 'descriptionMaxLength' => 2],
 );
-stack5AssertSame('Arabic exact byte boundaries produce no length issue', [], array_values(array_filter(array_map(static fn($issue): string => $issue->code, $unicodeBoundary->issues), static fn(string $code): bool => str_contains($code, '_too_'))));
+stack5AssertSame('Arabic exact character boundaries produce no length issue', [], array_values(array_filter(array_map(static fn($issue): string => $issue->code, $unicodeBoundary->issues), static fn(string $code): bool => str_contains($code, '_too_'))));
 
 $unicodeTitleShort = SeoMetaValidator::validate(
-    ['title' => 'م', 'description' => 'م'],
+    ['title' => 'مص', 'description' => 'مص'],
     ['titleMinLength' => 3, 'titleMaxLength' => 3, 'descriptionMinLength' => 2, 'descriptionMaxLength' => 2],
 );
-stack5AssertTrue('Arabic title uses byte measurement at custom boundary', in_array('title_too_short', array_map(static fn($issue): string => $issue->code, $unicodeTitleShort->issues), true));
+stack5AssertTrue('Arabic title is measured in characters at custom boundary', in_array('title_too_short', array_map(static fn($issue): string => $issue->code, $unicodeTitleShort->issues), true));
 
 $unicodeDescriptionShort = SeoMetaValidator::validate(
-    ['title' => 'م', 'description' => 'م'],
+    ['title' => 'مص', 'description' => 'مص'],
     ['titleMinLength' => 2, 'titleMaxLength' => 2, 'descriptionMinLength' => 3, 'descriptionMaxLength' => 3],
 );
-stack5AssertTrue('Arabic description uses byte measurement at custom boundary', in_array('description_too_short', array_map(static fn($issue): string => $issue->code, $unicodeDescriptionShort->issues), true));
+stack5AssertTrue('Arabic description is measured in characters at custom boundary', in_array('description_too_short', array_map(static fn($issue): string => $issue->code, $unicodeDescriptionShort->issues), true));
+
+$arabicTitle = 'دليل شراء الهواتف الذكية في مصر لعام 2026';
+$arabicDefaults = SeoMetaValidator::validate(['title' => $arabicTitle, 'description' => str_repeat('م', 160)]);
+stack5AssertSame('Arabic text inside the default limits has no length issue', [], $arabicDefaults->issues);
+$arabicOutside = SeoMetaValidator::validate(['title' => str_repeat('م', 9), 'description' => str_repeat('م', 161)]);
+stack5AssertSame('Arabic text outside the default limits is reported', ['title_too_short', 'description_too_long'], array_map(static fn($issue): string => $issue->code, $arabicOutside->issues));
 
 $oneWarning = SeoMetaValidator::validate(['title' => 'A', 'description' => 'CD'], ['titleMinLength' => 2, 'titleMaxLength' => 10, 'descriptionMinLength' => 2, 'descriptionMaxLength' => 2]);
 stack5AssertSame('existing default warning deduction remains five points', 95, SeoValidationScoreCalculator::score($oneWarning)->score);

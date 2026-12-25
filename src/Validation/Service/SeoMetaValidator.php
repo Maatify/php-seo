@@ -138,7 +138,7 @@ final class SeoMetaValidator
     /** @param list<SeoValidationIssueDTO> $issues */
     private static function validateLength(array &$issues, string $value, string $codePrefix, int $min, int $max, string $field): void
     {
-        $length = strlen($value);
+        $length = CharacterCounter::count($value);
         if ($length < $min) {
             $issues[] = self::issue($codePrefix . '_too_short', 'warning', ucfirst($field) . ' is shorter than the recommended length.', $field);
         }

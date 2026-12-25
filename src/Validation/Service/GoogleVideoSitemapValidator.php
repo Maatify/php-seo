@@ -66,11 +66,11 @@ final class GoogleVideoSitemapValidator
                 $entryIndex,
                 $videoIndex,
             );
-        } elseif ($description !== null && strlen($description) > 2048) {
+        } elseif ($description !== null && CharacterCounter::count($description) > 2048) {
             $diagnostics[] = SitemapValidationSupport::diagnostic(
                 'google_video_description_length_exceeds_measure_boundary',
                 'warning',
-                'The supplied description exceeds the conservative 2,048-byte measurement boundary.',
+                'The supplied description is longer than 2,048 characters.',
                 'description',
                 'sitemap_video',
                 $entryIndex,
