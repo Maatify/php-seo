@@ -62,6 +62,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `OpenGraphBuilder` has `setArticlePublishedTime()`, `setArticleModifiedTime()`, `setArticleExpirationTime()`, `setArticleAuthors()`, `setArticleSection()`, and `setArticleTags()`. The article page presets now also write `article:published_time`, `article:modified_time`, and `article:section` from the article data.
 - **Added:** `OpenGraphBuilder` has `setAlternateLocales()` for `og:locale:alternate`.
 - **Added:** `OpenGraphBuilder` has `addVideo()` and `addAudio()` for several files. They, `setVideo()`, and `setAudio()` also accept the new `SocialVideo` and `SocialAudio`, which hold the secure URL, the type, and the video size.
+- **Changed (breaking):** The Open Graph companion validation now also reports `missing_og_image_alt` as `info` when an image has no alt text, because the Open Graph protocol says that a page with `og:image` should have `og:image:alt`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

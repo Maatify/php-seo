@@ -7,6 +7,7 @@ require_once __DIR__ . '/bootstrap.php';
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Social\Builder\OpenGraphBuilder;
 use Maatify\Seo\Social\ValueObject\SocialImage;
+use Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
 use Maatify\Seo\Validation\Service\OpenGraphProtocolValidator;
@@ -316,7 +317,7 @@ $completeOpenGraph = stack5ValidMeta([
     'openGraph' => [
         'title' => 'OG title',
         'description' => 'OG description',
-        'image' => 'https://example.com/image.jpg',
+        'image' => ['url' => 'https://example.com/image.jpg', 'alt' => 'A desk'],
         'type' => 'website',
         'url' => 'https://example.com/page',
     ],
@@ -387,8 +388,8 @@ stack5AssertDiagnosticContract($genericTopLevelResult, 'missing_og_type', 'og:ty
 stack5AssertDiagnosticContract($genericTopLevelResult, 'missing_og_url', 'og:url');
 
 foreach ([
-    'camel top-level forms' => ['openGraphType' => 'website', 'openGraphUrl' => 'https://example.com/page'],
-    'snake top-level forms' => ['open_graph_type' => 'website', 'open_graph_url' => 'https://example.com/page'],
+    'camel top-level forms' => ['openGraphType' => 'website', 'openGraphUrl' => 'https://example.com/page', 'openGraphImageAlt' => 'A desk'],
+    'snake top-level forms' => ['open_graph_type' => 'website', 'open_graph_url' => 'https://example.com/page', 'open_graph_image_alt' => 'A desk'],
 ] as $label => $topLevelForms) {
     $result = SeoMetaValidator::validateWithCompanion(stack5ValidMeta(array_merge([
         'openGraphTitle' => 'OG title',
@@ -404,12 +405,32 @@ foreach (['openGraph', 'og'] as $containerName) {
             'title' => 'OG title',
             'description' => 'OG description',
             'image' => 'https://example.com/image.jpg',
+            'og:image:alt' => 'A desk',
             'type' => 'website',
             'url' => 'https://example.com/page',
         ],
     ]));
     stack5AssertSame("nested {$containerName} forms remain complete", [], stack5Codes($result));
 }
+
+$withAlt = ['url' => 'https://example.com/a.jpg', 'alt' => 'A desk'];
+foreach ([
+    'URL' => [['image' => 'https://example.com/a.jpg'], 1],
+    'og:image' => [['og:image' => 'https://example.com/a.jpg'], 1],
+    'blank alt' => [['image' => ['url' => 'https://example.com/a.jpg', 'alt' => ' ']], 1],
+    'object' => [['image' => (object) ['url' => 'https://example.com/a.jpg']], 1],
+    'one of several images' => [['image' => [$withAlt, 'https://example.com/b.jpg', ['url' => 'https://example.com/c.jpg']]], 1],
+    'several images with alt' => [['image' => [$withAlt, (object) $withAlt]], 0],
+    'alt tag' => [['og:image' => 'https://example.com/a.jpg', 'og:image:alt' => 'A desk'], 0],
+    'no image' => [[], 0],
+    'blank image' => [['image' => ['url' => '']], 0],
+] as $label => [$imageFields, $expectedAltCount]) {
+    $result = SeoMetaValidator::validateWithCompanion(stack5ValidMeta(['openGraph' => ['title' => 'OG title'] + $imageFields]));
+    stack5AssertSame("missing alt text, {$label}", $expectedAltCount, stack5CountCode($result, 'missing_og_image_alt'));
+}
+$topLevelAlt = SeoMetaValidator::validateWithCompanion(stack5ValidMeta(['openGraphImage' => 'https://example.com/a.jpg']));
+stack5AssertSame('missing alt text, top-level image', 1, stack5CountCode($topLevelAlt, 'missing_og_image_alt'));
+stack5AssertSame('missing alt text is informational', ['info', 'og:image:alt', 'protocol', 'ogp'], array_values(array_map(static fn(SeoCompanionDiagnosticDTO $item): array => [$item->severity, $item->field, $item->origin, $item->profile], array_filter($topLevelAlt->diagnostics, static fn(SeoCompanionDiagnosticDTO $item): bool => $item->code === 'missing_og_image_alt')))[0]);
 
 $noSignal = SeoMetaValidator::validateWithCompanion(stack5ValidMeta());
 stack5AssertSame('no Open Graph signal emits no companion diagnostics', [], stack5Codes($noSignal));
@@ -488,7 +509,7 @@ $nonMetaInput = stack5ValidMeta([
     'openGraph' => ['title' => 'OG title', 'description' => 'OG description', 'image' => 'https://example.com/image.jpg'],
 ]);
 $nonMetaCompanion = SeoMetaValidator::validateWithCompanion($nonMetaInput);
-stack5AssertSame('validateWithCompanion only emits fixed OGP companion codes', ['missing_og_type', 'missing_og_url'], stack5Codes($nonMetaCompanion));
+stack5AssertSame('validateWithCompanion only emits fixed OGP companion codes', ['missing_og_type', 'missing_og_url', 'missing_og_image_alt'], stack5Codes($nonMetaCompanion));
 stack5AssertFalse('validateWithCompanion does not orchestrate robots profiles', stack5HasCode($nonMetaCompanion, 'robots_google_present_path_leading_slash'));
 stack5AssertFalse('validateWithCompanion does not orchestrate sitemap profiles', stack5HasCode($nonMetaCompanion, 'sitemap_loc_invalid_uri_iri'));
 stack5AssertFalse('validateWithCompanion does not orchestrate canonical profiles', stack5HasCode($nonMetaCompanion, 'canonical_relative_provider_best_practice'));
