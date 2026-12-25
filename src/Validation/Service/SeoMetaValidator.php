@@ -279,6 +279,11 @@ final class SeoMetaValidator
                 continue;
             }
 
+            if (array_key_exists('@graph', $schema) && !array_key_exists('@type', $schema)) {
+                self::validateJsonLdGraph($issues, $schema, 'jsonLd.' . $key);
+                continue;
+            }
+
             self::validateJsonLdNode($issues, $schema, 'jsonLd.' . $key);
         }
     }
@@ -290,8 +295,14 @@ final class SeoMetaValidator
     private static function validateJsonLdGraph(array &$issues, array $document, string $field): void
     {
         $graph = $document['@graph'] ?? null;
+        // JSON-LD 1.1 allows one node object as well as an array of them.
+        if (is_array($graph) && array_key_exists('@type', $graph)) {
+            self::validateJsonLdNode($issues, $graph, $field . '.@graph');
+            return;
+        }
+
         if (!is_array($graph) || $graph === [] || !array_is_list($graph)) {
-            $issues[] = self::issue('json_ld_invalid_node', 'error', 'JSON-LD @graph should be a non-empty numeric list of associative nodes.', $field . '.@graph');
+            $issues[] = self::issue('json_ld_invalid_node', 'error', 'JSON-LD @graph should be a typed node or a non-empty numeric list of associative nodes.', $field . '.@graph');
             return;
         }
 
@@ -356,7 +367,21 @@ final class SeoMetaValidator
             return;
         }
 
+        if (self::isJsonLdReference($value) || JsonLdSemanticValidator::isValueObject($value)) {
+            return;
+        }
+
         self::validateJsonLdNode($issues, $value, $field);
+    }
+
+    /**
+     * A node reference holds only @id, so it needs no @type.
+     *
+     * @param array<array-key, mixed> $value
+     */
+    private static function isJsonLdReference(array $value): bool
+    {
+        return array_keys($value) === ['@id'] && is_string($value['@id']) && trim($value['@id']) !== '';
     }
 
     private static function isValidJsonLdType(mixed $type): bool

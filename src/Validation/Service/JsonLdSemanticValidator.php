@@ -232,6 +232,14 @@ final class JsonLdSemanticValidator
                 return;
             }
 
+            if (self::isValueObject($value)) {
+                if (!self::containsScalarType($allowedTypes)) {
+                    self::invalidProperty($issues, $field, 'JSON-LD property value does not match its declared representation.');
+                }
+
+                return;
+            }
+
             if (!self::hasValidType($value)) {
                 return;
             }
@@ -254,6 +262,19 @@ final class JsonLdSemanticValidator
         }
 
         self::invalidProperty($issues, $field, 'JSON-LD property value does not match its declared representation.');
+    }
+
+    /**
+     * A JSON-LD value object holds a literal; its @type names a datatype, not an entity type.
+     *
+     * @internal
+     * @param array<array-key, mixed> $value
+     */
+    public static function isValueObject(array $value): bool
+    {
+        return array_key_exists('@value', $value)
+            && array_diff(array_keys($value), ['@value', '@type', '@language', '@direction', '@index', '@context']) === []
+            && (!array_key_exists('@type', $value) || (is_string($value['@type']) && trim($value['@type']) !== ''));
     }
 
     /** @param array<array-key, mixed> $node */
@@ -334,6 +355,18 @@ final class JsonLdSemanticValidator
     {
         foreach ($allowedTypes as $allowedType) {
             if (!self::isScalarType($allowedType)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @param list<string> $allowedTypes */
+    private static function containsScalarType(array $allowedTypes): bool
+    {
+        foreach ($allowedTypes as $allowedType) {
+            if (self::isScalarType($allowedType)) {
                 return true;
             }
         }
