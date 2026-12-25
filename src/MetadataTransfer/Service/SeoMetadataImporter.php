@@ -49,11 +49,7 @@ final class SeoMetadataImporter
         $importErrors = [];
 
         foreach ($data['seo_overrides'] as $index => $row) {
-            if ($dryRun) {
-                $created++;
-                continue;
-            }
-            if ($this->seoOverrideRepository === null) {
+            if (!$dryRun && $this->seoOverrideRepository === null) {
                 $skipped++;
                 continue;
             }
@@ -66,7 +62,9 @@ final class SeoMetadataImporter
                     $row['meta_title'],
                     $row['meta_description'],
                 );
-                $this->seoOverrideRepository->create($command);
+                if (!$dryRun) {
+                    $this->seoOverrideRepository->create($command);
+                }
                 $created++;
             } catch (\Throwable $exception) {
                 $failed++;
@@ -75,11 +73,7 @@ final class SeoMetadataImporter
         }
 
         foreach ($data['redirects'] as $index => $row) {
-            if ($dryRun) {
-                $created++;
-                continue;
-            }
-            if ($this->redirectRepository === null) {
+            if (!$dryRun && $this->redirectRepository === null) {
                 $skipped++;
                 continue;
             }
@@ -93,7 +87,9 @@ final class SeoMetadataImporter
                     $row['target_entity_id'],
                     $row['http_status'],
                 );
-                $this->redirectRepository->create($command);
+                if (!$dryRun) {
+                    $this->redirectRepository->create($command);
+                }
                 $created++;
             } catch (\Throwable $exception) {
                 $failed++;

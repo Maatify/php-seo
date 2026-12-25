@@ -12,7 +12,10 @@ use Maatify\Seo\MetadataTransfer\Service\SeoMetadataImporter;
 use Maatify\Seo\Preview\Factory\SerpPreviewFactory;
 use Maatify\Seo\Preview\Factory\SocialPreviewFactory;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
+use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
+use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
 use Maatify\Seo\Redirect\DTO\RedirectDTO;
+use Maatify\Seo\Redirect\Repository\RedirectRepositoryInterface;
 use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 
@@ -64,6 +67,52 @@ ok($bad->failed > 0 && $bad->errors !== [], 'Importer validates malformed payloa
 $dryRun = $importer->importArray($export->toArray(), true);
 same(2, $dryRun->created, 'Importer dry-run counts only SEO override and redirect rows');
 same(true, $dryRun->dryRun, 'Importer dry-run flag is preserved');
+
+$redirectRepository = new class implements RedirectRepositoryInterface {
+    public int $creates = 0;
+    public function create(CreateRedirectCommand $command): int
+    {
+        return ++$this->creates;
+    }
+    public function update(UpdateRedirectCommand $command): bool
+    {
+        return false;
+    }
+    public function findById(int $id): ?RedirectDTO
+    {
+        return null;
+    }
+    public function findActiveByRequestedSlug(string $entityType, int $languageId, string $requestedSlug): ?RedirectDTO
+    {
+        return null;
+    }
+    public function findByEntity(string $entityType, ?int $languageId = null, bool $includeDeleted = false): array
+    {
+        return [];
+    }
+    public function softDelete(int $id): bool
+    {
+        return false;
+    }
+    public function hardDelete(int $id): bool
+    {
+        return false;
+    }
+};
+$redirectRow = ['entity_type' => 'product', 'language_id' => 1, 'requested_slug' => 'old', 'target_entity_type' => 'product', 'target_entity_id' => '10', 'http_status' => 301];
+$redirectPayload = ['schema_version' => '2.0', 'data' => ['seo_overrides' => [], 'redirects' => [
+    ['http_status' => 302] + $redirectRow,
+    ['target_entity_id' => null] + $redirectRow,
+    ['target_entity_type' => null, 'target_entity_id' => null, 'http_status' => 410] + $redirectRow,
+    $redirectRow,
+]]];
+$redirectImporter = new SeoMetadataImporter(redirectRepository: $redirectRepository);
+$redirectDryRun = $redirectImporter->importArray($redirectPayload, true);
+same(0, $redirectRepository->creates, 'Importer dry-run writes nothing');
+$redirectImport = $redirectImporter->importArray($redirectPayload);
+same(2, $redirectRepository->creates, 'Importer writes only the accepted redirects');
+same([2, 2], [$redirectDryRun->created, $redirectDryRun->failed], 'Importer dry-run rejects a 302 redirect and a 301 redirect without a target');
+same([$redirectImport->created, $redirectImport->failed, $redirectImport->errors], [$redirectDryRun->created, $redirectDryRun->failed, $redirectDryRun->errors], 'Importer dry-run reports the same rows as the import');
 $result = new SeoMetadataImportResultDTO(1, 2, 3, 4, ['err'], true);
 same(2, $result->toArray()['updated'], 'Import result DTO serializes updated count');
 
