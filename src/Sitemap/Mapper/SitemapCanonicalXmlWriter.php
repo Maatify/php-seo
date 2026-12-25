@@ -213,7 +213,7 @@ final class SitemapCanonicalXmlWriter
     }
 
     /**
-     * @return array{loc: string, lastmod: ?string, changefreq: ?string, priority: ?float, alternates: list<array{hreflang: string, url: string}>, images: list<array{loc: string, title: ?string, caption: ?string, geoLocation: ?string, license: ?string}>, videos: list<array{thumbnailLoc: string, title: string, description: string, contentLoc: ?string, playerLoc: ?string, duration: ?int, publicationDate: ?string}>, news: list<array{publicationName: string, publicationLanguage: string, publicationDate: string, title: string, access: ?string, genres: ?string, keywords: ?string, stockTickers: ?string}>}
+     * @return array{loc: string, lastmod: ?string, changefreq: ?string, priority: ?float, alternates: list<array{hreflang: string, url: string}>, images: list<array{loc: string, title: ?string, caption: ?string, geoLocation: ?string, license: ?string}>, videos: list<SitemapVideoDTO>, news: list<array{publicationName: string, publicationLanguage: string, publicationDate: string, title: string, access: ?string, genres: ?string, keywords: ?string, stockTickers: ?string}>}
      */
     private function normalizeUrlEntry(mixed $url): array
     {
@@ -225,7 +225,7 @@ final class SitemapCanonicalXmlWriter
                 'priority' => $url->priority,
                 'alternates' => $this->normalizeDtoAlternates($url->alternates),
                 'images' => $this->normalizeDtoImages($url->images),
-                'videos' => $this->normalizeDtoVideos($url->videos),
+                'videos' => $url->videos,
                 'news' => $this->normalizeDtoNews($url->news),
             ];
         }
@@ -297,28 +297,6 @@ final class SitemapCanonicalXmlWriter
                 $image->caption,
                 $image->geoLocation,
                 $image->license,
-            );
-        }
-
-        return $normalized;
-    }
-
-    /**
-     * @param list<SitemapVideoDTO> $videos
-     * @return list<array{thumbnailLoc: string, title: string, description: string, contentLoc: ?string, playerLoc: ?string, duration: ?int, publicationDate: ?string}>
-     */
-    private function normalizeDtoVideos(array $videos): array
-    {
-        $normalized = [];
-        foreach ($videos as $video) {
-            $normalized[] = $this->normalizeVideoValues(
-                $video->thumbnailLoc,
-                $video->title,
-                $video->description,
-                $video->contentLoc,
-                $video->playerLoc,
-                $video->duration,
-                $video->publicationDate,
             );
         }
 
@@ -422,7 +400,7 @@ final class SitemapCanonicalXmlWriter
 
     /**
      * @param array<mixed> $url
-     * @return list<array{thumbnailLoc: string, title: string, description: string, contentLoc: ?string, playerLoc: ?string, duration: ?int, publicationDate: ?string}>
+     * @return list<SitemapVideoDTO>
      */
     private function normalizeArrayVideos(array $url): array
     {
@@ -453,7 +431,7 @@ final class SitemapCanonicalXmlWriter
                 throw SeoInvalidArgumentException::emptyField('description');
             }
 
-            $normalized[] = $this->normalizeVideoValues(
+            $normalized[] = new SitemapVideoDTO(
                 (string) $thumbnailLoc,
                 (string) $title,
                 (string) $description,
@@ -461,6 +439,19 @@ final class SitemapCanonicalXmlWriter
                 $this->nullableArrayString($video, 'playerLoc'),
                 $this->nullableArrayInt($video, 'duration'),
                 $this->nullableArrayString($video, 'publicationDate'),
+                $this->nullableArrayString($video, 'expirationDate'),
+                $this->nullableArrayFloat($video, 'rating'),
+                $this->nullableArrayInt($video, 'viewCount'),
+                $this->nullableArrayBool($video, 'familyFriendly'),
+                $this->arrayList($video, 'countries'),
+                $this->nullableArrayString($video, 'countryRelationship') ?? 'allow',
+                $this->arrayList($video, 'platforms'),
+                $this->nullableArrayString($video, 'platformRelationship') ?? 'allow',
+                $this->nullableArrayBool($video, 'requiresSubscription'),
+                $this->nullableArrayString($video, 'uploader'),
+                $this->nullableArrayString($video, 'uploaderInfo'),
+                $this->nullableArrayBool($video, 'live'),
+                $this->arrayList($video, 'tags'),
             );
         }
 
@@ -574,68 +565,6 @@ final class SitemapCanonicalXmlWriter
     }
 
     /**
-     * @return array{thumbnailLoc: string, title: string, description: string, contentLoc: ?string, playerLoc: ?string, duration: ?int, publicationDate: ?string}
-     */
-    private function normalizeVideoValues(
-        string $thumbnailLoc,
-        string $title,
-        string $description,
-        ?string $contentLoc,
-        ?string $playerLoc,
-        ?int $duration,
-        ?string $publicationDate,
-    ): array {
-        $thumbnailLoc = trim($thumbnailLoc);
-        if ($thumbnailLoc === '') {
-            throw SeoInvalidArgumentException::emptyField('thumbnailLoc');
-        }
-        $thumbnailLoc = SitemapUrlMapper::toSitemapUrl($thumbnailLoc);
-
-        $title = trim($title);
-        if ($title === '') {
-            throw SeoInvalidArgumentException::emptyField('title');
-        }
-
-        $description = trim($description);
-        if ($description === '') {
-            throw SeoInvalidArgumentException::emptyField('description');
-        }
-
-        $contentLoc = $this->nullableNonEmptyString($contentLoc);
-        if ($contentLoc !== null) {
-            $contentLoc = SitemapUrlMapper::toSitemapUrl($contentLoc);
-        }
-
-        $playerLoc = $this->nullableNonEmptyString($playerLoc);
-        if ($playerLoc !== null) {
-            $playerLoc = SitemapUrlMapper::toSitemapUrl($playerLoc);
-        }
-
-        if ($contentLoc === null && $playerLoc === null) {
-            throw SeoInvalidArgumentException::emptyField('contentLoc');
-        }
-
-        if ($duration !== null && $duration <= 0) {
-            throw SeoInvalidArgumentException::invalidValue('duration', 'must be greater than 0.');
-        }
-
-        $publicationDate = $this->nullableNonEmptyString($publicationDate);
-        if ($publicationDate !== null && !self::isValidVideoPublicationDate($publicationDate)) {
-            throw SeoInvalidArgumentException::emptyField('publicationDate');
-        }
-
-        return [
-            'thumbnailLoc' => $thumbnailLoc,
-            'title' => $title,
-            'description' => $description,
-            'contentLoc' => $contentLoc,
-            'playerLoc' => $playerLoc,
-            'duration' => $duration,
-            'publicationDate' => $publicationDate,
-        ];
-    }
-
-    /**
      * @return array{publicationName: string, publicationLanguage: string, publicationDate: string, title: string, access: ?string, genres: ?string, keywords: ?string, stockTickers: ?string}
      */
     private function normalizeNewsValues(
@@ -741,6 +670,33 @@ final class SitemapCanonicalXmlWriter
         return (int) $url[$field];
     }
 
+    /**
+     * @param array<mixed> $url
+     */
+    private function nullableArrayBool(array $url, string $field): ?bool
+    {
+        $value = $url[$field] ?? null;
+        if ($value !== null && !is_bool($value)) {
+            throw SeoInvalidArgumentException::invalidValue($field, 'must be a boolean.');
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param array<mixed> $url
+     * @return array<mixed>
+     */
+    private function arrayList(array $url, string $field): array
+    {
+        $value = $url[$field] ?? [];
+        if (!is_array($value)) {
+            throw SeoInvalidArgumentException::invalidValue($field, 'must be a list of strings.');
+        }
+
+        return $value;
+    }
+
     private function nullableNonEmptyString(?string $value): ?string
     {
         if ($value === null || trim($value) === '') {
@@ -750,14 +706,8 @@ final class SitemapCanonicalXmlWriter
         return trim($value);
     }
 
-    private static function isValidVideoPublicationDate(string $value): bool
-    {
-        return preg_match('/\.\d+(?:Z|[+-]\d{2}:\d{2})\z/', $value) !== 1
-            && SitemapUrlDTO::isValidLastmod($value);
-    }
-
     /**
-     * @param array{loc: string, lastmod: ?string, changefreq: ?string, priority: ?float, alternates: list<array{hreflang: string, url: string}>, images: list<array{loc: string, title: ?string, caption: ?string, geoLocation: ?string, license: ?string}>, videos: list<array{thumbnailLoc: string, title: string, description: string, contentLoc: ?string, playerLoc: ?string, duration: ?int, publicationDate: ?string}>, news: list<array{publicationName: string, publicationLanguage: string, publicationDate: string, title: string, access: ?string, genres: ?string, keywords: ?string, stockTickers: ?string}>} $url
+     * @param array{loc: string, lastmod: ?string, changefreq: ?string, priority: ?float, alternates: list<array{hreflang: string, url: string}>, images: list<array{loc: string, title: ?string, caption: ?string, geoLocation: ?string, license: ?string}>, videos: list<SitemapVideoDTO>, news: list<array{publicationName: string, publicationLanguage: string, publicationDate: string, title: string, access: ?string, genres: ?string, keywords: ?string, stockTickers: ?string}>} $url
      */
     private function writeUrlEntry(XMLWriter $writer, array $url, bool $declareAlternateNamespace): void
     {
@@ -812,21 +762,32 @@ final class SitemapCanonicalXmlWriter
         }
         foreach ($url['videos'] as $video) {
             $writer->startElement('video:video');
-            $this->writeTextElement($writer, 'video:thumbnail_loc', $video['thumbnailLoc']);
-            $this->writeTextElement($writer, 'video:title', $video['title']);
-            $this->writeTextElement($writer, 'video:description', $video['description']);
-            if ($video['contentLoc'] !== null) {
-                $this->writeTextElement($writer, 'video:content_loc', $video['contentLoc']);
+            $this->writeTextElement($writer, 'video:thumbnail_loc', SitemapUrlMapper::toSitemapUrl($video->thumbnailLoc));
+            $this->writeTextElement($writer, 'video:title', $video->title);
+            $this->writeTextElement($writer, 'video:description', $video->description);
+            $this->writeOptionalElement($writer, 'video:content_loc', $video->contentLoc === null ? null : SitemapUrlMapper::toSitemapUrl($video->contentLoc));
+            $this->writeOptionalElement($writer, 'video:player_loc', $video->playerLoc === null ? null : SitemapUrlMapper::toSitemapUrl($video->playerLoc));
+            $this->writeOptionalElement($writer, 'video:duration', $video->duration);
+            $this->writeOptionalElement($writer, 'video:expiration_date', $video->expirationDate);
+            // The schema needs a plain decimal, and a cast can give an exponent such as 1.0E-5.
+            $this->writeOptionalElement($writer, 'video:rating', $video->rating === null ? null : rtrim(rtrim(sprintf('%.10F', $video->rating), '0'), '.'));
+            $this->writeOptionalElement($writer, 'video:view_count', $video->viewCount);
+            $this->writeOptionalElement($writer, 'video:publication_date', $video->publicationDate);
+            foreach ($video->tags as $tag) {
+                $this->writeTextElement($writer, 'video:tag', $tag);
             }
-            if ($video['playerLoc'] !== null) {
-                $this->writeTextElement($writer, 'video:player_loc', $video['playerLoc']);
+            $this->writeOptionalElement($writer, 'video:family_friendly', $video->familyFriendly);
+            if ($video->countries !== []) {
+                $this->writeTextElement($writer, 'video:restriction', implode(' ', $video->countries), ['relationship' => $video->countryRelationship]);
             }
-            if ($video['duration'] !== null) {
-                $this->writeTextElement($writer, 'video:duration', (string) $video['duration']);
+            $this->writeOptionalElement($writer, 'video:requires_subscription', $video->requiresSubscription);
+            if ($video->uploader !== null) {
+                $this->writeTextElement($writer, 'video:uploader', $video->uploader, $video->uploaderInfo === null ? [] : ['info' => SitemapUrlMapper::toSitemapUrl($video->uploaderInfo)]);
             }
-            if ($video['publicationDate'] !== null) {
-                $this->writeTextElement($writer, 'video:publication_date', $video['publicationDate']);
+            if ($video->platforms !== []) {
+                $this->writeTextElement($writer, 'video:platform', implode(' ', $video->platforms), ['relationship' => $video->platformRelationship]);
             }
+            $this->writeOptionalElement($writer, 'video:live', $video->live);
             $writer->endElement();
         }
         foreach ($url['news'] as $newsEntry) {
@@ -870,14 +831,27 @@ final class SitemapCanonicalXmlWriter
         $writer->endElement();
     }
 
-    private function writeTextElement(XMLWriter $writer, string $name, string $value): void
+    private function writeOptionalElement(XMLWriter $writer, string $name, string|int|bool|null $value): void
+    {
+        if ($value !== null) {
+            $this->writeTextElement($writer, $name, is_bool($value) ? ($value ? 'yes' : 'no') : (string) $value);
+        }
+    }
+
+    /** @param array<string, string> $attributes */
+    private function writeTextElement(XMLWriter $writer, string $name, string $value, array $attributes = []): void
     {
         // XMLWriter escapes markup but writes characters that XML 1.0 forbids, which makes the whole document unreadable.
         if (preg_match('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', $value) !== 0) {
             throw SeoInvalidArgumentException::invalidValue($name, 'must be valid UTF-8 and contain only characters allowed in XML 1.0.');
         }
 
-        $writer->writeElement($name, $value);
+        $writer->startElement($name);
+        foreach ($attributes as $attribute => $attributeValue) {
+            $writer->writeAttribute($attribute, $attributeValue);
+        }
+        $writer->text($value);
+        $writer->endElement();
     }
 
     private function createWriter(): XMLWriter

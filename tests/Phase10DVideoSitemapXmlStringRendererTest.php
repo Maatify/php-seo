@@ -172,6 +172,56 @@ assertSameValue10D(
     ]),
 );
 
+$videoOptions = [
+    'publicationDate' => '2026-07-01',
+    'expirationDate' => '2027-07-01T10:00:00+03:00',
+    'rating' => 4.25,
+    'viewCount' => 0,
+    'familyFriendly' => false,
+    'countries' => ['eg', 'SA'],
+    'countryRelationship' => 'deny',
+    'platforms' => ['web', 'TV'],
+    'requiresSubscription' => true,
+    'uploader' => 'Tom & Co',
+    'uploaderInfo' => 'https://example.com/users/tom?a=1&b=2',
+    'live' => true,
+    'tags' => ['steak', 'صيف'],
+];
+$requiredVideoFields = ['thumbnailLoc' => 'https://cdn.example.com/t.jpg', 'title' => 'Title', 'description' => 'Description', 'contentLoc' => 'https://cdn.example.com/v.mp4'];
+$optionalVideoXml = $xmlHeader
+    . '<url xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"><loc>https://example.com/v</loc><video:video><video:thumbnail_loc>https://cdn.example.com/t.jpg</video:thumbnail_loc><video:title>Title</video:title><video:description>Description</video:description><video:content_loc>https://cdn.example.com/v.mp4</video:content_loc>'
+    . '<video:expiration_date>2027-07-01T10:00:00+03:00</video:expiration_date><video:rating>4.25</video:rating><video:view_count>0</video:view_count><video:publication_date>2026-07-01</video:publication_date><video:tag>steak</video:tag><video:tag>صيف</video:tag><video:family_friendly>no</video:family_friendly><video:restriction relationship="deny">EG SA</video:restriction><video:requires_subscription>yes</video:requires_subscription><video:uploader info="https://example.com/users/tom?a=1&amp;b=2">Tom &amp; Co</video:uploader><video:platform relationship="allow">web tv</video:platform><video:live>yes</video:live></video:video></url>' . "\n";
+$optionalVideo = new SitemapVideoDTO(...($requiredVideoFields + $videoOptions));
+assertSameValue10D('DTO optional video tags follow the schema order', $optionalVideoXml, $renderer->renderUrlEntry(new SitemapUrlDTO(loc: 'https://example.com/v', videos: [$optionalVideo])));
+assertSameValue10D('array optional video tags match the DTO output', $optionalVideoXml, $renderer->renderUrlEntry(['loc' => 'https://example.com/v', 'videos' => [$requiredVideoFields + $videoOptions]]));
+assertSameValue10D('serialized optional video tags match the DTO output', $optionalVideoXml, $renderer->renderUrlEntry((new SitemapUrlDTO(loc: 'https://example.com/v', videos: [$optionalVideo]))->jsonSerialize()));
+assertSameValue10D('a tiny video rating stays a plain decimal', true, str_contains($renderer->renderUrlEntry(['loc' => 'https://example.com/v', 'videos' => [['rating' => 0.00001] + $requiredVideoFields]]), '<video:rating>0.00001</video:rating>'));
+foreach ([
+    ['expirationDate' => '2027-07'],
+    ['rating' => 5.1],
+    ['rating' => -0.1],
+    ['rating' => NAN],
+    ['viewCount' => -1],
+    ['countries' => ['Egypt']],
+    ['countries' => [' ']],
+    ['countries' => ['EG'], 'countryRelationship' => 'block'],
+    ['platforms' => ['desktop']],
+    ['platforms' => ['web'], 'platformRelationship' => 'Allow'],
+    ['uploader' => str_repeat('ص', 256)],
+    ['uploaderInfo' => 'https://example.com/tom'],
+    ['uploader' => 'Tom', 'uploaderInfo' => '/tom'],
+    ['tags' => array_fill(0, 33, 'tag')],
+    ['tags' => [1]],
+] as $invalidVideoOptions) {
+    $invalidVideoLabel = 'invalid video option ' . implode(', ', array_keys($invalidVideoOptions));
+    assertThrowsSeoException10D($invalidVideoLabel . ' in a DTO', static fn() => (new ReflectionClass(SitemapVideoDTO::class))->newInstanceArgs($requiredVideoFields + $invalidVideoOptions));
+    assertThrowsSeoException10D($invalidVideoLabel . ' in an array', static fn() => $renderer->renderUrlEntry(['loc' => 'https://example.com/v', 'videos' => [$requiredVideoFields + $invalidVideoOptions]]));
+}
+foreach (['familyFriendly' => 'yes', 'requiresSubscription' => 1, 'live' => 'no', 'tags' => 'steak'] as $videoField => $wrongType) {
+    assertThrowsSeoException10D("array video {$videoField} with a wrong type", static fn() => $renderer->renderUrlEntry(['loc' => 'https://example.com/v', 'videos' => [[$videoField => $wrongType] + $requiredVideoFields]]));
+}
+new SitemapVideoDTO(...($requiredVideoFields + ['uploader' => str_repeat('ص', 255), 'tags' => array_fill(0, 32, 'tag')]));
+
 assertThrowsSeoException10D('empty video thumbnailLoc throws module exception', static fn() => new SitemapVideoDTO(' ', 'Title', 'Description', 'https://cdn.example.com/video.mp4'));
 assertThrowsSeoException10D('invalid video thumbnail URL format throws module exception', static fn() => new SitemapVideoDTO('not-a-url', 'Title', 'Description', 'https://cdn.example.com/video.mp4'));
 assertThrowsSeoException10D('empty video title throws module exception', static fn() => new SitemapVideoDTO('https://cdn.example.com/thumb.jpg', ' ', 'Description', 'https://cdn.example.com/video.mp4'));
