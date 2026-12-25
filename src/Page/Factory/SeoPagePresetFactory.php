@@ -188,6 +188,7 @@ final class SeoPagePresetFactory
             [new JsonLdSchemaDTO($builder->toArray())],
             $options,
             'article',
+            $article,
         );
     }
 
@@ -233,6 +234,7 @@ final class SeoPagePresetFactory
     /**
      * @param list<JsonLdSchemaDTO> $baseSchemas
      * @param array<string, mixed> $options
+     * @param array<string, mixed> $article the article data, for the `article:*` tags
      */
     private static function build(
         string $title,
@@ -242,10 +244,11 @@ final class SeoPagePresetFactory
         array $baseSchemas,
         array $options,
         string $defaultOgType,
+        array $article = [],
     ): SeoPagePresetOutputDTO {
         $schemas = array_merge($baseSchemas, self::breadcrumbSchemas($options), self::extraSchemas($options));
         $social = new SocialMetaCollection();
-        foreach (self::social($title, $description, $canonical, $options, $defaultOgType)->toCollection()->all() as $tag) {
+        foreach (self::social($title, $description, $canonical, $options, $defaultOgType, $article)->toCollection()->all() as $tag) {
             // The other head tags also leave out blank values.
             if (trim($tag->getContent()) !== '') {
                 $social->add($tag);
@@ -343,8 +346,11 @@ final class SeoPagePresetFactory
         return (new MetaRobotsBuilder())->index()->follow()->build();
     }
 
-    /** @param array<string, mixed> $options */
-    private static function social(string $title, ?string $description, ?string $canonical, array $options, string $type): SocialPreviewBuilder
+    /**
+     * @param array<string, mixed> $options
+     * @param array<string, mixed> $article
+     */
+    private static function social(string $title, ?string $description, ?string $canonical, array $options, string $type, array $article): SocialPreviewBuilder
     {
         $social = (new SocialPreviewBuilder())
             ->setTitle($title)
@@ -383,7 +389,17 @@ final class SeoPagePresetFactory
             $social->setTwitterCreator($twitterCreator);
         }
 
-        $social->openGraph()->setType(self::stringOption($options, 'openGraphType') ?? $type);
+        $openGraphType = self::stringOption($options, 'openGraphType') ?? $type;
+        $openGraph = $social->openGraph()->setType($openGraphType);
+
+        if ($openGraphType === 'article') {
+            // The author is left out: Open Graph expects a profile URL, and the preset takes a name.
+            foreach (['datePublished' => $openGraph->setArticlePublishedTime(...), 'dateModified' => $openGraph->setArticleModifiedTime(...), 'section' => $openGraph->setArticleSection(...)] as $key => $setter) {
+                if (array_key_exists($key, $article)) {
+                    $setter(self::expectString($article[$key], 'article.' . $key));
+                }
+            }
+        }
 
         return $social;
     }

@@ -128,6 +128,28 @@ testPhase14BOpenGraphBuilderTestAssertSameValue('https://example.com/new1.jpg', 
 testPhase14BOpenGraphBuilderTestAssertSameValue('https://example.com/new2.jpg', $array[1]['content'], 'setImages item 2 correct');
 
 
+// article:* tags
+$article = (new OpenGraphBuilder())
+    ->setType('article')
+    ->setArticleTags(['seo', 'php'])
+    ->setArticleSection('Technology')
+    ->setArticleAuthors(['https://example.com/authors/jane', 'https://example.com/authors/ali'])
+    ->setArticleExpirationTime('2027-07-04')
+    ->setArticleModifiedTime('2026-07-05T10:00:00+00:00')
+    ->setArticlePublishedTime('2026-07-04');
+testPhase14BOpenGraphBuilderTestAssertSameValue([
+    ['og:type', 'article'],
+    ['article:published_time', '2026-07-04'],
+    ['article:modified_time', '2026-07-05T10:00:00+00:00'],
+    ['article:expiration_time', '2027-07-04'],
+    ['article:author', 'https://example.com/authors/jane'],
+    ['article:author', 'https://example.com/authors/ali'],
+    ['article:section', 'Technology'],
+    ['article:tag', 'seo'],
+    ['article:tag', 'php'],
+], array_map(static fn(array $tag): array => [$tag['name'], $tag['content']], $article->toArray()), 'article tags');
+
+
 // 3. Output formats and escaping
 $builder = new OpenGraphBuilder();
 $builder->setTitle('Title "with" quotes <&>')
