@@ -211,10 +211,13 @@ final class GoogleNewsSitemapValidator
             $entryIndex,
             $newsIndex,
         );
+        if ($freshnessState === 'unknown') {
+            $freshnessState = SitemapValidationSupport::newsFreshness($publicationDate, $context);
+        }
         $diagnostics[] = SitemapValidationSupport::diagnostic(
             'google_news_freshness_evidence',
             $freshnessState === 'outside_window' ? 'warning' : 'info',
-            'Google News freshness is represented only by caller-supplied evidence.',
+            'Google News freshness comes only from caller-supplied evidence or a caller-supplied reference time.',
             null,
             'sitemap_news',
             $entryIndex,

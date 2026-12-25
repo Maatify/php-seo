@@ -1265,6 +1265,31 @@ $indexLoc = static fn(int $bytes): string => str_pad('https://example.com/', $by
 stack4AssertSame('a 2,047-byte Sitemap Index child loc is below the boundary', [], stack4Codes($protocol->validate(stack4IndexDocument([new SitemapIndexEntryValidationInputDTO($indexLoc(2047))]))));
 $longIndexLoc = $protocol->validate(stack4IndexDocument([new SitemapIndexEntryValidationInputDTO($indexLoc(2048))]));
 
+$newsAt = static fn(?string $publicationDate, array $evidence): SeoCompanionValidationResultDTO => $newsValidator->validate(
+    stack4UrlDocument([stack4Url(options: ['news' => [new SitemapNewsValidationInputDTO('Example Daily', 'en', $publicationDate, 'A story')]])]),
+    stack4Evidence($evidence),
+);
+foreach ([
+    ['2026-07-08T12:00:00Z', 'info', 'within_window'],
+    ['2026-07-08T11:59:59Z', 'warning', 'outside_window'],
+    ['2026-07-08T13:59:59+02:00', 'warning', 'outside_window'],
+    ['2026-07-10T12:00Z', 'info', 'within_window'],
+    ['2026-07-10T12:00:01Z', 'info', 'unknown'],
+    ['2026-07-08', 'info', 'within_window'],
+    ['2026-07-07', 'info', 'within_window', '2026-07-10T11:59:59Z'],
+    ['2026-07-07', 'warning', 'outside_window'],
+    ['2026-07-12', 'info', 'unknown'],
+    ['not a date', 'info', 'unknown'],
+    [null, 'info', 'unknown'],
+] as $newsAge) {
+    $newsAgeResult = $newsAt($newsAge[0], ['google_news.reference_time' => $newsAge[3] ?? '2026-07-10T12:00:00Z']);
+    stack4AssertDiagnostic('News age of ' . ($newsAge[0] ?? 'no date'), $newsAgeResult, 'google_news_freshness_evidence', $newsAge[1], null, $newsAge[2], 'sitemap_news', 0, 0);
+}
+stack4AssertDiagnostic('freshness evidence wins over the reference time', $newsAt('2026-07-01', ['google_news.reference_time' => '2026-07-10T12:00:00Z', 'google_news.freshness' => [0 => [0 => 'within_window']]]), 'google_news_freshness_evidence', 'info', null, 'within_window', 'sitemap_news', 0, 0);
+foreach (['2026-07-10', '2026-07-10T12:00:00', 'now', '', 5, null] as $invalidReferenceTime) {
+    stack4AssertThrows('reference time ' . var_export($invalidReferenceTime, true), static fn(): SeoValidationContextDTO => stack4Evidence(['google_news.reference_time' => $invalidReferenceTime]));
+}
+
 /** @var list<array{label: string, result: SeoCompanionValidationResultDTO, code: string, severity: string, field: string|null, evidenceState: string|null, scope: string, entryIndex: int|null, itemIndex: int|null}> $contractCases */
 $contractCases = [
     ['label' => 'contract Index loc length', 'result' => $longIndexLoc, 'code' => 'sitemap_loc_length_exceeds_measure_boundary', 'severity' => 'warning', 'field' => 'sitemap', 'evidenceState' => null, 'scope' => 'sitemap_index_entry', 'entryIndex' => 0, 'itemIndex' => null],

@@ -101,6 +101,30 @@ final class SitemapValidationSupport
         return self::isSitemapDate($value, true);
     }
 
+    /**
+     * Compares a news publication date with the caller's `google_news.reference_time`.
+     *
+     * A date without a time is outside the two-day window only when that is true in every time zone.
+     */
+    public static function newsFreshness(?string $publicationDate, ?SeoValidationContextDTO $context): string
+    {
+        $referenceTime = $context?->evidence['google_news.reference_time'] ?? null;
+        if (!is_string($referenceTime) || $publicationDate === null || !self::isNewsPublicationDate($publicationDate)) {
+            return 'unknown';
+        }
+
+        $isDateOnly = !str_contains($publicationDate, 'T');
+        $earliest = new \DateTimeImmutable($isDateOnly ? $publicationDate . 'T00:00:00+14:00' : $publicationDate);
+        $latest = $isDateOnly ? new \DateTimeImmutable($publicationDate . 'T23:59:59-12:00') : $earliest;
+        $reference = new \DateTimeImmutable(trim($referenceTime));
+
+        if ($latest < $reference->modify('-48 hours')) {
+            return 'outside_window';
+        }
+
+        return $earliest <= $reference ? 'within_window' : 'unknown';
+    }
+
     public static function isNewsLanguage(string $value): bool
     {
         return preg_match('/\A[A-Za-z]{2,3}\z/', $value) === 1 || in_array($value, ['zh-cn', 'zh-tw'], true);
