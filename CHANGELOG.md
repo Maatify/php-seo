@@ -59,6 +59,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `SeoBindings` now throws the new `SeoConfigurationException` (category `SYSTEM`, status 500, not safe to show, code `SeoErrorCode::INVALID_CONFIGURATION`) when a dependency is missing or has the wrong type. It previously threw `SeoConflictException` with status 409 and the message prefix `Seo conflict occurred: `.
 - **Changed (breaking):** `SearchConsoleIndexStatusResultDTO` now holds `sitemap` and `referringUrls` from the URL Inspection response, which were ignored. `jsonSerialize()` returns `sitemap` and `referring_urls` as lists, so its values are no longer only strings or `null`. A value of the wrong type throws `SearchConsoleMalformedResponseException`.
 - **Added:** `MerchantCenterProductStatusResultDTO` has `base64EncodedName`, the encoded product name from the Merchant API response.
+- **Changed (breaking):** `OpenGraphBuilder` has `setArticlePublishedTime()`, `setArticleModifiedTime()`, `setArticleExpirationTime()`, `setArticleAuthors()`, `setArticleSection()`, and `setArticleTags()`. The article page presets now also write `article:published_time`, `article:modified_time`, and `article:section` from the article data.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

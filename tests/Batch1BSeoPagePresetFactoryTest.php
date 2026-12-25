@@ -7,6 +7,7 @@ require_once __DIR__ . '/bootstrap.php';
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
+use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
 use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 
@@ -114,6 +115,16 @@ $article = SeoPagePresetFactory::article('Launch News', 'Product launch', [
     'publisher' => 'Example',
 ], ['canonicalUrl' => 'https://example.com/news/launch']);
 testBatch1BSeoPagePresetFactoryTestAssertSameValue('Article', ((array) ((array) $article->toArray()['schemas'])[0])['@type'], 'Article preset includes Article JSON-LD schema');
+
+$articleData = ['author' => 'Jane Doe', 'datePublished' => '2026-07-04', 'dateModified' => '2026-07-05', 'section' => 'News'];
+$articleTags = static fn(SeoPagePresetOutputDTO $preset): array => array_column(array_filter($preset->socialTags, static fn(array $tag): bool => str_starts_with($tag['name'], 'article:')), 'content', 'name');
+testBatch1BSeoPagePresetFactoryTestAssertSameValue(['article:published_time' => '2026-07-04'], $articleTags($article), 'Article preset adds the published time');
+testBatch1BSeoPagePresetFactoryTestAssertSameValue(
+    ['article:published_time' => '2026-07-04', 'article:modified_time' => '2026-07-05', 'article:section' => 'News'],
+    $articleTags(SeoPagePresetFactory::article('Launch News', null, $articleData)),
+    'Article preset adds dates and section, and leaves out the author name',
+);
+testBatch1BSeoPagePresetFactoryTestAssertSameValue([], $articleTags(SeoPagePresetFactory::article('Launch News', null, $articleData, ['openGraphType' => 'website'])), 'article tags belong to the article type only');
 
 $home = SeoPagePresetFactory::home('Example', 'Homepage', ['canonicalUrl' => 'https://example.com']);
 testBatch1BSeoPagePresetFactoryTestAssertSameValue('WebSite', ((array) ((array) $home->toArray()['schemas'])[0])['@type'], 'Home preset includes WebSite JSON-LD schema');

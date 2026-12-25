@@ -24,6 +24,17 @@ final class OpenGraphBuilder
     /** @var list<SocialImage> */
     private array $images = [];
 
+    private ?string $articlePublishedTime = null;
+    private ?string $articleModifiedTime = null;
+    private ?string $articleExpirationTime = null;
+    private ?string $articleSection = null;
+
+    /** @var list<string> */
+    private array $articleAuthors = [];
+
+    /** @var list<string> */
+    private array $articleTags = [];
+
     public function __construct() {}
 
     public function setTitle(string $title): static
@@ -117,12 +128,60 @@ final class OpenGraphBuilder
         return $this;
     }
 
+    /** @param string $time an ISO 8601 date or date and time */
+    public function setArticlePublishedTime(string $time): static
+    {
+        $this->articlePublishedTime = $time;
+
+        return $this;
+    }
+
+    /** @param string $time an ISO 8601 date or date and time */
+    public function setArticleModifiedTime(string $time): static
+    {
+        $this->articleModifiedTime = $time;
+
+        return $this;
+    }
+
+    /** @param string $time an ISO 8601 date or date and time */
+    public function setArticleExpirationTime(string $time): static
+    {
+        $this->articleExpirationTime = $time;
+
+        return $this;
+    }
+
+    /** @param list<string> $profileUrls URLs of the authors' `profile` pages, not their names */
+    public function setArticleAuthors(array $profileUrls): static
+    {
+        $this->articleAuthors = $profileUrls;
+
+        return $this;
+    }
+
+    public function setArticleSection(string $section): static
+    {
+        $this->articleSection = $section;
+
+        return $this;
+    }
+
+    /** @param list<string> $tags */
+    public function setArticleTags(array $tags): static
+    {
+        $this->articleTags = $tags;
+
+        return $this;
+    }
+
     public function toCollection(): SocialMetaCollection
     {
         $collection = new SocialMetaCollection();
 
         $this->addScalarTags($collection);
         $this->addImageTags($collection);
+        $this->addArticleTags($collection);
 
         return $collection;
     }
@@ -165,6 +224,20 @@ final class OpenGraphBuilder
         $this->addTagWhenPresent($collection, 'og:determiner', $this->determiner);
         $this->addTagWhenPresent($collection, 'og:audio', $this->audio);
         $this->addTagWhenPresent($collection, 'og:video', $this->video);
+    }
+
+    private function addArticleTags(SocialMetaCollection $collection): void
+    {
+        $this->addTagWhenPresent($collection, 'article:published_time', $this->articlePublishedTime);
+        $this->addTagWhenPresent($collection, 'article:modified_time', $this->articleModifiedTime);
+        $this->addTagWhenPresent($collection, 'article:expiration_time', $this->articleExpirationTime);
+        foreach ($this->articleAuthors as $author) {
+            $this->addTagWhenPresent($collection, 'article:author', $author);
+        }
+        $this->addTagWhenPresent($collection, 'article:section', $this->articleSection);
+        foreach ($this->articleTags as $tag) {
+            $this->addTagWhenPresent($collection, 'article:tag', $tag);
+        }
     }
 
     private function addTagWhenPresent(SocialMetaCollection $collection, string $name, ?string $content): void

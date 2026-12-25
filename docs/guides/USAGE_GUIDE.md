@@ -240,6 +240,12 @@ echo $tc->toHtml();
 <meta name="twitter:image" content="https://example.com/twitter-image.jpg">
 ```
 
+For the `article` type, `OpenGraphBuilder` also has `setArticlePublishedTime()`,
+`setArticleModifiedTime()`, `setArticleExpirationTime()`, `setArticleAuthors()`,
+`setArticleSection()`, and `setArticleTags()`. Dates use ISO 8601. Authors are
+the URLs of their profile pages, not their names. The article page presets fill
+the published time, modified time, and section from the article data.
+
 These are generated compatibility tags. In particular, the package does not
 claim verified Twitter/X provider conformance.
 
