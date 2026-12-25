@@ -36,6 +36,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `JobPostingJsonLdBuilder` has `setIdentifier()`, `setEducationRequirements()`, `setExperienceRequirements()`, and `setExperienceInPlaceOfEducation()`.
 - **Added:** `EventJsonLdBuilder` has `setPreviousStartDate()`.
 - **Added:** `RecipeJsonLdBuilder` has `setKeywords()` and `setVideo()`.
+- **Added:** `ReviewJsonLdBuilder` has `setPositiveNotes()` and `setNegativeNotes()`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

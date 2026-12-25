@@ -75,4 +75,16 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $positiveNotes */
+    public function setPositiveNotes(array|JsonLdBuilderInterface $positiveNotes): static
+    {
+        return $this->set('positiveNotes', $this->normalizeTypedValues($positiveNotes, 'ItemList'));
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $negativeNotes */
+    public function setNegativeNotes(array|JsonLdBuilderInterface $negativeNotes): static
+    {
+        return $this->set('negativeNotes', $this->normalizeTypedValues($negativeNotes, 'ItemList'));
+    }
 }
