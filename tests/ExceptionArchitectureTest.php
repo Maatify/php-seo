@@ -213,6 +213,23 @@ foreach ([SearchConsoleTransportException::class, MerchantCenterTransportExcepti
         ]])->getMeta(),
         "{$transportException} meta keeps the cause without the provider message",
     );
+    $errorInfo = [
+        '@type' => 'type.googleapis.com/google.rpc.ErrorInfo',
+        'reason' => 'quotaExceeded',
+        'domain' => 'merchantapi.googleapis.com',
+        'metadata' => ['REASON' => 'QUOTA_REQUEST_RATE_TOO_HIGH', 'ACCOUNT_IDS' => '[12345]'],
+    ];
+    foreach ([
+        'QUOTA_REQUEST_RATE_TOO_HIGH' => [['@type' => 'type.googleapis.com/google.rpc.Help'], $errorInfo],
+        'quotaExceeded' => [['metadata' => ['ACCOUNT_IDS' => '[12345]']] + $errorInfo],
+        'rateLimitExceeded' => [['metadata' => ['REASON' => 'account 12345'], 'reason' => 'user@example.com'] + $errorInfo],
+    ] as $expectedReason => $details) {
+        testExceptionArchitectureTestAssertSameValue(
+            ['provider_http_status' => 429, 'provider_status' => 'RESOURCE_EXHAUSTED', 'provider_reason' => $expectedReason],
+            $transportException::forHttpStatus(429, ['error' => ['status' => 'RESOURCE_EXHAUSTED', 'details' => $details, 'errors' => [['reason' => 'rateLimitExceeded']]]])->getMeta(),
+            "{$transportException} meta reads the most specific reason: {$expectedReason}",
+        );
+    }
     foreach (['text', ['status' => 'account 12345', 'errors' => [['reason' => 'user@example.com']]], ['status' => 7, 'errors' => 'x']] as $unusable) {
         testExceptionArchitectureTestAssertSameValue(['provider_http_status' => 400], $transportException::forHttpStatus(400, ['error' => $unusable])->getMeta(), "{$transportException} meta ignores unusable error values");
     }

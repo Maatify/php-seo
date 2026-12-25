@@ -651,8 +651,12 @@ code through its `httpStatus` property, while the shared application
 is `true` for a provider 429 or 503 only; the Host still decides whether and when
 to retry. For a non-2xx response, `getMeta()` holds `provider_http_status` and,
 when the response has them, `provider_status` (such as `RESOURCE_EXHAUSTED`) and
-`provider_reason` (such as `rateLimitExceeded`). It leaves out the provider's
-message and details, which can hold account data. Do not convert a
+`provider_reason` (such as `rateLimitExceeded`). The reason comes from Merchant
+API `ErrorInfo` details when they exist, with `metadata.REASON` first, and
+otherwise from `errors[0].reason`. A 429 can mean that a daily quota is used up;
+for Merchant API, the reason tells `QUOTA_TOO_MANY_REQUESTS` (daily) from
+`QUOTA_REQUEST_RATE_TOO_HIGH` (per minute). The meta leaves out the provider's
+message and other details, which can hold account data. Do not convert a
 provider HTTP code such as 403 directly into an application HTTP 403; map the
 package exception according to the Host's application error policy. See
 [`SEO_PACKAGE_REFERENCE.md`](../../SEO_PACKAGE_REFERENCE.md) for the exact
