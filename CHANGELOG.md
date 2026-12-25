@@ -44,6 +44,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `PersonJsonLdBuilder` has `setAlternateName()`, `setIdentifier()`, `setInteractionStatistic()`, and `setAgentInteractionStatistic()`.
 - **Added:** `ProductGroupJsonLdBuilder` has `setAggregateRating()`, `setReview()`, and `setHasAdultConsideration()`.
 - **Added:** `DatasetJsonLdBuilder` has `setAlternateName()`, `setCitation()`, `setFunder()`, `setHasPart()`, `setIsPartOf()`, `setIdentifier()`, `setIsAccessibleForFree()`, `setMeasurementTechnique()`, `setSameAs()`, `setVariableMeasured()`, `setVersion()`, and `setIncludedInDataCatalog()`.
+- **Fixed:** `GoogleImageSitemapValidator` now reports an image without a `loc` as `google_image_loc_missing`, and a relative or `data:` image `loc` as `google_image_loc_invalid_url`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
