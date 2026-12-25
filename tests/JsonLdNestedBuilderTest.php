@@ -72,7 +72,7 @@ jsonLdNestedBuilderAssertSame('a single builder stays when an actor is added', [
 jsonLdNestedBuilderAssertSame('contact points', [$jane, ['telephone' => '1', '@type' => 'ContactPoint']], (new OrganizationJsonLdBuilder())->setContactPoint($newJane())->addContactPoint(['telephone' => '1'])->toArray()['contactPoint']);
 jsonLdNestedBuilderAssertSame('page parts', [['@type' => 'WebPage', 'url' => 'https://example.com/a'], ['@type' => 'WebPage', 'url' => 'https://example.com/b']], (new CollectionPageJsonLdBuilder())->setHasPart(['https://example.com/a'])->addHasPart((new WebPageJsonLdBuilder())->setUrl('https://example.com/b'))->toArray()['hasPart']);
 jsonLdNestedBuilderAssertSame('supplies', [$jane, ['@type' => 'HowToSupply', 'name' => 'Glue']], (new HowToJsonLdBuilder())->addSupply($newJane())->addSupply('Glue')->toArray()['supply']);
-jsonLdNestedBuilderAssertSame('step image', ['@type' => 'HowToStep', 'name' => 'Cut', 'image' => $jane], (new HowToJsonLdBuilder())->addStep('Cut', null, null, $newJane())->toArray()['step'][0]);
+jsonLdNestedBuilderAssertSame('step image', [['@type' => 'HowToStep', 'name' => 'Cut', 'image' => $jane]], (new HowToJsonLdBuilder())->addStep('Cut', null, null, $newJane())->toArray()['step']);
 $howTo = new HowToJsonLdBuilder();
 $howTo->set('supply', ['@type' => 'HowToSupply', 'name' => 'Glue', 'image' => $jane]);
 jsonLdNestedBuilderAssertSame('a single node stays when a supply is added', [['@type' => 'HowToSupply', 'name' => 'Glue', 'image' => $jane], ['@type' => 'HowToSupply', 'name' => 'Tape']], $howTo->addSupply('Tape')->toArray()['supply']);
