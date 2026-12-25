@@ -14,6 +14,7 @@ use Maatify\Seo\JsonLd\Builder\JobPostingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\EventJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ReviewJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\WebSiteJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
 
@@ -168,6 +169,11 @@ jsonLdPropertySettersAssertOutput(ReviewJsonLdBuilder::class, [
     ['setNegativeNotes', ['name' => 'one'], ['name' => 'one', '@type' => 'ItemList']],
     ['setNegativeNotes', ['@type' => 'Custom'], ['@type' => 'Custom']],
     ['setNegativeNotes', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'ItemList'], ['name' => 'two', '@type' => 'ItemList']]],
+]);
+
+jsonLdPropertySettersAssertOutput(WebSiteJsonLdBuilder::class, [
+    ['setAlternateName', 'one', 'one'],
+    ['setAlternateName', ['one', 'two'], ['one', 'two']],
 ]);
 
 echo "JSON-LD property setter tests passed.\n";
