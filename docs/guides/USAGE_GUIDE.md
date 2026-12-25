@@ -246,6 +246,9 @@ For the `article` type, `OpenGraphBuilder` also has `setArticlePublishedTime()`,
 the URLs of their profile pages, not their names. The article page presets fill
 the published time, modified time, and section from the article data.
 
+`setAlternateLocales()` writes one `og:locale:alternate` tag for each other locale
+of the page, such as `fr_FR`.
+
 These are generated compatibility tags. In particular, the package does not
 claim verified Twitter/X provider conformance.
 

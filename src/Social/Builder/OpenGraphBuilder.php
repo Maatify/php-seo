@@ -17,6 +17,9 @@ final class OpenGraphBuilder
     private ?string $url = null;
     private ?string $siteName = null;
     private ?string $locale = null;
+    /** @var list<string> */
+    private array $alternateLocales = [];
+
     private ?string $determiner = null;
     private ?string $audio = null;
     private ?string $video = null;
@@ -75,6 +78,14 @@ final class OpenGraphBuilder
     public function setLocale(string $locale): static
     {
         $this->locale = $locale;
+
+        return $this;
+    }
+
+    /** @param list<string> $locales other locales the page is available in, such as `fr_FR` */
+    public function setAlternateLocales(array $locales): static
+    {
+        $this->alternateLocales = $locales;
 
         return $this;
     }
@@ -221,6 +232,9 @@ final class OpenGraphBuilder
         $this->addTagWhenPresent($collection, 'og:url', $this->url);
         $this->addTagWhenPresent($collection, 'og:site_name', $this->siteName);
         $this->addTagWhenPresent($collection, 'og:locale', $this->locale);
+        foreach ($this->alternateLocales as $locale) {
+            $this->addTagWhenPresent($collection, 'og:locale:alternate', $locale);
+        }
         $this->addTagWhenPresent($collection, 'og:determiner', $this->determiner);
         $this->addTagWhenPresent($collection, 'og:audio', $this->audio);
         $this->addTagWhenPresent($collection, 'og:video', $this->video);
