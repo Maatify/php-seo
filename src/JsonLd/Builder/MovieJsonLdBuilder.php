@@ -80,6 +80,17 @@ final class MovieJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
 
+    public function setDateCreated(string $dateCreated): static
+    {
+        return $this->set('dateCreated', $dateCreated);
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $review */
+    public function setReview(array|JsonLdBuilderInterface $review): static
+    {
+        return $this->set('review', $this->normalizeTypedValues($review, 'Review'));
+    }
+
     /**
      * @param string|array<string, mixed>|JsonLdBuilderInterface $person
      * @return array<string, mixed>|JsonLdBuilderInterface
