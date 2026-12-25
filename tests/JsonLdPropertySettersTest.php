@@ -6,6 +6,7 @@ require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\AggregateRatingJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\LocalBusinessJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
 
@@ -54,6 +55,21 @@ jsonLdPropertySettersAssertOutput(OfferJsonLdBuilder::class, [
 
 jsonLdPropertySettersAssertOutput(AggregateRatingJsonLdBuilder::class, [
     ['setItemReviewed', ['@type' => 'Product', 'name' => 'Desk'], ['@type' => 'Product', 'name' => 'Desk']],
+]);
+
+jsonLdPropertySettersAssertOutput(LocalBusinessJsonLdBuilder::class, [
+    ['setOpeningHoursSpecification', ['name' => 'one'], ['name' => 'one', '@type' => 'OpeningHoursSpecification']],
+    ['setOpeningHoursSpecification', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setOpeningHoursSpecification', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'OpeningHoursSpecification'], ['name' => 'two', '@type' => 'OpeningHoursSpecification']]],
+    ['setReview', ['name' => 'one'], ['name' => 'one', '@type' => 'Review']],
+    ['setReview', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setReview', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'Review'], ['name' => 'two', '@type' => 'Review']]],
+    ['setDepartment', ['name' => 'one'], ['name' => 'one', '@type' => 'LocalBusiness']],
+    ['setDepartment', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setDepartment', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'LocalBusiness'], ['name' => 'two', '@type' => 'LocalBusiness']]],
+    ['setMenu', 'text', 'text'],
+    ['setServesCuisine', 'one', 'one'],
+    ['setServesCuisine', ['one', 'two'], ['one', 'two']],
 ]);
 
 echo "JSON-LD property setter tests passed.\n";
