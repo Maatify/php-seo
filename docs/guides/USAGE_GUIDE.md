@@ -925,6 +925,10 @@ executed HTML output is:
 
 The `content` attribute is `noindex, nofollow, noarchive, max-snippet:50`.
 
+For rules that only one crawler should follow, pass its name. Google reads
+`googlebot` and `googlebot-news`. For example, `->toHtml('googlebot-news')` gives
+`<meta name="googlebot-news" content="…">`.
+
 The same fixture also runs this distinct compatibility call:
 
 ```php

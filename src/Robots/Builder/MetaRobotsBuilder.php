@@ -233,12 +233,20 @@ final class MetaRobotsBuilder
 
     /**
      * Render an escaped robots meta tag.
+     *
+     * @param string $name `robots` for all crawlers, or one crawler, such as `googlebot` or `googlebot-news`
+     *
+     * @throws SeoInvalidArgumentException when the name holds characters other than letters, digits, "-", and "_"
      */
-    public function toHtml(): string
+    public function toHtml(string $name = 'robots'): string
     {
+        if (preg_match('/\A[A-Za-z0-9_-]+\z/', $name) !== 1) {
+            throw SeoInvalidArgumentException::invalidValue('name', 'Expected a crawler name of letters, digits, "-", and "_".');
+        }
+
         $content = htmlspecialchars($this->build(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
-        return '<meta name="robots" content="' . $content . '">';
+        return '<meta name="' . $name . '" content="' . $content . '">';
     }
 
     /**
