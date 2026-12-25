@@ -95,6 +95,18 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
 
+    /** Separate the keywords with commas. */
+    public function setKeywords(string $keywords): static
+    {
+        return $this->set('keywords', $keywords);
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $video */
+    public function setVideo(array|JsonLdBuilderInterface $video): static
+    {
+        return $this->set('video', $this->normalizeTypedValues($video, 'VideoObject'));
+    }
+
     /**
      * @param string|array<string, mixed>|JsonLdBuilderInterface $instruction
      * @return array<string, mixed>|JsonLdBuilderInterface
