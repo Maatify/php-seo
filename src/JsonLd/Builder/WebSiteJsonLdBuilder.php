@@ -33,8 +33,8 @@ final class WebSiteJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('description', $description);
     }
 
-    /** @param string|array<string, mixed> $publisher */
-    public function setPublisher(string|array $publisher): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $publisher */
+    public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         if (is_string($publisher)) {
             $publisher = [
@@ -55,8 +55,8 @@ final class WebSiteJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    /** @param array<string, mixed>|list<mixed> $potentialAction */
-    public function setPotentialAction(array $potentialAction): static
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $potentialAction */
+    public function setPotentialAction(array|JsonLdBuilderInterface $potentialAction): static
     {
         return $this->set('potentialAction', $this->normalizeTypedValues($potentialAction, 'SearchAction'));
     }

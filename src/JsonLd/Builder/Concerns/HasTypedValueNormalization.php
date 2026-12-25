@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder\Concerns;
 
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+
 trait HasTypedValueNormalization
 {
     /**
      * Applies the default type to one value, or to each item of a non-empty list.
      *
-     * @param string|array<string, mixed>|list<mixed> $value
-     * @return array<string, mixed>|list<mixed>
+     * A builder keeps its own type, and is resolved when the schema is output.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $value
+     * @return array<string, mixed>|list<mixed>|JsonLdBuilderInterface
      */
-    protected function normalizeTypedValues(string|array $value, string $type, string $stringKey = 'name'): array
+    protected function normalizeTypedValues(string|array|JsonLdBuilderInterface $value, string $type, string $stringKey = 'name'): array|JsonLdBuilderInterface
     {
         if (is_array($value) && $value !== [] && array_is_list($value)) {
             return array_map(function (mixed $item) use ($type, $stringKey): mixed {
@@ -29,16 +33,20 @@ trait HasTypedValueNormalization
             }, $value);
         }
 
-        /** @var string|array<string, mixed> $value */
+        /** @var string|array<string, mixed>|JsonLdBuilderInterface $value */
         return $this->normalizeTypedValue($value, $type, $stringKey);
     }
 
     /**
-     * @param string|array<string, mixed> $value
-     * @return array<string, mixed>
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $value
+     * @return array<string, mixed>|JsonLdBuilderInterface
      */
-    protected function normalizeTypedValue(string|array $value, string $type, string $stringKey): array
+    protected function normalizeTypedValue(string|array|JsonLdBuilderInterface $value, string $type, string $stringKey): array|JsonLdBuilderInterface
     {
+        if ($value instanceof JsonLdBuilderInterface) {
+            return $value;
+        }
+
         if (is_string($value)) {
             return ['@type' => $type, $stringKey => $value];
         }
@@ -51,12 +59,34 @@ trait HasTypedValueNormalization
     }
 
     /**
-     * @param array<string, mixed> $value
-     * @return array<string, mixed>
+     * Returns the nodes that a list property holds now, so that a new node can be added to them.
+     *
+     * @return list<array<array-key, mixed>|JsonLdBuilderInterface>
      */
-    protected function defaultTypedValue(array $value, string $type): array
+    protected function existingNodes(string $key): array
     {
-        if (!isset($value['@type'])) {
+        $current = $this->get($key);
+        if ($current instanceof JsonLdBuilderInterface || (is_array($current) && isset($current['@type']))) {
+            return [$current];
+        }
+
+        $nodes = [];
+        foreach (is_array($current) ? $current : [] as $node) {
+            if (is_array($node) || $node instanceof JsonLdBuilderInterface) {
+                $nodes[] = $node;
+            }
+        }
+
+        return $nodes;
+    }
+
+    /**
+     * @param array<string, mixed>|JsonLdBuilderInterface $value
+     * @return array<string, mixed>|JsonLdBuilderInterface
+     */
+    protected function defaultTypedValue(array|JsonLdBuilderInterface $value, string $type): array|JsonLdBuilderInterface
+    {
+        if (is_array($value) && !isset($value['@type'])) {
             $value['@type'] = $type;
         }
 

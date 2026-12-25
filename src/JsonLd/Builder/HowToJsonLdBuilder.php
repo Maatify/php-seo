@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -23,8 +27,8 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<int, string>|array<string, mixed> $image */
-    public function setImage(string|array $image): static
+    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $image */
+    public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $image);
     }
@@ -32,18 +36,18 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('totalTime', $totalTime);
     }
-    /** @param string|array<string, mixed> $estimatedCost */
-    public function setEstimatedCost(string|array $estimatedCost): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $estimatedCost */
+    public function setEstimatedCost(string|array|JsonLdBuilderInterface $estimatedCost): static
     {
         return $this->set('estimatedCost', $estimatedCost);
     }
-    /** @param string|array<string, mixed> $supply */
-    public function addSupply(string|array $supply): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $supply */
+    public function addSupply(string|array|JsonLdBuilderInterface $supply): static
     {
         return $this->appendTypedValue('supply', $supply, 'HowToSupply');
     }
-    /** @param string|array<string, mixed> $tool */
-    public function addTool(string|array $tool): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $tool */
+    public function addTool(string|array|JsonLdBuilderInterface $tool): static
     {
         return $this->appendTypedValue('tool', $tool, 'HowToTool');
     }
@@ -62,21 +66,13 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
             $step['image'] = $image;
         }
 
-        $steps = $this->get('step');
-        $normalizedSteps = [];
-        if (is_array($steps)) {
-            foreach ($steps as $existingStep) {
-                if (is_array($existingStep)) {
-                    $normalizedSteps[] = $this->normalizeStep($existingStep);
-                }
-            }
-        }
+        $normalizedSteps = array_map($this->normalizeStep(...), $this->existingNodes('step'));
         $normalizedSteps[] = $step;
 
         return $this->set('step', $normalizedSteps);
     }
 
-    /** @param array<int, array<string, mixed>> $steps */
+    /** @param array<int, array<string, mixed>|JsonLdBuilderInterface> $steps */
     public function setSteps(array $steps): static
     {
         $normalizedSteps = [];
@@ -92,34 +88,22 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('step', []);
     }
 
-    /** @param string|array<string, mixed> $value */
-    private function appendTypedValue(string $key, string|array $value, string $type): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $value */
+    private function appendTypedValue(string $key, string|array|JsonLdBuilderInterface $value, string $type): static
     {
-        if (is_string($value)) {
-            $value = ['@type' => $type, 'name' => $value];
-        } elseif (!isset($value['@type'])) {
-            $value['@type'] = $type;
-        }
-        $values = $this->get($key);
-        $normalizedValues = [];
-        if (is_array($values)) {
-            foreach ($values as $existingValue) {
-                if (is_array($existingValue)) {
-                    $normalizedValues[] = $existingValue;
-                }
-            }
-        }
-        $normalizedValues[] = $value;
-        return $this->set($key, $normalizedValues);
+        $values = $this->existingNodes($key);
+        $values[] = $this->normalizeTypedValue($value, $type, 'name');
+
+        return $this->set($key, $values);
     }
 
     /**
-     * @param array<array-key, mixed> $step
-     * @return array<array-key, mixed>
+     * @param array<array-key, mixed>|JsonLdBuilderInterface $step
+     * @return array<array-key, mixed>|JsonLdBuilderInterface
      */
-    private function normalizeStep(array $step): array
+    private function normalizeStep(array|JsonLdBuilderInterface $step): array|JsonLdBuilderInterface
     {
-        if (!isset($step['@type'])) {
+        if (is_array($step) && !isset($step['@type'])) {
             $step['@type'] = 'HowToStep';
         }
         return $step;

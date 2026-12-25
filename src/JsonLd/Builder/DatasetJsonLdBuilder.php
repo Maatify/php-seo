@@ -30,13 +30,13 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed>|list<mixed> $creator */
-    public function setCreator(string|array $creator): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $creator */
+    public function setCreator(string|array|JsonLdBuilderInterface $creator): static
     {
         return $this->set('creator', $this->normalizeTypedValues($creator, 'Person'));
     }
-    /** @param string|array<string, mixed>|list<mixed> $publisher */
-    public function setPublisher(string|array $publisher): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
+    public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
@@ -48,8 +48,8 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('dateModified', $dateModified);
     }
-    /** @param string|array<string, mixed> $license */
-    public function setLicense(string|array $license): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $license */
+    public function setLicense(string|array|JsonLdBuilderInterface $license): static
     {
         return $this->set('license', $license);
     }
@@ -58,9 +58,13 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('keywords', $keywords);
     }
-    /** @param array<string, mixed>|list<array<string, mixed>> $distribution */
-    public function setDistribution(array $distribution): static
+    /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $distribution */
+    public function setDistribution(array|JsonLdBuilderInterface $distribution): static
     {
+        if ($distribution instanceof JsonLdBuilderInterface) {
+            return $this->set('distribution', $distribution);
+        }
+
         if (!array_is_list($distribution)) {
             /** @var array<string, mixed> $distributionObject */
             $distributionObject = $distribution;
@@ -68,9 +72,9 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
             return $this->set('distribution', $this->normalizeTypedValues($distributionObject, 'DataDownload'));
         }
 
-        /** @var list<array<string, mixed>> $distributionList */
+        /** @var list<array<string, mixed>|JsonLdBuilderInterface> $distributionList */
         $distributionList = $distribution;
-        /** @var list<array<string, mixed>> $normalizedDistribution */
+        /** @var list<array<string, mixed>|JsonLdBuilderInterface> $normalizedDistribution */
         $normalizedDistribution = [];
         foreach ($distributionList as $distributionItem) {
             $normalizedDistribution[] = $this->normalizeDistribution($distributionItem);
@@ -78,13 +82,13 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
 
         return $this->set('distribution', $normalizedDistribution);
     }
-    /** @param array<string, mixed> $distribution */
-    public function addDistribution(array $distribution): static
+    /** @param array<string, mixed>|JsonLdBuilderInterface $distribution */
+    public function addDistribution(array|JsonLdBuilderInterface $distribution): static
     {
         return $this->appendValue('distribution', $this->normalizeDistribution($distribution));
     }
-    /** @param string|array<string, mixed>|list<mixed> $spatialCoverage */
-    public function setSpatialCoverage(string|array $spatialCoverage): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $spatialCoverage */
+    public function setSpatialCoverage(string|array|JsonLdBuilderInterface $spatialCoverage): static
     {
         return $this->set('spatialCoverage', $this->normalizeTypedValues($spatialCoverage, 'Place'));
     }
@@ -94,19 +98,21 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * @param array<string, mixed> $distribution
-     * @return array<string, mixed>
+     * @param array<string, mixed>|JsonLdBuilderInterface $distribution
+     * @return array<string, mixed>|JsonLdBuilderInterface
      */
-    private function normalizeDistribution(array $distribution): array
+    private function normalizeDistribution(array|JsonLdBuilderInterface $distribution): array|JsonLdBuilderInterface
     {
         return $this->defaultTypedValue($distribution, 'DataDownload');
     }
 
-    /** @param array<string, mixed> $value */
-    private function appendValue(string $key, array $value): static
+    /** @param array<string, mixed>|JsonLdBuilderInterface $value */
+    private function appendValue(string $key, array|JsonLdBuilderInterface $value): static
     {
         $values = $this->get($key);
-        if (!is_array($values)) {
+        if ($values instanceof JsonLdBuilderInterface) {
+            $values = [$values];
+        } elseif (!is_array($values)) {
             $values = [];
         } elseif (isset($values['@type'])) {
             /** @var array<string, mixed> $existingValue */

@@ -54,13 +54,13 @@ final class ImageObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('uploadDate', $uploadDate);
     }
-    /** @param string|array<string, mixed>|list<mixed> $creator */
-    public function setCreator(string|array $creator): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $creator */
+    public function setCreator(string|array|JsonLdBuilderInterface $creator): static
     {
         return $this->set('creator', $this->normalizeTypedValues($creator, 'Person'));
     }
-    /** @param string|array<string, mixed>|list<mixed> $copyrightHolder */
-    public function setCopyrightHolder(string|array $copyrightHolder): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $copyrightHolder */
+    public function setCopyrightHolder(string|array|JsonLdBuilderInterface $copyrightHolder): static
     {
         return $this->set('copyrightHolder', $this->normalizeTypedValues($copyrightHolder, 'Organization'));
     }

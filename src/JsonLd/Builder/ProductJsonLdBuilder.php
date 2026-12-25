@@ -89,8 +89,8 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    /** @param string|array<int, string> $image */
-    public function setImage(string|array $image): static
+    /** @param string|array<int, string>|JsonLdBuilderInterface $image */
+    public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $image);
     }

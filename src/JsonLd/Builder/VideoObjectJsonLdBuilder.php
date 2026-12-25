@@ -47,8 +47,8 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('embedUrl', $embedUrl);
     }
-    /** @param string|array<string, mixed>|list<mixed> $publisher */
-    public function setPublisher(string|array $publisher): static
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $publisher */
+    public function setPublisher(string|array|JsonLdBuilderInterface $publisher): static
     {
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }

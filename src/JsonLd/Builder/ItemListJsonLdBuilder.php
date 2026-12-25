@@ -24,8 +24,8 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('description', $description);
     }
 
-    /** @param string|array<string, mixed> $item */
-    public function addItem(string|array $item, ?string $name = null): static
+    /** @param string|array<string, mixed>|JsonLdBuilderInterface $item */
+    public function addItem(string|array|JsonLdBuilderInterface $item, ?string $name = null): static
     {
         $items = $this->get('itemListElement');
         $normalizedItems = [];
@@ -40,7 +40,7 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('itemListElement', $normalizedItems);
     }
 
-    /** @param array<int, string|array<string, mixed>> $items */
+    /** @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $items */
     public function setItems(array $items): static
     {
         $normalized = [];
@@ -56,10 +56,10 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * @param string|array<string, mixed> $item
+     * @param string|array<string, mixed>|JsonLdBuilderInterface $item
      * @return array<string, mixed>
      */
-    private function normalizeItem(string|array $item, int $position, ?string $name = null): array
+    private function normalizeItem(string|array|JsonLdBuilderInterface $item, int $position, ?string $name = null): array
     {
         if (is_string($item)) {
             $listItem = ['@type' => 'ListItem', 'position' => $position, 'item' => $item];
@@ -69,7 +69,7 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
             return $listItem;
         }
 
-        if (($item['@type'] ?? null) === 'ListItem') {
+        if (is_array($item) && ($item['@type'] ?? null) === 'ListItem') {
             $item['position'] = $position;
             if ($name !== null && !isset($item['name'])) {
                 $item['name'] = $name;

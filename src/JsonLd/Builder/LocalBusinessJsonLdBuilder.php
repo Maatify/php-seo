@@ -30,8 +30,8 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('logo', $logo);
     }
-    /** @param string|array<int, string>|array<string, mixed> $image */
-    public function setImage(string|array $image): static
+    /** @param string|array<int, string>|array<string, mixed>|JsonLdBuilderInterface $image */
+    public function setImage(string|array|JsonLdBuilderInterface $image): static
     {
         return $this->set('image', $image);
     }
@@ -48,8 +48,8 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('email', $email);
     }
 
-    /** @param array<string, mixed>|list<mixed> $address */
-    public function setAddress(array $address): static
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $address */
+    public function setAddress(array|JsonLdBuilderInterface $address): static
     {
         return $this->set('address', $this->normalizeTypedValues($address, 'PostalAddress'));
     }
@@ -136,8 +136,8 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->setSameAs($normalizedSameAs);
     }
 
-    /** @param array<string, mixed>|list<mixed> $aggregateRating */
-    public function setAggregateRating(array $aggregateRating): static
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */
+    public function setAggregateRating(array|JsonLdBuilderInterface $aggregateRating): static
     {
         return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
