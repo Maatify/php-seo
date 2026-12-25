@@ -10,6 +10,7 @@ use Maatify\Seo\JsonLd\Builder\LocalBusinessJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\VideoObjectJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ImageObjectJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\JobPostingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
 
@@ -123,6 +124,26 @@ jsonLdPropertySettersAssertOutput(OrganizationJsonLdBuilder::class, [
     ['setHasMerchantReturnPolicy', ['name' => 'one'], ['name' => 'one', '@type' => 'MerchantReturnPolicy']],
     ['setHasMerchantReturnPolicy', ['@type' => 'Custom'], ['@type' => 'Custom']],
     ['setHasMerchantReturnPolicy', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'MerchantReturnPolicy'], ['name' => 'two', '@type' => 'MerchantReturnPolicy']]],
+]);
+
+jsonLdPropertySettersAssertOutput(JobPostingJsonLdBuilder::class, [
+    ['setIdentifier', ['name' => 'one'], ['name' => 'one', '@type' => 'PropertyValue']],
+    ['setIdentifier', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setIdentifier', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'PropertyValue'], ['name' => 'two', '@type' => 'PropertyValue']]],
+    ['setIdentifier', 'text', 'text'],
+    ['setIdentifier', ['text', ['name' => 'one']], ['text', ['name' => 'one', '@type' => 'PropertyValue']]],
+    ['setEducationRequirements', ['name' => 'one'], ['name' => 'one', '@type' => 'EducationalOccupationalCredential']],
+    ['setEducationRequirements', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setEducationRequirements', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'EducationalOccupationalCredential'], ['name' => 'two', '@type' => 'EducationalOccupationalCredential']]],
+    ['setEducationRequirements', 'text', 'text'],
+    ['setEducationRequirements', ['text', ['name' => 'one']], ['text', ['name' => 'one', '@type' => 'EducationalOccupationalCredential']]],
+    ['setExperienceRequirements', ['name' => 'one'], ['name' => 'one', '@type' => 'OccupationalExperienceRequirements']],
+    ['setExperienceRequirements', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setExperienceRequirements', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'OccupationalExperienceRequirements'], ['name' => 'two', '@type' => 'OccupationalExperienceRequirements']]],
+    ['setExperienceRequirements', 'text', 'text'],
+    ['setExperienceRequirements', ['text', ['name' => 'one']], ['text', ['name' => 'one', '@type' => 'OccupationalExperienceRequirements']]],
+    ['setExperienceInPlaceOfEducation', true, true],
+    ['setExperienceInPlaceOfEducation', false, false],
 ]);
 
 echo "JSON-LD property setter tests passed.\n";
