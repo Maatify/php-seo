@@ -196,4 +196,20 @@ jsonLdPropertySettersAssertOutput(ProfilePageJsonLdBuilder::class, [
     ['setDateCreated', 'text', 'text'],
 ]);
 
+jsonLdPropertySettersAssertOutput(PersonJsonLdBuilder::class, [
+    ['setAlternateName', 'one', 'one'],
+    ['setAlternateName', ['one', 'two'], ['one', 'two']],
+    ['setIdentifier', ['name' => 'one'], ['name' => 'one', '@type' => 'PropertyValue']],
+    ['setIdentifier', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setIdentifier', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'PropertyValue'], ['name' => 'two', '@type' => 'PropertyValue']]],
+    ['setIdentifier', 'text', 'text'],
+    ['setIdentifier', ['text', ['name' => 'one']], ['text', ['name' => 'one', '@type' => 'PropertyValue']]],
+    ['setInteractionStatistic', ['name' => 'one'], ['name' => 'one', '@type' => 'InteractionCounter']],
+    ['setInteractionStatistic', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setInteractionStatistic', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'InteractionCounter'], ['name' => 'two', '@type' => 'InteractionCounter']]],
+    ['setAgentInteractionStatistic', ['name' => 'one'], ['name' => 'one', '@type' => 'InteractionCounter']],
+    ['setAgentInteractionStatistic', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setAgentInteractionStatistic', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'InteractionCounter'], ['name' => 'two', '@type' => 'InteractionCounter']]],
+]);
+
 echo "JSON-LD property setter tests passed.\n";
