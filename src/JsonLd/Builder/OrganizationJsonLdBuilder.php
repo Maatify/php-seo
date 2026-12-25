@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     private const TYPE_ORGANIZATION = 'Organization';
     private const TYPE_LOCAL_BUSINESS = 'LocalBusiness';
     private const TYPE_CORPORATION = 'Corporation';
@@ -112,10 +116,10 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->setSameAs($normalizedSameAs);
     }
 
-    /** @param array<string, mixed> $contactPoint */
+    /** @param array<string, mixed>|list<mixed> $contactPoint */
     public function setContactPoint(array $contactPoint): static
     {
-        return $this->set('contactPoint', self::withDefaultType($contactPoint, 'ContactPoint'));
+        return $this->set('contactPoint', $this->normalizeTypedValues($contactPoint, 'ContactPoint'));
     }
 
     /** @param array<string, mixed> $contactPoint */
@@ -133,10 +137,10 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('contactPoint', $contactPoints);
     }
 
-    /** @param array<string, mixed> $address */
+    /** @param array<string, mixed>|list<mixed> $address */
     public function setAddress(array $address): static
     {
-        return $this->set('address', self::withDefaultType($address, 'PostalAddress'));
+        return $this->set('address', $this->normalizeTypedValues($address, 'PostalAddress'));
     }
 
     public function setPostalAddress(

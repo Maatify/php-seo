@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class ServiceJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -29,16 +33,16 @@ final class ServiceJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('serviceType', $serviceType);
     }
 
-    /** @param string|array<string, mixed> $provider */
+    /** @param string|array<string, mixed>|list<mixed> $provider */
     public function setProvider(string|array $provider): static
     {
-        return $this->set('provider', $this->normalizeTypedValue($provider, 'Organization'));
+        return $this->set('provider', $this->normalizeTypedValues($provider, 'Organization'));
     }
 
-    /** @param string|array<string, mixed> $areaServed */
+    /** @param string|array<string, mixed>|list<mixed> $areaServed */
     public function setAreaServed(string|array $areaServed): static
     {
-        return $this->set('areaServed', $this->normalizeTypedValue($areaServed, 'Place'));
+        return $this->set('areaServed', $this->normalizeTypedValues($areaServed, 'Place'));
     }
 
     /** @param array<string, mixed>|list<array<string, mixed>> $offers */
@@ -47,35 +51,9 @@ final class ServiceJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('offers', $offers);
     }
 
-    /** @param array<string, mixed> $aggregateRating */
+    /** @param array<string, mixed>|list<mixed> $aggregateRating */
     public function setAggregateRating(array $aggregateRating): static
     {
-        return $this->set('aggregateRating', $this->withDefaultType($aggregateRating, 'AggregateRating'));
-    }
-
-    /**
-     * @param string|array<string, mixed> $value
-     * @return array<string, mixed>
-     */
-    private function normalizeTypedValue(string|array $value, string $type): array
-    {
-        if (is_string($value)) {
-            return ['@type' => $type, 'name' => $value];
-        }
-
-        return $this->withDefaultType($value, $type);
-    }
-
-    /**
-     * @param array<string, mixed> $schema
-     * @return array<string, mixed>
-     */
-    private function withDefaultType(array $schema, string $type): array
-    {
-        if (!isset($schema['@type'])) {
-            $schema['@type'] = $type;
-        }
-
-        return $schema;
+        return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
 }

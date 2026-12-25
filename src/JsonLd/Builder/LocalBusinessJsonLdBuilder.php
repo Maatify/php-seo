@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -44,10 +48,10 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('email', $email);
     }
 
-    /** @param array<string, mixed> $address */
+    /** @param array<string, mixed>|list<mixed> $address */
     public function setAddress(array $address): static
     {
-        return $this->set('address', $this->withDefaultType($address, 'PostalAddress'));
+        return $this->set('address', $this->normalizeTypedValues($address, 'PostalAddress'));
     }
 
     public function setPostalAddress(
@@ -132,22 +136,9 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->setSameAs($normalizedSameAs);
     }
 
-    /** @param array<string, mixed> $aggregateRating */
+    /** @param array<string, mixed>|list<mixed> $aggregateRating */
     public function setAggregateRating(array $aggregateRating): static
     {
-        return $this->set('aggregateRating', $this->withDefaultType($aggregateRating, 'AggregateRating'));
-    }
-
-    /**
-     * @param array<string, mixed> $schema
-     * @return array<string, mixed>
-     */
-    private function withDefaultType(array $schema, string $type): array
-    {
-        if (!isset($schema['@type'])) {
-            $schema['@type'] = $type;
-        }
-
-        return $schema;
+        return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
 }

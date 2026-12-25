@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class ImageObjectJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -50,35 +54,18 @@ final class ImageObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('uploadDate', $uploadDate);
     }
-    /** @param string|array<string, mixed> $creator */
+    /** @param string|array<string, mixed>|list<mixed> $creator */
     public function setCreator(string|array $creator): static
     {
-        return $this->set('creator', $this->normalizeTypedValue($creator, 'Person'));
+        return $this->set('creator', $this->normalizeTypedValues($creator, 'Person'));
     }
-    /** @param string|array<string, mixed> $copyrightHolder */
+    /** @param string|array<string, mixed>|list<mixed> $copyrightHolder */
     public function setCopyrightHolder(string|array $copyrightHolder): static
     {
-        return $this->set('copyrightHolder', $this->normalizeTypedValue($copyrightHolder, 'Organization'));
+        return $this->set('copyrightHolder', $this->normalizeTypedValues($copyrightHolder, 'Organization'));
     }
     public function setLicense(string $license): static
     {
         return $this->set('license', $license);
-    }
-
-    /**
-     * @param string|array<string, mixed> $value
-     * @return array<string, mixed>
-     */
-    private function normalizeTypedValue(string|array $value, string $type): array
-    {
-        if (is_string($value)) {
-            return ['@type' => $type, 'name' => $value];
-        }
-
-        if (!isset($value['@type'])) {
-            $value['@type'] = $type;
-        }
-
-        return $value;
     }
 }

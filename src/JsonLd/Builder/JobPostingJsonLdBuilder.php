@@ -39,25 +39,25 @@ final class JobPostingJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('employmentType', $employmentType);
     }
-    /** @param string|array<string, mixed> $hiringOrganization */
+    /** @param string|array<string, mixed>|list<mixed> $hiringOrganization */
     public function setHiringOrganization(string|array $hiringOrganization): static
     {
-        return $this->set('hiringOrganization', $this->normalizeTypedValue($hiringOrganization, 'Organization', 'name'));
+        return $this->set('hiringOrganization', $this->normalizeTypedValues($hiringOrganization, 'Organization'));
     }
-    /** @param string|array<string, mixed> $jobLocation */
+    /** @param string|array<string, mixed>|list<mixed> $jobLocation */
     public function setJobLocation(string|array $jobLocation): static
     {
-        return $this->set('jobLocation', $this->normalizeTypedValue($jobLocation, 'Place', 'name'));
+        return $this->set('jobLocation', $this->normalizeTypedValues($jobLocation, 'Place'));
     }
-    /** @param array<string, mixed> $baseSalary */
+    /** @param array<string, mixed>|list<mixed> $baseSalary */
     public function setBaseSalary(array $baseSalary): static
     {
-        return $this->set('baseSalary', $this->defaultTypedValue($baseSalary, 'MonetaryAmount'));
+        return $this->set('baseSalary', $this->normalizeTypedValues($baseSalary, 'MonetaryAmount'));
     }
-    /** @param string|array<string, mixed> $requirements */
+    /** @param string|array<string, mixed>|list<mixed> $requirements */
     public function setApplicantLocationRequirements(string|array $requirements): static
     {
-        return $this->set('applicantLocationRequirements', $this->normalizeTypedValue($requirements, 'Country', 'name'));
+        return $this->set('applicantLocationRequirements', $this->normalizeTypedValues($requirements, 'Country'));
     }
     public function setJobLocationType(string $jobLocationType): static
     {

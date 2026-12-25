@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** A robots.txt rule without `allow` or `disallow` paths is now rendered with an empty `Disallow:`, so the next group's rules no longer apply to its user agent. To give several user agents the same rules, repeat the paths in each rule. `RobotsRuleDTO` accepts an empty string as a `disallow` path.
 - **Fixed:** `RobotsTxtRenderer` now encodes `#` as `%23` in `allow` and `disallow` paths. Crawlers previously read the rest of the path as a comment, which widened the rule.
 - **Fixed:** Sitemap generation now throws `SeoInvalidArgumentException` for text that is not valid UTF-8 or contains characters forbidden in XML 1.0. Previously one such value produced an unreadable sitemap without an error.
+- **Fixed:** JSON-LD builder setters that apply a default `@type` now accept a list of values and type each item. Previously a list, such as several job locations or recipe authors, was merged into one malformed object.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class WebSiteJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -51,13 +55,9 @@ final class WebSiteJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    /** @param array<string, mixed> $potentialAction */
+    /** @param array<string, mixed>|list<mixed> $potentialAction */
     public function setPotentialAction(array $potentialAction): static
     {
-        if (!isset($potentialAction['@type'])) {
-            $potentialAction['@type'] = 'SearchAction';
-        }
-
-        return $this->set('potentialAction', $potentialAction);
+        return $this->set('potentialAction', $this->normalizeTypedValues($potentialAction, 'SearchAction'));
     }
 }

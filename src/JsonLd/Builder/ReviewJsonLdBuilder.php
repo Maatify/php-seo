@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -20,32 +24,23 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('itemReviewed', $itemReviewed);
     }
 
-    /** @param int|float|string|array<string, mixed> $rating */
+    /** @param int|float|string|array<string, mixed>|list<mixed> $rating */
     public function setReviewRating(int|float|string|array $rating, ?float $bestRating = null, ?float $worstRating = null): static
     {
-        if (!is_array($rating)) {
-            $rating = [
-                '@type' => 'Rating',
-                'ratingValue' => $rating,
-            ];
-        } elseif (!isset($rating['@type'])) {
-            $rating['@type'] = 'Rating';
-        }
+        $ratings = is_array($rating)
+            ? $this->normalizeTypedValues($rating, 'Rating', 'ratingValue')
+            : ['@type' => 'Rating', 'ratingValue' => $rating];
+        $bounds = array_filter(['bestRating' => $bestRating, 'worstRating' => $worstRating], static fn(?float $bound): bool => $bound !== null);
 
-        if ($bestRating !== null) {
-            $rating['bestRating'] = $bestRating;
-        }
-        if ($worstRating !== null) {
-            $rating['worstRating'] = $worstRating;
-        }
-
-        return $this->set('reviewRating', $rating);
+        return $this->set('reviewRating', array_is_list($ratings)
+            ? array_map(static fn(mixed $item): mixed => is_array($item) ? array_replace($item, $bounds) : $item, $ratings)
+            : array_replace($ratings, $bounds));
     }
 
-    /** @param string|array<string, mixed> $author */
+    /** @param string|array<string, mixed>|list<mixed> $author */
     public function setAuthor(string|array $author): static
     {
-        return $this->set('author', $this->normalizeTypedValue($author, 'Person'));
+        return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
     }
 
     public function setName(string $name): static
@@ -63,25 +58,9 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('datePublished', $datePublished);
     }
 
-    /** @param string|array<string, mixed> $publisher */
+    /** @param string|array<string, mixed>|list<mixed> $publisher */
     public function setPublisher(string|array $publisher): static
     {
-        return $this->set('publisher', $this->normalizeTypedValue($publisher, 'Organization'));
-    }
-
-    /**
-     * @param string|array<string, mixed> $value
-     * @return array<string, mixed>
-     */
-    private function normalizeTypedValue(string|array $value, string $type): array
-    {
-        if (is_string($value)) {
-            return ['@type' => $type, 'name' => $value];
-        }
-        if (!isset($value['@type'])) {
-            $value['@type'] = $type;
-        }
-
-        return $value;
+        return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
 }

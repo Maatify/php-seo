@@ -35,10 +35,10 @@ final class MusicAlbumJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed> $artist */
+    /** @param string|array<string, mixed>|list<mixed> $artist */
     public function setByArtist(string|array $artist): static
     {
-        return $this->set('byArtist', $this->normalizeTypedValue($artist, 'MusicGroup', 'name'));
+        return $this->set('byArtist', $this->normalizeTypedValues($artist, 'MusicGroup'));
     }
     public function setAlbumProductionType(string $albumProductionType): static
     {

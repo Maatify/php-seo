@@ -31,10 +31,10 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('image', $image);
     }
-    /** @param string|array<string, mixed> $author */
+    /** @param string|array<string, mixed>|list<mixed> $author */
     public function setAuthor(string|array $author): static
     {
-        return $this->set('author', $this->normalizeTypedValue($author, 'Person', 'name'));
+        return $this->set('author', $this->normalizeTypedValues($author, 'Person'));
     }
     public function setDatePublished(string $datePublished): static
     {
@@ -84,15 +84,15 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->appendValue('recipeInstructions', $this->normalizeInstruction($instruction));
     }
-    /** @param array<string, mixed> $nutrition */
+    /** @param array<string, mixed>|list<mixed> $nutrition */
     public function setNutrition(array $nutrition): static
     {
-        return $this->set('nutrition', $this->defaultTypedValue($nutrition, 'NutritionInformation'));
+        return $this->set('nutrition', $this->normalizeTypedValues($nutrition, 'NutritionInformation'));
     }
-    /** @param array<string, mixed> $aggregateRating */
+    /** @param array<string, mixed>|list<mixed> $aggregateRating */
     public function setAggregateRating(array $aggregateRating): static
     {
-        return $this->set('aggregateRating', $this->defaultTypedValue($aggregateRating, 'AggregateRating'));
+        return $this->set('aggregateRating', $this->normalizeTypedValues($aggregateRating, 'AggregateRating'));
     }
 
     /**

@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -43,10 +47,10 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('embedUrl', $embedUrl);
     }
-    /** @param string|array<string, mixed> $publisher */
+    /** @param string|array<string, mixed>|list<mixed> $publisher */
     public function setPublisher(string|array $publisher): static
     {
-        return $this->set('publisher', $this->normalizeTypedValue($publisher, 'Organization'));
+        return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
     public function setTranscript(string $transcript): static
     {
@@ -70,22 +74,5 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
         $normalizedRegionsAllowed[] = $regionCode;
 
         return $this->setRegionsAllowed($normalizedRegionsAllowed);
-    }
-
-    /**
-     * @param string|array<string, mixed> $value
-     * @return array<string, mixed>
-     */
-    private function normalizeTypedValue(string|array $value, string $type): array
-    {
-        if (is_string($value)) {
-            return ['@type' => $type, 'name' => $value];
-        }
-
-        if (!isset($value['@type'])) {
-            $value['@type'] = $type;
-        }
-
-        return $value;
     }
 }

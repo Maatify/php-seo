@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class EventJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -38,44 +42,29 @@ final class EventJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('eventAttendanceMode', $eventAttendanceMode);
     }
-    /** @param string|array<string, mixed> $location */
+    /** @param string|array<string, mixed>|list<mixed> $location */
     public function setLocation(string|array $location): static
     {
-        return $this->set('location', $this->normalizeTypedValue($location, 'Place'));
+        return $this->set('location', $this->normalizeTypedValues($location, 'Place'));
     }
     /** @param string|array<int, string>|array<string, mixed> $image */
     public function setImage(string|array $image): static
     {
         return $this->set('image', $image);
     }
-    /** @param string|array<string, mixed> $organizer */
+    /** @param string|array<string, mixed>|list<mixed> $organizer */
     public function setOrganizer(string|array $organizer): static
     {
-        return $this->set('organizer', $this->normalizeTypedValue($organizer, 'Organization'));
+        return $this->set('organizer', $this->normalizeTypedValues($organizer, 'Organization'));
     }
-    /** @param string|array<string, mixed> $performer */
+    /** @param string|array<string, mixed>|list<mixed> $performer */
     public function setPerformer(string|array $performer): static
     {
-        return $this->set('performer', $this->normalizeTypedValue($performer, 'Person'));
+        return $this->set('performer', $this->normalizeTypedValues($performer, 'Person'));
     }
     /** @param array<string, mixed>|list<array<string, mixed>> $offers */
     public function setOffers(array $offers): static
     {
         return $this->set('offers', $offers);
-    }
-
-    /**
-     * @param string|array<string, mixed> $value
-     * @return array<string, mixed>
-     */
-    private function normalizeTypedValue(string|array $value, string $type): array
-    {
-        if (is_string($value)) {
-            return ['@type' => $type, 'name' => $value];
-        }
-        if (!isset($value['@type'])) {
-            $value['@type'] = $type;
-        }
-        return $value;
     }
 }

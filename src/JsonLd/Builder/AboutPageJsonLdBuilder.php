@@ -30,20 +30,20 @@ final class AboutPageJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('description', $description);
     }
-    /** @param string|array<string, mixed> $website */
+    /** @param string|array<string, mixed>|list<mixed> $website */
     public function setIsPartOf(string|array $website): static
     {
-        return $this->set('isPartOf', $this->normalizeTypedValue($website, 'WebSite', 'url'));
+        return $this->set('isPartOf', $this->normalizeTypedValues($website, 'WebSite', 'url'));
     }
-    /** @param string|array<string, mixed> $breadcrumb */
+    /** @param string|array<string, mixed>|list<mixed> $breadcrumb */
     public function setBreadcrumb(string|array $breadcrumb): static
     {
-        return $this->set('breadcrumb', $this->normalizeTypedValue($breadcrumb, 'BreadcrumbList', '@id'));
+        return $this->set('breadcrumb', $this->normalizeTypedValues($breadcrumb, 'BreadcrumbList', '@id'));
     }
-    /** @param string|array<string, mixed> $image */
+    /** @param string|array<string, mixed>|list<mixed> $image */
     public function setPrimaryImageOfPage(string|array $image): static
     {
-        return $this->set('primaryImageOfPage', $this->normalizeTypedValue($image, 'ImageObject', 'url'));
+        return $this->set('primaryImageOfPage', $this->normalizeTypedValues($image, 'ImageObject', 'url'));
     }
     public function setDatePublished(string $datePublished): static
     {
@@ -53,15 +53,15 @@ final class AboutPageJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('dateModified', $dateModified);
     }
-    /** @param string|array<string, mixed> $about */
+    /** @param string|array<string, mixed>|list<mixed> $about */
     public function setAbout(string|array $about): static
     {
-        return $this->set('about', $this->normalizeTypedValue($about, 'Thing', 'name'));
+        return $this->set('about', $this->normalizeTypedValues($about, 'Thing'));
     }
-    /** @param string|array<string, mixed> $mainEntity */
+    /** @param string|array<string, mixed>|list<mixed> $mainEntity */
     public function setMainEntity(string|array $mainEntity): static
     {
-        return $this->set('mainEntity', $this->normalizeTypedValue($mainEntity, 'Thing', 'name'));
+        return $this->set('mainEntity', $this->normalizeTypedValues($mainEntity, 'Thing'));
     }
 
 }
