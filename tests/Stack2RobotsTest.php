@@ -496,6 +496,8 @@ foreach ([
     'none and another canonical' => [['none'], $otherUrl, $pageUrl, 1],
     'index and another canonical' => [['index'], $otherUrl, $pageUrl, 0],
     'noindex and its own canonical' => [['noindex'], " {$pageUrl} ", $pageUrl, 0],
+    'noindex and a canonical on another site' => [['noindex'], 'https://other.example/shoes', $pageUrl, 0],
+    'noindex and a canonical with an uppercase host' => [['noindex'], 'https://EXAMPLE.com/shoes', $pageUrl, 1],
     'noindex and a relative canonical' => [['noindex'], '/shoes', $pageUrl, 0],
     'noindex without a page URL' => [['noindex'], $otherUrl, null, 0],
     'noindex without a canonical' => [['noindex'], null, $pageUrl, 0],

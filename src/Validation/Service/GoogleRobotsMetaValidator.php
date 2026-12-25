@@ -73,7 +73,7 @@ final class GoogleRobotsMetaValidator
         }
 
         if ($hasNoIndex && self::hasOtherCanonical($input)) {
-            $diagnostics[] = self::diagnostic('robots_meta_noindex_with_other_canonical', 'warning', 'noindex blocks the page from Search. To make Google prefer another page, use the canonical link alone.');
+            $diagnostics[] = self::diagnostic('robots_meta_noindex_with_other_canonical', 'warning', 'noindex blocks the page from Search. To make Google prefer another page of the same site, use the canonical link alone.');
         }
 
         foreach ($input->directives as $directive) {
@@ -106,13 +106,19 @@ final class GoogleRobotsMetaValidator
         return new SeoCompanionValidationResultDTO(diagnostics: $diagnostics);
     }
 
-    /** Compares only two absolute URLs, because a relative one cannot be compared with the other. */
+    /**
+     * Compares two absolute URLs on the same host. Google gives this advice for one site only,
+     * and recommends noindex for content that is syndicated to another site.
+     */
     private static function hasOtherCanonical(RobotsMetaValidationInputDTO $input): bool
     {
         $canonicalUrl = trim($input->canonicalUrl ?? '');
         $pageUrl = trim($input->pageUrl ?? '');
 
-        return HttpUrlValidator::isValid($canonicalUrl) && HttpUrlValidator::isValid($pageUrl) && $canonicalUrl !== $pageUrl;
+        return HttpUrlValidator::isValid($canonicalUrl)
+            && HttpUrlValidator::isValid($pageUrl)
+            && $canonicalUrl !== $pageUrl
+            && strcasecmp((string) parse_url($canonicalUrl, PHP_URL_HOST), (string) parse_url($pageUrl, PHP_URL_HOST)) === 0;
     }
 
     private static function diagnostic(string $code, string $severity, string $message): SeoCompanionDiagnosticDTO
