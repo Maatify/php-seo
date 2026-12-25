@@ -613,7 +613,8 @@ how to present the DTOs, and when to persist or apply the result. Import/export
 can work with the package's DTOs and configured repositories; they do not
 provide bulk Admin workflows or Host-specific entity mapping automatically. A
 dry-run `SeoMetadataImporter::importArray($payload, true)` validates and counts
-importable rows without writing them; a non-dry-run import requires the
+importable rows without writing them, and applies the same row rules as the
+import, such as the accepted redirect status codes; a non-dry-run import requires the
 relevant repositories. Missing repositories are counted as skipped, while
 repository failures are returned in the result's failure count and errors.
 Maintained test `Batch2AdminPreviewsMigrationsTest` asserts the dry-run count
