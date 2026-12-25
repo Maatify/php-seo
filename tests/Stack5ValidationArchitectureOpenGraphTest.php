@@ -324,7 +324,7 @@ $completeOpenGraph = stack5ValidMeta([
 $completeResult = SeoMetaValidator::validateWithCompanion($completeOpenGraph);
 stack5AssertSame('no absent legacy issue produces a classification', [], stack5Codes($completeResult));
 
-// Lengths count characters, and the existing warning deduction remains unchanged.
+// 4. Lengths count characters, and the existing warning deduction remains unchanged.
 $asciiBoundary = SeoMetaValidator::validate(
     ['title' => 'AB', 'description' => 'CD'],
     ['titleMinLength' => 2, 'titleMaxLength' => 2, 'descriptionMinLength' => 2, 'descriptionMaxLength' => 2],
