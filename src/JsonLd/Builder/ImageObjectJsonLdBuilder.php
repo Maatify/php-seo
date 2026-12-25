@@ -68,4 +68,19 @@ final class ImageObjectJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->set('license', $license);
     }
+
+    public function setCreditText(string $creditText): static
+    {
+        return $this->set('creditText', $creditText);
+    }
+
+    public function setCopyrightNotice(string $copyrightNotice): static
+    {
+        return $this->set('copyrightNotice', $copyrightNotice);
+    }
+
+    public function setAcquireLicensePage(string $acquireLicensePage): static
+    {
+        return $this->set('acquireLicensePage', $acquireLicensePage);
+    }
 }
