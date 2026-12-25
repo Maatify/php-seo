@@ -93,6 +93,7 @@ The core taxonomy is:
 | Invalid argument | INVALID_ARGUMENT | VALIDATION | 400 | yes |
 | Not found | RESOURCE_NOT_FOUND | NOT_FOUND | 404 | yes |
 | Conflict / code already exists | CONFLICT | CONFLICT | 409 | yes |
+| Configuration | MAATIFY_ERROR | SYSTEM | 500 | no |
 
 Search Console and Merchant Center exceptions have separate catchable family bases:
 
