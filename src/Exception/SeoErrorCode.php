@@ -15,4 +15,5 @@ final class SeoErrorCode
     public const NOT_FOUND_BY_CODE = 2002;
     public const CODE_ALREADY_EXISTS = 3001;
     public const CONFLICT_GENERIC = 4001;
+    public const INVALID_CONFIGURATION = 5001;
 }

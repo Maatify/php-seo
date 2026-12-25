@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Factory;
 
 use Maatify\Seo\Contract\HostUrlGeneratorInterface;
-use Maatify\Seo\Exception\SeoConflictException;
+use Maatify\Seo\Exception\SeoConfigurationException;
 use Maatify\Seo\JsonLd\Service\SchemaGeneratorService;
 use Maatify\Seo\Metadata\Service\MetaGeneratorService;
 use Maatify\Seo\Page\Service\SeoPageRenderService;
@@ -111,12 +111,12 @@ final class SeoBindings
     private static function get(array $services, string $id): object
     {
         if (! isset($services[$id])) {
-            throw SeoConflictException::dueToReason('Missing SEO binding dependency [' . $id . '].');
+            throw SeoConfigurationException::missingDependency($id);
         }
 
         $service = $services[$id];
         if (! $service instanceof $id) {
-            throw SeoConflictException::dueToReason('SEO binding dependency [' . $id . '] has an invalid instance type.');
+            throw SeoConfigurationException::invalidDependency($id);
         }
 
         return $service;
