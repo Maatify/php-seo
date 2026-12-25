@@ -1756,6 +1756,20 @@ hreflang profile checks its defined lexical, URL, self-reference, reciprocity,
 and alternate-set boundaries; it does not establish ISO registry membership.
 Generation alone does not assert that a cluster passes validation.
 
+A file without HTML, such as a PDF, needs these links in the HTTP `Link` header.
+`toLinkHeader()` on both builders returns the value, and the Host sends it:
+
+```php
+use Maatify\Seo\Metadata\Builder\CanonicalUrlBuilder;
+
+$value = (new CanonicalUrlBuilder('https://www.example.com/downloads/white-paper.pdf'))->toLinkHeader();
+// <https://www.example.com/downloads/white-paper.pdf>; rel="canonical"
+```
+
+It needs absolute HTTP or HTTPS URLs with an ASCII (Punycode) host, and
+percent-encodes other non-ASCII characters. Anything else throws
+`SeoInvalidArgumentException`.
+
 URL generation is not semantic selection or validation: the Host chooses which
 page URL is canonical. The separate profiles diagnose the supplied candidate
 or cluster, and neither profile proves ISO registry membership or guarantees a

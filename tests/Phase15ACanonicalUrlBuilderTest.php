@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/Metadata/Builder/CanonicalUrlBuilder.php';
+require_once __DIR__ . '/bootstrap.php';
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Metadata\Builder\CanonicalUrlBuilder;
 
 final class Phase15ATestFailureCounter
@@ -119,6 +120,28 @@ $builder = new CanonicalUrlBuilder('https://example.com/page');
 $builder->setQueryParams(['q' => 'test"escape']);
 $expectedHtml = '<link rel="canonical" href="https://example.com/page?q=test%22escape">';
 testPhase15ACanonicalUrlBuilderTestAssertSameValue($expectedHtml, $builder->toHtml(), 'toHtml should escape quotes and output link tag');
+
+// Link header value for files such as a PDF
+testPhase15ACanonicalUrlBuilderTestAssertSameValue(
+    '<https://www.example.com/downloads/white-paper.pdf>; rel="canonical"',
+    (new CanonicalUrlBuilder('https://www.example.com'))->setPath('/downloads/white-paper.pdf')->toLinkHeader(),
+    'toLinkHeader should match the format that Google documents',
+);
+testPhase15ACanonicalUrlBuilderTestAssertSameValue(
+    '<https://example.com/%D9%85%D9%84%D9%81,%3Ca%3E%22.pdf?a=1&b=2>; rel="canonical"',
+    (new CanonicalUrlBuilder('https://example.com/ملف,<a>".pdf?a=1&b=2'))->toLinkHeader(),
+    'toLinkHeader should encode characters that a header or its URL cannot hold',
+);
+testPhase15ACanonicalUrlBuilderTestAssertSameValue('', (new CanonicalUrlBuilder(' '))->toLinkHeader(), 'toLinkHeader should be empty without a URL');
+foreach (['/page', "https://example.com/a\r\nX-Injected: 1", 'https://مثال.example/a.pdf'] as $badUrl) {
+    $rejected = false;
+    try {
+        (new CanonicalUrlBuilder($badUrl))->toLinkHeader();
+    } catch (SeoInvalidArgumentException) {
+        $rejected = true;
+    }
+    testPhase15ACanonicalUrlBuilderTestAssertTrueValue($rejected, 'toLinkHeader should reject ' . json_encode($badUrl));
+}
 
 // 5. Architectural guarantees
 $isStringOnly = phase15AIsString($builder->build()) && phase15AIsString($builder->toHtml());

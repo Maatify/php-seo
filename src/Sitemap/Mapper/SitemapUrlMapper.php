@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Sitemap\Mapper;
 
-use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Common\Service\HttpUrlEncoder;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 
 /** @internal */
@@ -17,18 +17,6 @@ final class SitemapUrlMapper
      */
     public static function toSitemapUrl(string $url): string
     {
-        if (!HttpUrlValidator::isValid($url)) {
-            throw SeoInvalidArgumentException::invalidUrl($url);
-        }
-
-        if (preg_match('#\A[^:]+://(?:[^/?\#@]*@)?+[^/?\#]*[^\x00-\x7F/?\#]#', $url) === 1) {
-            throw SeoInvalidArgumentException::invalidUrl($url, 'a non-ASCII host must be given in its Punycode (xn--) form.');
-        }
-
-        return (string) preg_replace_callback(
-            '/[^\x00-\x7F]+/',
-            static fn(array $matches): string => rawurlencode($matches[0]),
-            $url,
-        );
+        return HttpUrlEncoder::toAscii($url);
     }
 }
