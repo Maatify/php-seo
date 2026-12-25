@@ -7,6 +7,7 @@ require_once __DIR__ . '/bootstrap.php';
 use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\AggregateRatingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\LocalBusinessJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\VideoObjectJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
 
@@ -70,6 +71,28 @@ jsonLdPropertySettersAssertOutput(LocalBusinessJsonLdBuilder::class, [
     ['setMenu', 'text', 'text'],
     ['setServesCuisine', 'one', 'one'],
     ['setServesCuisine', ['one', 'two'], ['one', 'two']],
+]);
+
+jsonLdPropertySettersAssertOutput(VideoObjectJsonLdBuilder::class, [
+    ['setCreator', ['name' => 'one'], ['name' => 'one', '@type' => 'Person']],
+    ['setCreator', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setCreator', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'Person'], ['name' => 'two', '@type' => 'Person']]],
+    ['setCreator', 'Jane', ['@type' => 'Person', 'name' => 'Jane']],
+    ['setExpires', 'text', 'text'],
+    ['setHasPart', ['name' => 'one'], ['name' => 'one', '@type' => 'Clip']],
+    ['setHasPart', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setHasPart', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'Clip'], ['name' => 'two', '@type' => 'Clip']]],
+    ['setPotentialAction', ['name' => 'one'], ['name' => 'one', '@type' => 'SeekToAction']],
+    ['setPotentialAction', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setPotentialAction', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'SeekToAction'], ['name' => 'two', '@type' => 'SeekToAction']]],
+    ['setPublication', ['name' => 'one'], ['name' => 'one', '@type' => 'BroadcastEvent']],
+    ['setPublication', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setPublication', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'BroadcastEvent'], ['name' => 'two', '@type' => 'BroadcastEvent']]],
+    ['setInteractionStatistic', ['name' => 'one'], ['name' => 'one', '@type' => 'InteractionCounter']],
+    ['setInteractionStatistic', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setInteractionStatistic', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'InteractionCounter'], ['name' => 'two', '@type' => 'InteractionCounter']]],
+    ['setIneligibleRegion', 'one', 'one'],
+    ['setIneligibleRegion', ['one', 'two'], ['one', 'two']],
 ]);
 
 echo "JSON-LD property setter tests passed.\n";
