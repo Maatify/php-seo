@@ -78,7 +78,9 @@ $fullSocial = SeoPagePresetFactory::generic('About "us"', "It's a description", 
 foreach (['og:site_name', 'og:locale', 'twitter:site', 'twitter:creator'] as $socialName) {
     assertContainsValue('="' . $socialName . '"', $fullSocial->html, 'Full HTML includes ' . $socialName);
 }
-foreach ([$generic, $fullSocial] as $preset) {
+$blankSocial = SeoPagePresetFactory::generic('About', ' ', ['imageUrl' => ' ', 'siteName' => ' ', 'twitterCard' => ' ']);
+testBatch1BSeoPagePresetFactoryTestAssertSameValue(['og:title', 'og:type', 'twitter:title'], array_column($blankSocial->socialTags, 'name'), 'Blank social values render no tag');
+foreach ([$generic, $fullSocial, $blankSocial] as $preset) {
     assertContainsValue("\n" . $preset->socialHtml . "\n", $preset->html, 'Full HTML contains the exact social HTML');
     testBatch1BSeoPagePresetFactoryTestAssertSameValue(count($preset->socialTags), preg_match_all('/<meta (?:property="og:|name="twitter:)/', $preset->html), 'Full HTML holds each social tag once');
 }

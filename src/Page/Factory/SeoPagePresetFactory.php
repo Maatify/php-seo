@@ -18,6 +18,7 @@ use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 use Maatify\Seo\Robots\Builder\MetaRobotsBuilder;
 use Maatify\Seo\Social\Builder\SocialPreviewBuilder;
+use Maatify\Seo\Social\ValueObject\SocialMetaCollection;
 
 final class SeoPagePresetFactory
 {
@@ -243,7 +244,13 @@ final class SeoPagePresetFactory
         string $defaultOgType,
     ): SeoPagePresetOutputDTO {
         $schemas = array_merge($baseSchemas, self::breadcrumbSchemas($options), self::extraSchemas($options));
-        $social = self::social($title, $description, $canonical, $options, $defaultOgType);
+        $social = new SocialMetaCollection();
+        foreach (self::social($title, $description, $canonical, $options, $defaultOgType)->toCollection()->all() as $tag) {
+            // The other head tags also leave out blank values.
+            if (trim($tag->getContent()) !== '') {
+                $social->add($tag);
+            }
+        }
         $imageUrl = self::stringOption($options, 'imageUrl');
         $twitterCard = self::stringOption($options, 'twitterCard') ?? 'summary_large_image';
         $openGraphType = self::stringOption($options, 'openGraphType') ?? $defaultOgType;
