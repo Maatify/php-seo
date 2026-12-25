@@ -792,17 +792,18 @@ final class SitemapCanonicalXmlWriter
             $writer->writeAttribute('href', $alternate['url']);
             $writer->endElement();
         }
+        // Google's image, video, and news schemas define a fixed element order.
         foreach ($url['images'] as $image) {
             $writer->startElement('image:image');
             $this->writeTextElement($writer, 'image:loc', $image['loc']);
-            if ($image['title'] !== null) {
-                $this->writeTextElement($writer, 'image:title', $image['title']);
-            }
             if ($image['caption'] !== null) {
                 $this->writeTextElement($writer, 'image:caption', $image['caption']);
             }
             if ($image['geoLocation'] !== null) {
                 $this->writeTextElement($writer, 'image:geo_location', $image['geoLocation']);
+            }
+            if ($image['title'] !== null) {
+                $this->writeTextElement($writer, 'image:title', $image['title']);
             }
             if ($image['license'] !== null) {
                 $this->writeTextElement($writer, 'image:license', $image['license']);
@@ -834,14 +835,14 @@ final class SitemapCanonicalXmlWriter
             $this->writeTextElement($writer, 'news:name', $newsEntry['publicationName']);
             $this->writeTextElement($writer, 'news:language', $newsEntry['publicationLanguage']);
             $writer->endElement();
-            $this->writeTextElement($writer, 'news:publication_date', $newsEntry['publicationDate']);
-            $this->writeTextElement($writer, 'news:title', $newsEntry['title']);
             if ($newsEntry['access'] !== null) {
                 $this->writeTextElement($writer, 'news:access', $newsEntry['access']);
             }
             if ($newsEntry['genres'] !== null) {
                 $this->writeTextElement($writer, 'news:genres', $newsEntry['genres']);
             }
+            $this->writeTextElement($writer, 'news:publication_date', $newsEntry['publicationDate']);
+            $this->writeTextElement($writer, 'news:title', $newsEntry['title']);
             if ($newsEntry['keywords'] !== null) {
                 $this->writeTextElement($writer, 'news:keywords', $newsEntry['keywords']);
             }

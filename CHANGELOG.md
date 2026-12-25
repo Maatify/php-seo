@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** Validation no longer reports `missing_og_image` when the Open Graph image is a list, an array or object with a `url`, or an `og:image:url` value.
 - **Fixed:** The `html` of page presets now contains the same social tags as `socialHtml`. It previously left out `og:site_name`, `og:locale`, `twitter:site`, and `twitter:creator`. `socialHtml` and `socialTags` now leave out blank values, as `html` already did.
 - **Changed (breaking):** The last breadcrumb may omit its URL, as Google allows. `BreadcrumbItemDTO::$url` is now `?string`, so code that reads it must handle `null`. `BreadcrumbJsonLdBuilder` and the page presets accept a `null` URL for the last item too.
+- **Fixed:** Image and news sitemap elements now follow the order that Google's XML schemas require. Any code that compares the exact XML must expect `image:caption` and `image:geo_location` before `image:title`, and `news:access` and `news:genres` before `news:publication_date`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
