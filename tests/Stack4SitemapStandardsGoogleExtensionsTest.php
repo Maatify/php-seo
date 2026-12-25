@@ -405,6 +405,11 @@ $validFractional = '2026-07-01T10:00:00.123456789+00:00';
 stack4AssertSame('fractional seconds are accepted by the shared strict lastmod helper', true, SitemapUrlDTO::isValidLastmod($validFractional));
 stack4AssertInstanceOf(SitemapUrlDTO::class, new SitemapUrlDTO('https://example.com/fractional', $validFractional), 'strict URL DTO accepts fractional lastmod');
 stack4AssertInstanceOf(SitemapIndexEntryDTO::class, new SitemapIndexEntryDTO('https://example.com/fractional.xml', $validFractional), 'strict index DTO accepts fractional lastmod');
+foreach (['+14:00' => true, '-14:00' => true, '+14:01' => false, '-15:00' => false, '+23:59' => false] as $offset => $isValidOffset) {
+    stack4AssertSame("shared strict lastmod helper with offset {$offset}", $isValidOffset, SitemapUrlDTO::isValidLastmod('2026-07-01T10:00:00' . $offset));
+}
+stack4AssertThrows('strict URL DTO rejects an offset above 14:00', static fn(): SitemapUrlDTO => new SitemapUrlDTO('https://example.com/offset', '2026-07-01T10:00:00+23:59'));
+stack4AssertThrows('strict Video publication date rejects an offset above 14:00', static fn(): SitemapVideoDTO => new SitemapVideoDTO('https://cdn.example.com/thumb.jpg', 'Video title', 'Video description', 'https://cdn.example.com/video.mp4', publicationDate: '2026-07-01T10:00:00+23:59'));
 stack4AssertThrows('strict Video publication date keeps its no-fraction contract', static function () use ($validFractional): void {
     new SitemapVideoDTO(
         'https://cdn.example.com/thumb.jpg',
@@ -419,6 +424,9 @@ foreach ([
     '2026-07',
     '2026-07-01T10:00Z',
     '2026-07-01T10:00:00',
+    '2026-07-01T10:00:00+14:01',
+    '2026-07-01T10:00:00+23:59',
+    '2026-07-01T10:00:00-15:00',
     '2026-07-01T10:00:00+25:00',
     '2026-02-30T10:00:00Z',
 ] as $invalidLastmod) {
@@ -428,7 +436,7 @@ foreach ([
         'sitemap_lastmod_invalid_lexical',
     );
 }
-foreach (['2026-07-01', '2026-07-01T10:00:00Z', $validFractional] as $acceptedLastmod) {
+foreach (['2026-07-01', '2026-07-01T10:00:00Z', '2026-07-01T10:00:00+14:00', '2026-07-01T10:00:00-13:59', $validFractional] as $acceptedLastmod) {
     stack4AssertNotHasCode(
         'accepted URL lastmod form: ' . $acceptedLastmod,
         $protocol->validate(stack4UrlDocument([stack4Url(options: ['lastmod' => $acceptedLastmod])])),

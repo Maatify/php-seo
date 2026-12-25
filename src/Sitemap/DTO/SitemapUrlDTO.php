@@ -151,7 +151,8 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
             return false;
         }
 
-        return (int) $matches[1] <= 23 && (int) $matches[2] <= 59;
+        // XML Schema limits a time zone offset to 14:00.
+        return ((int) $matches[1] <= 13 && (int) $matches[2] <= 59) || ($matches[1] === '14' && $matches[2] === '00');
     }
 
     /**

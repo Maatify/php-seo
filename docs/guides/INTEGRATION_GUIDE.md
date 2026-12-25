@@ -261,7 +261,8 @@ The Web URL renderer accepts either typed `SitemapUrlDTO` values or raw
 associative URL entries. Both forms use the same top-level contract for `loc`,
 `lastmod`, `changefreq`, and `priority`: `lastmod` accepts `YYYY-MM-DD`,
 full-seconds date-times with `Z` or a numeric offset, and fractional-seconds
-date-times with one or more digits plus `Z` or a numeric offset. Invalid
+date-times with one or more digits plus `Z` or a numeric offset. An offset
+goes up to `14:00`, as in XML Schema. Invalid
 calendar dates and parser warnings are rejected, allowed frequency values are
 enforced, and priority remains within `0.0..1.0`. The output keeps up to six
 decimals of a priority.
