@@ -11,7 +11,10 @@ require_once __DIR__ . '/../src/JsonLd/Builder/JsonLdBuilderTrait.php';
 require_once __DIR__ . '/../src/JsonLd/Builder/AbstractJsonLdBuilder.php';
 require_once __DIR__ . '/../src/JsonLd/Builder/BreadcrumbJsonLdBuilder.php';
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\BreadcrumbJsonLdBuilder;
+use Maatify\Seo\JsonLd\DTO\BreadcrumbItemDTO;
+use Maatify\Seo\JsonLd\DTO\BreadcrumbListDTO;
 
 /**
  * @param array<string, mixed> $array
@@ -109,11 +112,44 @@ function testClearItems(): void
     testPhase13DBreadcrumbJsonLdBuilderTestAssertSameValue([], $array['itemListElement'], 'itemListElement should be empty after clear');
 }
 
+function assertBreadcrumbRejected(callable $callback, string $message): void
+{
+    try {
+        $callback();
+    } catch (SeoInvalidArgumentException) {
+        return;
+    }
+
+    throw new \RuntimeException($message);
+}
+
+function testOnlyLastItemMayOmitUrl(): void
+{
+    $expected = [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => 'https://example.com'],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Product'],
+    ];
+
+    $builder = (new BreadcrumbJsonLdBuilder())->addItem('Home', 'https://example.com')->addItem('Product');
+    testPhase13DBreadcrumbJsonLdBuilderTestAssertSameValue($expected, $builder->toArray()['itemListElement'], 'Builder omits the last item URL');
+    $fromList = (new BreadcrumbJsonLdBuilder())->addItems([['name' => 'Home', 'url' => 'https://example.com'], ['name' => 'Product', 'url' => null]]);
+    testPhase13DBreadcrumbJsonLdBuilderTestAssertSameValue($expected, $fromList->toArray()['itemListElement'], 'addItems omits the last item URL');
+    assertBreadcrumbRejected(static fn() => $builder->addItem('Reviews', 'https://example.com/reviews'), 'Builder must reject an item after one without a URL');
+
+    $home = new BreadcrumbItemDTO('Home', 'https://example.com', 1);
+    $last = new BreadcrumbItemDTO('Product', null, 2);
+    testPhase13DBreadcrumbJsonLdBuilderTestAssertSameValue($expected, (new BreadcrumbListDTO([$home, $last]))->jsonSerialize()['itemListElement'], 'DTO omits the last item URL');
+    new BreadcrumbListDTO([$last, $home]);
+    assertBreadcrumbRejected(static fn() => new BreadcrumbListDTO([new BreadcrumbItemDTO('Home', null, 1), new BreadcrumbItemDTO('Product', 'https://example.com/p', 2)]), 'DTO list must reject a missing URL before the last item');
+    assertBreadcrumbRejected(static fn() => new BreadcrumbItemDTO('Product', ' ', 2), 'A blank URL stays rejected');
+}
+
 try {
     testEmptyBreadcrumbs();
     testAddSingleItem();
     testAddMultipleItemsAndOrder();
     testClearItems();
+    testOnlyLastItemMayOmitUrl();
     echo "BreadcrumbJsonLdBuilderTest passed successfully.\n";
 } catch (\Throwable $e) {
     echo $e->getMessage() . "\n";

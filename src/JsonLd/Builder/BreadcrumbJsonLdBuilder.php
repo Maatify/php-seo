@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
+
 final class BreadcrumbJsonLdBuilder extends AbstractJsonLdBuilder
 {
     public function __construct()
@@ -15,35 +17,46 @@ final class BreadcrumbJsonLdBuilder extends AbstractJsonLdBuilder
         ]);
     }
 
-    public function addItem(string $name, string $url): static
+    /**
+     * @param string|null $url null omits `item`, which Google allows for the last breadcrumb only
+     */
+    public function addItem(string $name, ?string $url = null): static
     {
         $items = $this->get('itemListElement');
         if (!is_array($items)) {
             $items = [];
         }
 
-        $items[] = [
+        $previous = $items === [] ? null : $items[array_key_last($items)];
+        if (is_array($previous) && !array_key_exists('item', $previous)) {
+            throw SeoInvalidArgumentException::invalidValue('itemListElement', 'Only the last breadcrumb may omit its URL.');
+        }
+
+        $item = [
             '@type' => 'ListItem',
             'position' => count($items) + 1,
             'name' => $name,
-            'item' => $url,
         ];
+        if ($url !== null) {
+            $item['item'] = $url;
+        }
+        $items[] = $item;
 
         return $this->set('itemListElement', $items);
     }
 
-    public function addBreadcrumb(string $name, string $url): static
+    public function addBreadcrumb(string $name, ?string $url = null): static
     {
         return $this->addItem($name, $url);
     }
 
     /**
-     * @param array<int, array{name: string, url: string}> $items
+     * @param array<int, array{name: string, url?: string|null}> $items
      */
     public function addItems(array $items): static
     {
         foreach ($items as $item) {
-            $this->addItem($item['name'], $item['url']);
+            $this->addItem($item['name'], $item['url'] ?? null);
         }
 
         return $this;

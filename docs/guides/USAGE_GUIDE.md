@@ -1564,7 +1564,8 @@ blog-post, news-article, tag, and author pages; `LocalBusinessSeoPresetFactory`
 covers business-home, location, service, and contact pages. Ecommerce presets
 include product detail, category listing, search results, brand, and offer
 pages. Presets accept package options for canonical, robots, social metadata,
-breadcrumbs, and extra schemas.
+breadcrumbs, and extra schemas. The last breadcrumb may have a `null` `url`, which
+omits its `item`; Google then uses the URL of the page.
 
 `social_html` and `html` are newline-separated rendered strings. The runnable
 [`seo-page-presets.php`](../../examples/seo-page-presets.php) prints their full

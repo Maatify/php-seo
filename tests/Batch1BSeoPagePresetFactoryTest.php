@@ -129,6 +129,15 @@ assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::product('Bad
 assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::article('Bad Article', null, ['author' => 'Jane']), 'Broken article required data is rejected');
 /** @phpstan-ignore argument.type */
 assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::breadcrumb('Bad Breadcrumb', null, [['name' => 'Home']]), 'Invalid breadcrumb shape is rejected');
+$openBreadcrumb = (array) ((array) SeoPagePresetFactory::breadcrumb('Shirt', null, [
+    ['name' => 'Home', 'url' => 'https://example.com'],
+    ['name' => 'Shirt', 'url' => null],
+])->toArray()['schemas'])[1];
+testBatch1BSeoPagePresetFactoryTestAssertSameValue([
+    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => 'https://example.com'],
+    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shirt'],
+], $openBreadcrumb['itemListElement'], 'Last breadcrumb may have a null url');
+assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::breadcrumb('Bad Breadcrumb', null, [['name' => 'Home', 'url' => null], ['name' => 'Shirt', 'url' => 'https://example.com/shirt']]), 'Only the last breadcrumb may have a null url');
 assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::generic('Bad Query', null, ['canonicalBaseUrl' => 'https://example.com', 'queryParams' => ['nested' => ['bad']]]), 'Invalid canonical query parameter values are rejected');
 assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::generic('Bad Allowed Query', null, ['canonicalBaseUrl' => 'https://example.com', 'allowedQueryParams' => ['page', 1]]), 'Invalid allowed query parameter lists are rejected');
 assertThrowsSeoInvalidArgument(static fn() => SeoPagePresetFactory::product('Bad Image Product', null, ['name' => 'Product', 'image' => ['ok.jpg', 123]]), 'Invalid product image lists are rejected');
