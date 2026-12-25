@@ -20,6 +20,7 @@ final readonly class SearchConsoleInspectionService
 
     public function inspect(SearchConsoleInspectionRequestDTO $request): SearchConsoleInspectionResultDTO
     {
+        $request = $this->trimmedRequest($request);
         $this->validateRequest($request);
 
         $response = $this->transport->inspect($request);
@@ -30,29 +31,39 @@ final readonly class SearchConsoleInspectionService
         return $this->responseMapper->map($response->decodedBody);
     }
 
+    /** The transport gets the values that were validated. An unchanged request is passed as is. */
+    private function trimmedRequest(SearchConsoleInspectionRequestDTO $request): SearchConsoleInspectionRequestDTO
+    {
+        $trimmed = new SearchConsoleInspectionRequestDTO(
+            inspectionUrl: trim($request->inspectionUrl),
+            siteUrl: trim($request->siteUrl),
+            languageCode: $request->languageCode === null ? null : trim($request->languageCode),
+        );
+
+        return get_object_vars($trimmed) === get_object_vars($request) ? $request : $trimmed;
+    }
+
     private function validateRequest(SearchConsoleInspectionRequestDTO $request): void
     {
-        $inspectionUrl = trim($request->inspectionUrl);
-        if ($inspectionUrl === '' || !$this->isAbsoluteHttpUrl($inspectionUrl)) {
+        if ($request->inspectionUrl === '' || !$this->isAbsoluteHttpUrl($request->inspectionUrl)) {
             throw SearchConsoleInvalidRequestException::forField(
                 'inspectionUrl',
                 'an absolute HTTP or HTTPS URL is required',
             );
         }
 
-        $siteUrl = trim($request->siteUrl);
-        if ($siteUrl === '') {
+        if ($request->siteUrl === '') {
             throw SearchConsoleInvalidRequestException::forField('siteUrl', 'a Search Console property is required');
         }
 
-        if (!$this->isValidSiteProperty($siteUrl)) {
+        if (!$this->isValidSiteProperty($request->siteUrl)) {
             throw SearchConsoleInvalidRequestException::forField(
                 'siteUrl',
                 'a URL-prefix property or sc-domain property is required',
             );
         }
 
-        if ($request->languageCode !== null && trim($request->languageCode) === '') {
+        if ($request->languageCode === '') {
             throw SearchConsoleInvalidRequestException::forField(
                 'languageCode',
                 'must be non-empty when provided',
