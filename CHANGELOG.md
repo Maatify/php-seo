@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** Moved every class outside `Maatify\Seo\Exception` from the `Shared`, `Admin`, `Web`, and `Bootstrap` namespaces to capability-based namespaces, without aliases. See the [namespace migration guide](docs/guides/NAMESPACE_MIGRATION.md).
 - **Changed (breaking):** Merged the two `SitemapIndexEntryDTO` classes into `Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO`. A malformed URL now always reports `SeoErrorCode::INVALID_URL`.
 - **Fixed:** Updating a redirect or SEO override with its current values no longer throws `SeoNotFoundException`. `RedirectRepositoryInterface::update()` and `SeoOverrideRepositoryInterface::update()` now document that `false` means no active row has the given ID.
-- **Fixed:** A robots.txt rule without `allow` or `disallow` paths is now rendered with an empty `Disallow:`, so the next group's rules no longer apply to its user agent. `RobotsRuleDTO` accepts an empty string as a `disallow` path.
+- **Fixed:** A robots.txt rule without `allow` or `disallow` paths is now rendered with an empty `Disallow:`, so the next group's rules no longer apply to its user agent. To give several user agents the same rules, repeat the paths in each rule. `RobotsRuleDTO` accepts an empty string as a `disallow` path.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

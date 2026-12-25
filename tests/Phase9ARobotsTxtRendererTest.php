@@ -142,6 +142,23 @@ foreach ([new RobotsRuleDTO(userAgent: 'Googlebot'), new RobotsRuleDTO(userAgent
     );
 }
 
+// testCrawlDelayRuleDoesNotJoinTheNextGroup
+$expected = <<<TXT
+User-agent: Googlebot
+Crawl-delay: 5
+Disallow:
+
+User-agent: *
+Disallow: /
+
+TXT;
+
+testPhase9ARobotsTxtRendererTestAssertSameValue(
+    'testCrawlDelayRuleDoesNotJoinTheNextGroup',
+    $expected,
+    $renderer->render(new RobotsTxtDTO(rules: [new RobotsRuleDTO(userAgent: 'Googlebot', crawlDelay: 5), $blockAll])),
+);
+
 // testEmptyUserAgentThrowsException
 assertException(
     'testEmptyUserAgentThrowsException',
