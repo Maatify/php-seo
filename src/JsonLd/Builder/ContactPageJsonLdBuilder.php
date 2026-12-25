@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\CombinesMainEntity;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 final class ContactPageJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use CombinesMainEntity;
     use HasTypedValueNormalization;
 
     public function __construct()
@@ -64,11 +66,15 @@ final class ContactPageJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('mainEntity', $this->normalizeTypedValues($mainEntity, 'Thing'));
     }
 
-
-    /** @param string|array<string, mixed>|list<mixed> $contactPoint */
+    /**
+     * Adds the contact points to the page's `mainEntity`, because `ContactPage` has no `contactPoint`.
+     * A second call replaces them.
+     *
+     * @param string|array<string, mixed>|list<mixed> $contactPoint
+     */
     public function setContactPoint(string|array $contactPoint): static
     {
-        return $this->set('contactPoint', $this->normalizeTypedValues($contactPoint, 'ContactPoint', 'contactType'));
+        return $this->addMainEntity('contactPoint', $this->normalizeTypedValues($contactPoint, 'ContactPoint', 'contactType'));
     }
 
 }

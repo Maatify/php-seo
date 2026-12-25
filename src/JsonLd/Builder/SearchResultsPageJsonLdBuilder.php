@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\CombinesMainEntity;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use CombinesMainEntity;
     use HasTypedValueNormalization;
 
     public function __construct()
@@ -15,7 +17,6 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
         parent::__construct([
             '@context' => 'https://schema.org',
             '@type' => 'SearchResultsPage',
-            'itemListElement' => [],
         ]);
     }
 
@@ -65,30 +66,58 @@ final class SearchResultsPageJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('mainEntity', $this->normalizeTypedValues($mainEntity, 'Thing'));
     }
 
+    /** Adds a `SearchAction` with this query to the page's `mainEntity`. A second call replaces it. */
     public function setQuery(string $query): static
     {
-        return $this->set('query', $query);
+        return $this->addMainEntity('query', ['@type' => 'SearchAction', 'query' => $query]);
     }
 
-    /** @param array<int, string|array<string, mixed>> $items */
+    /**
+     * Adds an `ItemList` with these results to the page's `mainEntity`. A second call replaces it.
+     *
+     * @param array<int, string|array<string, mixed>> $items
+     */
     public function setItemListElement(array $items): static
     {
         $normalized = [];
         foreach (array_values($items) as $item) {
             $normalized[] = $this->normalizeResult($item, count($normalized) + 1);
         }
-        return $this->set('itemListElement', $normalized);
+
+        return $this->setResults($normalized);
     }
 
-    /** @param string|array<string, mixed> $item */
+    /**
+     * Adds a result to the `ItemList` in the page's `mainEntity`.
+     *
+     * @param string|array<string, mixed> $item
+     */
     public function addResult(string|array $item, ?string $name = null): static
     {
-        $items = $this->get('itemListElement');
-        $normalized = is_array($items) ? array_values(array_filter($items, 'is_array')) : [];
-        $normalized[] = $this->normalizeResult($item, count($normalized) + 1, $name);
-        return $this->set('itemListElement', $normalized);
+        $results = $this->results();
+        $results[] = $this->normalizeResult($item, count($results) + 1, $name);
+
+        return $this->setResults($results);
     }
 
+    /** @return list<mixed> */
+    private function results(): array
+    {
+        $itemList = $this->addedMainEntities['itemList'] ?? null;
+        $results = is_array($itemList) ? $itemList['itemListElement'] ?? null : null;
+
+        return is_array($results) ? array_values($results) : [];
+    }
+
+    /**
+     * `SearchResultsPage` has no `itemListElement`, so the results go in an `ItemList`.
+     *
+     * @param list<mixed> $results
+     */
+    private function setResults(array $results): static
+    {
+        return $this->addMainEntity('itemList', ['@type' => 'ItemList', 'itemListElement' => $results]);
+    }
 
     /**
      * @param string|array<string, mixed> $item

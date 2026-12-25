@@ -78,7 +78,7 @@ assertSameValue13K('ContactPage string normalization', [
     '@context' => 'https://schema.org',
     '@type' => 'ContactPage',
     'name' => 'Contact Us',
-    'contactPoint' => ['@type' => 'ContactPoint', 'contactType' => 'customer support'],
+    'mainEntity' => ['@type' => 'ContactPoint', 'contactType' => 'customer support'],
 ], $contactSchema);
 
 
@@ -122,25 +122,51 @@ $searchBuilder = new SearchResultsPageJsonLdBuilder();
 assertSameValue13K('SearchResultsPage seeds defaults', [
     '@context' => 'https://schema.org',
     '@type' => 'SearchResultsPage',
-    'itemListElement' => [],
 ], $searchBuilder->toArray());
 
 $searchBuilder->setQuery('json-ld');
-assertSameValue13K('SearchResultsPage query', 'json-ld', $searchBuilder->get('query'));
+assertSameValue13K('SearchResultsPage query', ['@type' => 'SearchAction', 'query' => 'json-ld'], $searchBuilder->get('mainEntity'));
 
 $searchBuilder->setItemListElement(['https://example.com/r1', 'https://example.com/r2']);
 assertSameValue13K('SearchResultsPage setItemListElement', [
-    ['@type' => 'ListItem', 'position' => 1, 'item' => 'https://example.com/r1'],
-    ['@type' => 'ListItem', 'position' => 2, 'item' => 'https://example.com/r2'],
-], $searchBuilder->get('itemListElement'));
+    ['@type' => 'ItemList', 'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'item' => 'https://example.com/r1'],
+        ['@type' => 'ListItem', 'position' => 2, 'item' => 'https://example.com/r2'],
+    ]],
+    ['@type' => 'SearchAction', 'query' => 'json-ld'],
+], $searchBuilder->get('mainEntity'));
 
 $searchBuilder->addResult('https://example.com/r3', 'Result 3');
 $searchBuilder->addResult(['@type' => 'ListItem', 'item' => 'https://example.com/r4']);
 assertSameValue13K('SearchResultsPage addResult', [
-    ['@type' => 'ListItem', 'position' => 1, 'item' => 'https://example.com/r1'],
-    ['@type' => 'ListItem', 'position' => 2, 'item' => 'https://example.com/r2'],
-    ['@type' => 'ListItem', 'position' => 3, 'item' => 'https://example.com/r3', 'name' => 'Result 3'],
-    ['@type' => 'ListItem', 'item' => 'https://example.com/r4', 'position' => 4],
-], $searchBuilder->get('itemListElement'));
+    ['@type' => 'ItemList', 'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'item' => 'https://example.com/r1'],
+        ['@type' => 'ListItem', 'position' => 2, 'item' => 'https://example.com/r2'],
+        ['@type' => 'ListItem', 'position' => 3, 'item' => 'https://example.com/r3', 'name' => 'Result 3'],
+        ['@type' => 'ListItem', 'item' => 'https://example.com/r4', 'position' => 4],
+    ]],
+    ['@type' => 'SearchAction', 'query' => 'json-ld'],
+], $searchBuilder->get('mainEntity'));
+assertSameValue13K('SearchResultsPage has only properties of its type', ['@context', '@type', 'mainEntity'], array_keys($searchBuilder->toArray()));
+assertSameValue13K('SearchResultsPage results without a query', [
+    '@type' => 'ItemList',
+    'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'item' => 'https://example.com/r1']],
+], (new SearchResultsPageJsonLdBuilder())->addResult('https://example.com/r1')->get('mainEntity'));
+
+// 6. The added entities stay next to the entity that the caller set.
+$product = ['@type' => 'Product', 'name' => 'Desk'];
+$contactPoint = ['@type' => 'ContactPoint', 'contactType' => 'support'];
+$itemList = ['@type' => 'ItemList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'item' => 'https://example.com/r1']]];
+$searchAction = ['@type' => 'SearchAction', 'query' => 'desk'];
+assertSameValue13K('main entity, then results and query', [$product, $itemList, $searchAction], (new SearchResultsPageJsonLdBuilder())->setMainEntity($product)->addResult('https://example.com/r1')->setQuery('desk')->get('mainEntity'));
+assertSameValue13K('query and results, then main entity', [$product, $itemList, $searchAction], (new SearchResultsPageJsonLdBuilder())->setQuery('desk')->addResult('https://example.com/r1')->setMainEntity($product)->get('mainEntity'));
+assertSameValue13K('a list of main entities and a query', [$product, $product, $searchAction], (new SearchResultsPageJsonLdBuilder())->setMainEntity([$product, $product])->setQuery('desk')->get('mainEntity'));
+assertSameValue13K('set() works as setMainEntity()', [$product, $searchAction], (new SearchResultsPageJsonLdBuilder())->setQuery('desk')->set('mainEntity', $product)->get('mainEntity'));
+assertSameValue13K('a second query replaces the first', $searchAction, (new SearchResultsPageJsonLdBuilder())->setQuery('chair')->setQuery('desk')->get('mainEntity'));
+assertSameValue13K('remove() clears the results', $itemList, (new SearchResultsPageJsonLdBuilder())->setMainEntity($product)->addResult('https://example.com/old')->remove('mainEntity')->addResult('https://example.com/r1')->get('mainEntity'));
+assertSameValue13K('remove() leaves no main entity', false, (new SearchResultsPageJsonLdBuilder())->setQuery('desk')->remove('mainEntity')->has('mainEntity'));
+assertSameValue13K('main entity, then contact point', [$product, $contactPoint], (new ContactPageJsonLdBuilder())->setMainEntity($product)->setContactPoint('support')->get('mainEntity'));
+assertSameValue13K('contact points, then main entity', [$product, $contactPoint, $contactPoint], (new ContactPageJsonLdBuilder())->setContactPoint(['support', 'support'])->setMainEntity($product)->get('mainEntity'));
+assertSameValue13K('other properties are not affected', 'Search', (new SearchResultsPageJsonLdBuilder())->setQuery('desk')->setName('Search')->get('name'));
 
 echo "Phase 13K Page Type JSON-LD builders tests passed.\n";
