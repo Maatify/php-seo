@@ -25,6 +25,7 @@ final class MerchantCenterResponseMapper
             'name',
             'name',
         );
+        $base64EncodedName = $this->optionalString($decodedProviderResponse, 'base64EncodedName', 'base64EncodedName');
 
         if (!array_key_exists('productStatus', $decodedProviderResponse)) {
             return new MerchantCenterProductStatusResultDTO(
@@ -34,6 +35,7 @@ final class MerchantCenterResponseMapper
                 creationDate: null,
                 lastUpdateDate: null,
                 googleExpirationDate: null,
+                base64EncodedName: $base64EncodedName,
             );
         }
 
@@ -123,6 +125,7 @@ final class MerchantCenterResponseMapper
                 'googleExpirationDate',
                 'productStatus.googleExpirationDate',
             ),
+            base64EncodedName: $base64EncodedName,
         );
     }
 
