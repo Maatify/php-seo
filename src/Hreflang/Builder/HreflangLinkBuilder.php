@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Hreflang\Builder;
 
+use Maatify\Seo\Common\Service\HttpUrlEncoder;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
 use Maatify\Seo\Hreflang\Mapper\HreflangLinkRenderer;
+use Maatify\Seo\Hreflang\Mapper\HreflangTagNormalizer;
 
 final class HreflangLinkBuilder
 {
@@ -98,6 +100,26 @@ final class HreflangLinkBuilder
     public function render(): string
     {
         return (new HreflangLinkRenderer())->render($this->all());
+    }
+
+    /**
+     * Returns the value of an HTTP `Link` header, for files without HTML such as a PDF.
+     * Returns an empty string when there are no links.
+     *
+     * @throws SeoInvalidArgumentException when a URL host is not ASCII, or a hreflang value has an invalid syntax
+     */
+    public function toLinkHeader(): string
+    {
+        $values = [];
+        foreach ($this->all() as $link) {
+            if (!HreflangTagNormalizer::isValidSyntax($link->hreflang)) {
+                throw SeoInvalidArgumentException::invalidValue('hreflang', 'Expected a language tag, such as "en-US", or "x-default".');
+            }
+
+            $values[] = HttpUrlEncoder::toLinkHeaderTarget($link->url) . '; rel="alternate"; hreflang="' . $link->hreflang . '"';
+        }
+
+        return implode(', ', $values);
     }
 
     public static function normalizeHreflang(string $hreflang): string

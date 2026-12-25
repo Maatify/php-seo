@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Metadata\Builder;
 
+use Maatify\Seo\Common\Service\HttpUrlEncoder;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
+
 final class CanonicalUrlBuilder
 {
     private ?string $baseUrl;
@@ -104,6 +107,19 @@ final class CanonicalUrlBuilder
         $href = htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         return '<link rel="canonical" href="' . $href . '">';
+    }
+
+    /**
+     * Returns the value of an HTTP `Link` header, for files without HTML such as a PDF.
+     * Returns an empty string when there is no URL.
+     *
+     * @throws SeoInvalidArgumentException when the URL is not an absolute HTTP or HTTPS URL, or its host is not ASCII
+     */
+    public function toLinkHeader(): string
+    {
+        $url = $this->build();
+
+        return trim($url) === '' ? '' : HttpUrlEncoder::toLinkHeaderTarget($url) . '; rel="canonical"';
     }
 
     private function buildUrlWithoutQueryString(): string

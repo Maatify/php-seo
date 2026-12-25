@@ -92,6 +92,15 @@ testBatch3HreflangHeadLinkBuilderTestAssertSameValue(
     'Builder render should output head link tags',
 );
 
+testBatch3HreflangHeadLinkBuilderTestAssertSameValue(
+    '<https://example.com/file.pdf>; rel="alternate"; hreflang="en", <https://de-ch.example.com/%C3%BC%3E.pdf>; rel="alternate"; hreflang="de-CH", <https://example.com/>; rel="alternate"; hreflang="x-default"',
+    (new HreflangLinkBuilder())->add('en', 'https://example.com/file.pdf')->add('de-ch', 'https://de-ch.example.com/ü>.pdf')->xDefault('https://example.com/')->toLinkHeader(),
+    'Link header value should match the format that Google documents',
+);
+testBatch3HreflangHeadLinkBuilderTestAssertSameValue('', (new HreflangLinkBuilder())->toLinkHeader(), 'Link header value should be empty without links');
+testBatch3HreflangHeadLinkBuilderTestAssertThrowsException(static fn() => (new HreflangLinkBuilder())->add('en"; rel="canonical', 'https://example.com/')->toLinkHeader(), SeoInvalidArgumentException::class, 'Link header should reject an invalid hreflang');
+testBatch3HreflangHeadLinkBuilderTestAssertThrowsException(static fn() => (new HreflangLinkBuilder())->add('en', 'https://مثال.example/')->toLinkHeader(), SeoInvalidArgumentException::class, 'Link header should reject a non-ASCII host');
+
 testBatch3HreflangHeadLinkBuilderTestAssertSameValue(true, trim($builder->render()) !== "" && !class_exists('Illuminate\\Http\\Response') && !class_exists('Symfony\\Component\\HttpFoundation\\Response'), 'No framework/HTTP coupling');
 
 echo "SUCCESS: All tests passed.\n";
