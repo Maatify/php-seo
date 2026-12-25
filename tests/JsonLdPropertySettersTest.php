@@ -19,6 +19,7 @@ use Maatify\Seo\JsonLd\Builder\MovieJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\SoftwareApplicationJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProfilePageJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\DatasetJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
 
@@ -221,6 +222,51 @@ jsonLdPropertySettersAssertOutput(ProductGroupJsonLdBuilder::class, [
     ['setReview', ['@type' => 'Custom'], ['@type' => 'Custom']],
     ['setReview', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'Review'], ['name' => 'two', '@type' => 'Review']]],
     ['setHasAdultConsideration', 'text', 'text'],
+]);
+
+jsonLdPropertySettersAssertOutput(DatasetJsonLdBuilder::class, [
+    ['setAlternateName', 'one', 'one'],
+    ['setAlternateName', ['one', 'two'], ['one', 'two']],
+    ['setCitation', ['name' => 'one'], ['name' => 'one', '@type' => 'CreativeWork']],
+    ['setCitation', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setCitation', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'CreativeWork'], ['name' => 'two', '@type' => 'CreativeWork']]],
+    ['setCitation', 'text', 'text'],
+    ['setCitation', ['text', ['name' => 'one']], ['text', ['name' => 'one', '@type' => 'CreativeWork']]],
+    ['setFunder', ['name' => 'one'], ['name' => 'one', '@type' => 'Organization']],
+    ['setFunder', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setFunder', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'Organization'], ['name' => 'two', '@type' => 'Organization']]],
+    ['setFunder', 'Jane', ['@type' => 'Organization', 'name' => 'Jane']],
+    ['setHasPart', ['name' => 'one'], ['name' => 'one', '@type' => 'Dataset']],
+    ['setHasPart', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setHasPart', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'Dataset'], ['name' => 'two', '@type' => 'Dataset']]],
+    ['setHasPart', 'text', 'text'],
+    ['setHasPart', ['text', ['name' => 'one']], ['text', ['name' => 'one', '@type' => 'Dataset']]],
+    ['setIsPartOf', ['name' => 'one'], ['name' => 'one', '@type' => 'Dataset']],
+    ['setIsPartOf', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setIsPartOf', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'Dataset'], ['name' => 'two', '@type' => 'Dataset']]],
+    ['setIsPartOf', 'text', 'text'],
+    ['setIsPartOf', ['text', ['name' => 'one']], ['text', ['name' => 'one', '@type' => 'Dataset']]],
+    ['setIdentifier', ['name' => 'one'], ['name' => 'one', '@type' => 'PropertyValue']],
+    ['setIdentifier', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setIdentifier', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'PropertyValue'], ['name' => 'two', '@type' => 'PropertyValue']]],
+    ['setIdentifier', 'text', 'text'],
+    ['setIdentifier', ['text', ['name' => 'one']], ['text', ['name' => 'one', '@type' => 'PropertyValue']]],
+    ['setIsAccessibleForFree', true, true],
+    ['setIsAccessibleForFree', false, false],
+    ['setMeasurementTechnique', 'one', 'one'],
+    ['setMeasurementTechnique', ['one', 'two'], ['one', 'two']],
+    ['setSameAs', 'one', 'one'],
+    ['setSameAs', ['one', 'two'], ['one', 'two']],
+    ['setVariableMeasured', ['name' => 'one'], ['name' => 'one', '@type' => 'PropertyValue']],
+    ['setVariableMeasured', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setVariableMeasured', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'PropertyValue'], ['name' => 'two', '@type' => 'PropertyValue']]],
+    ['setVariableMeasured', 'text', 'text'],
+    ['setVariableMeasured', ['text', ['name' => 'one']], ['text', ['name' => 'one', '@type' => 'PropertyValue']]],
+    ['setVersion', '1.2', '1.2'],
+    ['setVersion', 2, 2],
+    ['setIncludedInDataCatalog', ['name' => 'one'], ['name' => 'one', '@type' => 'DataCatalog']],
+    ['setIncludedInDataCatalog', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setIncludedInDataCatalog', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'DataCatalog'], ['name' => 'two', '@type' => 'DataCatalog']]],
 ]);
 
 echo "JSON-LD property setter tests passed.\n";

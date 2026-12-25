@@ -97,6 +97,76 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('temporalCoverage', $temporalCoverage);
     }
 
+    /** @param string|array<int, string> $alternateName */
+    public function setAlternateName(string|array $alternateName): static
+    {
+        return $this->set('alternateName', $alternateName);
+    }
+
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $citation */
+    public function setCitation(string|array|JsonLdBuilderInterface $citation): static
+    {
+        return $this->set('citation', $this->typeNodesAndKeepText($citation, 'CreativeWork'));
+    }
+
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $funder */
+    public function setFunder(string|array|JsonLdBuilderInterface $funder): static
+    {
+        return $this->set('funder', $this->normalizeTypedValues($funder, 'Organization'));
+    }
+
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasPart */
+    public function setHasPart(string|array|JsonLdBuilderInterface $hasPart): static
+    {
+        return $this->set('hasPart', $this->typeNodesAndKeepText($hasPart, 'Dataset'));
+    }
+
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $isPartOf */
+    public function setIsPartOf(string|array|JsonLdBuilderInterface $isPartOf): static
+    {
+        return $this->set('isPartOf', $this->typeNodesAndKeepText($isPartOf, 'Dataset'));
+    }
+
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $identifier */
+    public function setIdentifier(string|array|JsonLdBuilderInterface $identifier): static
+    {
+        return $this->set('identifier', $this->typeNodesAndKeepText($identifier, 'PropertyValue'));
+    }
+
+    public function setIsAccessibleForFree(bool $isAccessibleForFree): static
+    {
+        return $this->set('isAccessibleForFree', $isAccessibleForFree);
+    }
+
+    /** @param string|array<int, string> $measurementTechnique */
+    public function setMeasurementTechnique(string|array $measurementTechnique): static
+    {
+        return $this->set('measurementTechnique', $measurementTechnique);
+    }
+
+    /** @param string|array<int, string> $sameAs */
+    public function setSameAs(string|array $sameAs): static
+    {
+        return $this->set('sameAs', $sameAs);
+    }
+
+    /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $variableMeasured */
+    public function setVariableMeasured(string|array|JsonLdBuilderInterface $variableMeasured): static
+    {
+        return $this->set('variableMeasured', $this->typeNodesAndKeepText($variableMeasured, 'PropertyValue'));
+    }
+
+    public function setVersion(int|float|string $version): static
+    {
+        return $this->set('version', $version);
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $includedInDataCatalog */
+    public function setIncludedInDataCatalog(array|JsonLdBuilderInterface $includedInDataCatalog): static
+    {
+        return $this->set('includedInDataCatalog', $this->normalizeTypedValues($includedInDataCatalog, 'DataCatalog'));
+    }
+
     /**
      * @param array<string, mixed>|JsonLdBuilderInterface $distribution
      * @return array<string, mixed>|JsonLdBuilderInterface
