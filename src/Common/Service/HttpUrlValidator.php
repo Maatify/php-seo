@@ -20,17 +20,18 @@ final class HttpUrlValidator
             return false;
         }
 
-        // Non-ASCII characters that RFC 3987 allows; malformed UTF-8 never matches.
+        // Based on the RFC 3987 character ranges; malformed UTF-8 and C1 controls never match.
         if (preg_match('/\A[\x00-\x7F\x{A0}-\x{D7FF}\x{F900}-\x{FDCF}\x{FDF0}-\x{FFEF}\x{10000}-\x{10FFFF}]*\z/u', $url) !== 1) {
             return false;
         }
 
-        // The host cannot hold spaces or invisible characters, except the joiners some scripts need.
-        if (preg_match('/(?![\x{200C}\x{200D}])[\p{Z}\p{C}]/u', $matches[1]) === 1) {
+        // The host cannot hold spaces, invisible characters (except the joiners some scripts need), or fullwidth delimiters.
+        if (preg_match('/(?![\x{200C}\x{200D}])[\p{Z}\p{C}\x{FF03}\x{FF05}\x{FF0F}\x{FF1A}\x{FF1F}\x{FF20}]/u', $matches[1]) === 1) {
             return false;
         }
 
         // FILTER_VALIDATE_URL knows only ASCII and rejects underscores, so check the same shape without them.
-        return filter_var(preg_replace('/[^\x00-\x7F]|_/u', 'a', $url), FILTER_VALIDATE_URL) !== false;
+        // "x" is not a hex digit, so it cannot turn a malformed IPv6 host into a valid one.
+        return filter_var(preg_replace('/[^\x00-\x7F]|_/u', 'x', $url), FILTER_VALIDATE_URL) !== false;
     }
 }

@@ -78,6 +78,9 @@ $rejected = [
     "https://exam\u{a0}ple.com/",
     "https://exam\u{ad}ple.com/",
     'https://example.com:99999/',
+    'https://[::_1]/',
+    "https://[\u{e9}::1]/",
+    "https://example.com\u{ff0f}page",
 ];
 foreach ([...$htmlAndRobots, ...$sitemap] as $name => $surface) {
     foreach ($accepted as $url) {
@@ -101,9 +104,18 @@ foreach ($htmlAndRobots as $name => $surface) {
 }
 unicodeUrlAssertSame('canonical accepts a Unicode host', true, $isCanonicalValid($unicodeHost));
 foreach ($sitemap as $name => $surface) {
-    unicodeUrlAssertSame($name . ' asks for a Punycode host', SeoErrorCode::INVALID_VALUE, unicodeUrlErrorCode($surface, $unicodeHost));
+    unicodeUrlAssertSame($name . ' asks for a Punycode host', SeoErrorCode::INVALID_URL, unicodeUrlErrorCode($surface, $unicodeHost));
     unicodeUrlAssertSame($name . ' accepts a Punycode host', null, unicodeUrlErrorCode($surface, 'https://xn--mgbh0fb.com/'));
 }
+
+$message = null;
+try {
+    new SitemapUrlDTO($unicodeHost);
+} catch (SeoInvalidArgumentException $exception) {
+    $message = $exception->getMessage();
+}
+unicodeUrlAssertSame('the message explains the Punycode form', 'URL [https://مثال.com/] is invalid: a non-ASCII host must be given in its Punycode (xn--) form.', $message);
+unicodeUrlAssertSame('only the host needs Punycode', 1, substr_count((new SitemapXmlStringRenderer())->renderUrlset([new SitemapUrlDTO('https://é@example.com/')]), 'https://%C3%A9@example.com/'));
 
 // Sitemaps carry percent-encoded URLs; existing encoding and ASCII characters stay as given.
 $url = 'https://example.com/منتج?q=%20[a]&b=é';

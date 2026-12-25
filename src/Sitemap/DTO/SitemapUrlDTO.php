@@ -40,7 +40,7 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
         if (trim($this->loc) === '') {
             throw SeoInvalidArgumentException::emptyField('loc');
         }
-        SitemapUrlMapper::toSitemapUrl($this->loc, 'loc');
+        SitemapUrlMapper::toSitemapUrl($this->loc);
         if ($this->lastmod !== null && !self::isValidLastmod($this->lastmod)) {
             throw SeoInvalidArgumentException::emptyField('lastmod');
         }

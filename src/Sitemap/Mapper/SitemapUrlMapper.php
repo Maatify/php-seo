@@ -15,14 +15,14 @@ final class SitemapUrlMapper
      *
      * @throws SeoInvalidArgumentException when the URL is invalid or its host is not ASCII
      */
-    public static function toSitemapUrl(string $url, string $field): string
+    public static function toSitemapUrl(string $url): string
     {
         if (!HttpUrlValidator::isValid($url)) {
             throw SeoInvalidArgumentException::invalidUrl($url);
         }
 
-        if (preg_match('#\A[^:]+://[^/?\#]*[^\x00-\x7F/?\#]#', $url) === 1) {
-            throw SeoInvalidArgumentException::invalidValue($field, 'a non-ASCII host must be given in its Punycode (xn--) form.');
+        if (preg_match('#\A[^:]+://(?:[^/?\#@]*@)?+[^/?\#]*[^\x00-\x7F/?\#]#', $url) === 1) {
+            throw SeoInvalidArgumentException::invalidUrl($url, 'a non-ASCII host must be given in its Punycode (xn--) form.');
         }
 
         return (string) preg_replace_callback(

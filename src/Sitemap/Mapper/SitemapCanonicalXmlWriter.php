@@ -160,7 +160,7 @@ final class SitemapCanonicalXmlWriter
         }
 
         $normalizedLoc = trim((string) $loc);
-        $normalizedLoc = SitemapUrlMapper::toSitemapUrl($normalizedLoc, 'loc');
+        $normalizedLoc = SitemapUrlMapper::toSitemapUrl($normalizedLoc);
 
         return [
             'loc' => $normalizedLoc,
@@ -182,7 +182,7 @@ final class SitemapCanonicalXmlWriter
     private function normalizeIndexValues(string $loc, ?string $lastmod): array
     {
         return [
-            'loc' => SitemapUrlMapper::toSitemapUrl(trim($loc), 'loc'),
+            'loc' => SitemapUrlMapper::toSitemapUrl(trim($loc)),
             'lastmod' => $lastmod === null ? null : trim($lastmod),
         ];
     }
@@ -219,7 +219,7 @@ final class SitemapCanonicalXmlWriter
     {
         if ($url instanceof SitemapUrlDTO) {
             return [
-                'loc' => SitemapUrlMapper::toSitemapUrl(trim($url->loc), 'loc'),
+                'loc' => SitemapUrlMapper::toSitemapUrl(trim($url->loc)),
                 'lastmod' => $this->nullableNonEmptyString($url->lastmod),
                 'changefreq' => $this->nullableNonEmptyString($url->changefreq),
                 'priority' => $url->priority,
@@ -240,7 +240,7 @@ final class SitemapCanonicalXmlWriter
         }
 
         $normalizedLoc = trim((string) $loc);
-        $normalizedLoc = SitemapUrlMapper::toSitemapUrl($normalizedLoc, 'loc');
+        $normalizedLoc = SitemapUrlMapper::toSitemapUrl($normalizedLoc);
 
         $lastmod = $this->nullableArrayString($url, 'lastmod');
         if ($lastmod !== null && !SitemapUrlDTO::isValidLastmod($lastmod)) {
@@ -535,7 +535,7 @@ final class SitemapCanonicalXmlWriter
         if (!HreflangTagNormalizer::isStrictDomainCompatible($hreflang)) {
             throw SeoInvalidArgumentException::emptyField('hreflang');
         }
-        $url = SitemapUrlMapper::toSitemapUrl($url, 'url');
+        $url = SitemapUrlMapper::toSitemapUrl($url);
 
         return [
             'hreflang' => HreflangTagNormalizer::normalize($hreflang),
@@ -557,11 +557,11 @@ final class SitemapCanonicalXmlWriter
         if ($loc === '') {
             throw SeoInvalidArgumentException::emptyField('loc');
         }
-        $loc = SitemapUrlMapper::toSitemapUrl($loc, 'loc');
+        $loc = SitemapUrlMapper::toSitemapUrl($loc);
 
         $license = $this->nullableNonEmptyString($license);
         if ($license !== null) {
-            $license = SitemapUrlMapper::toSitemapUrl($license, 'license');
+            $license = SitemapUrlMapper::toSitemapUrl($license);
         }
 
         return [
@@ -589,7 +589,7 @@ final class SitemapCanonicalXmlWriter
         if ($thumbnailLoc === '') {
             throw SeoInvalidArgumentException::emptyField('thumbnailLoc');
         }
-        $thumbnailLoc = SitemapUrlMapper::toSitemapUrl($thumbnailLoc, 'thumbnailLoc');
+        $thumbnailLoc = SitemapUrlMapper::toSitemapUrl($thumbnailLoc);
 
         $title = trim($title);
         if ($title === '') {
@@ -603,12 +603,12 @@ final class SitemapCanonicalXmlWriter
 
         $contentLoc = $this->nullableNonEmptyString($contentLoc);
         if ($contentLoc !== null) {
-            $contentLoc = SitemapUrlMapper::toSitemapUrl($contentLoc, 'contentLoc');
+            $contentLoc = SitemapUrlMapper::toSitemapUrl($contentLoc);
         }
 
         $playerLoc = $this->nullableNonEmptyString($playerLoc);
         if ($playerLoc !== null) {
-            $playerLoc = SitemapUrlMapper::toSitemapUrl($playerLoc, 'playerLoc');
+            $playerLoc = SitemapUrlMapper::toSitemapUrl($playerLoc);
         }
 
         if ($contentLoc === null && $playerLoc === null) {

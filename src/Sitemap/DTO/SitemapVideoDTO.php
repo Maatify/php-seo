@@ -30,7 +30,7 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
         if ($normalizedThumbnailLoc === '') {
             throw SeoInvalidArgumentException::emptyField('thumbnailLoc');
         }
-        SitemapUrlMapper::toSitemapUrl($normalizedThumbnailLoc, 'thumbnailLoc');
+        SitemapUrlMapper::toSitemapUrl($normalizedThumbnailLoc);
 
         $normalizedTitle = trim($title);
         if ($normalizedTitle === '') {
@@ -44,12 +44,12 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
 
         $normalizedContentLoc = self::nullableNonEmptyString($contentLoc);
         if ($normalizedContentLoc !== null) {
-            SitemapUrlMapper::toSitemapUrl($normalizedContentLoc, 'contentLoc');
+            SitemapUrlMapper::toSitemapUrl($normalizedContentLoc);
         }
 
         $normalizedPlayerLoc = self::nullableNonEmptyString($playerLoc);
         if ($normalizedPlayerLoc !== null) {
-            SitemapUrlMapper::toSitemapUrl($normalizedPlayerLoc, 'playerLoc');
+            SitemapUrlMapper::toSitemapUrl($normalizedPlayerLoc);
         }
 
         if ($normalizedContentLoc === null && $normalizedPlayerLoc === null) {
