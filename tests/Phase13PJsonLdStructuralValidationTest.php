@@ -128,6 +128,28 @@ $idReferenceWithoutType = SeoMetaValidator::validate(validMeta13P([
 assertFalseValue13P('@id node reference without type is invalid', $idReferenceWithoutType->isValid);
 assertIssue13P('@id node reference requires type', $idReferenceWithoutType, 'json_ld_missing_type', 'jsonLd.@type');
 
+
+assertNoStructuralIssues13P('nested references and value objects need no type', SeoMetaValidator::validate(validMeta13P([
+    '@context' => 'https://schema.org',
+    '@type' => 'Product',
+    'name' => ['@value' => 'Coat', '@language' => 'en'],
+    'description' => [['@value' => 'Warm', '@language' => 'en'], ['@value' => 'دافئ', '@language' => 'ar', '@direction' => 'rtl']],
+    'isVariantOf' => ['@id' => '#coat_parent'],
+    'offers' => [
+        '@type' => 'Offer',
+        'price' => ['@value' => '39.99', '@type' => 'http://www.w3.org/2001/XMLSchema#decimal'],
+        'hasMerchantReturnPolicy' => ['@id' => '#return_policy'],
+        'shippingDetails' => [['@id' => '#shipping_a'], ['@id' => '#shipping_b']],
+    ],
+])));
+foreach ([['@id' => ''], ['@id' => 42], ['@id' => '#x', 'name' => 'Not a pure reference'], ['@value' => 'x', 'name' => 'Not a value object']] as $index => $value) {
+    assertIssue13P('nested object ' . $index . ' still requires type', SeoMetaValidator::validate(validMeta13P([
+        '@type' => 'Product',
+        'isRelatedTo' => $value,
+    ])), 'json_ld_missing_type', 'jsonLd.isRelatedTo.@type');
+}
+assertIssue13P('reference in a top-level list still requires type', SeoMetaValidator::validate(validMeta13P([['@id' => '#x']])), 'json_ld_missing_type', 'jsonLd.0.@type');
+
 $nestedList = SeoMetaValidator::validate(validMeta13P([
     '@type' => 'Product',
     'offers' => [
@@ -206,6 +228,17 @@ $graphNestedMissingType = SeoMetaValidator::validate(validMeta13P([
 ]));
 assertFalseValue13P('graph nested node without type is invalid', $graphNestedMissingType->isValid);
 assertIssue13P('graph nested node keeps deterministic field path', $graphNestedMissingType, 'json_ld_missing_type', 'jsonLd.@graph.0.offers.seller.@type');
+
+assertNoStructuralIssues13P('graph document inside a list', SeoMetaValidator::validate(validMeta13P([
+    ['@context' => 'https://schema.org', '@graph' => [['@type' => 'Product', 'name' => 'Listed graph']]],
+])));
+assertNoStructuralIssues13P('graph with one node object', SeoMetaValidator::validate(validMeta13P([
+    '@context' => 'https://schema.org',
+    '@graph' => ['@type' => 'Product', 'name' => 'Single node'],
+])));
+assertIssue13P('graph inside a list keeps its field path', SeoMetaValidator::validate(validMeta13P([
+    ['@context' => 'https://schema.org', '@graph' => [['name' => 'Missing type']]],
+])), 'json_ld_missing_type', 'jsonLd.0.@graph.0.@type');
 
 $emptyGraph = SeoMetaValidator::validate(validMeta13P([
     '@context' => 'https://schema.org',

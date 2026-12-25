@@ -232,7 +232,8 @@ final class JsonLdSemanticValidator
                 return;
             }
 
-            if (!self::hasValidType($value)) {
+            // The @type of a value object is a literal datatype, not an entity type.
+            if (array_key_exists('@value', $value) || !self::hasValidType($value)) {
                 return;
             }
 

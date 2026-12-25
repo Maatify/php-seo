@@ -279,7 +279,7 @@ final class SeoMetaValidator
                 continue;
             }
 
-            self::validateJsonLdNode($issues, $schema, 'jsonLd.' . $key);
+            self::validateJsonLdNestedValue($issues, $schema, 'jsonLd.' . $key, false);
         }
     }
 
@@ -290,6 +290,12 @@ final class SeoMetaValidator
     private static function validateJsonLdGraph(array &$issues, array $document, string $field): void
     {
         $graph = $document['@graph'] ?? null;
+        // JSON-LD 1.1 allows one node object as well as an array of them.
+        if (is_array($graph) && array_key_exists('@type', $graph)) {
+            self::validateJsonLdNode($issues, $graph, $field . '.@graph');
+            return;
+        }
+
         if (!is_array($graph) || $graph === [] || !array_is_list($graph)) {
             $issues[] = self::issue('json_ld_invalid_node', 'error', 'JSON-LD @graph should be a non-empty numeric list of associative nodes.', $field . '.@graph');
             return;
@@ -335,7 +341,7 @@ final class SeoMetaValidator
     /**
      * @param list<SeoValidationIssueDTO> $issues
      */
-    private static function validateJsonLdNestedValue(array &$issues, mixed $value, string $field): void
+    private static function validateJsonLdNestedValue(array &$issues, mixed $value, string $field, bool $allowReference = true): void
     {
         if (!is_array($value) || $value === []) {
             return;
@@ -356,7 +362,26 @@ final class SeoMetaValidator
             return;
         }
 
+        if ($allowReference && self::isJsonLdReferenceOrValue($value)) {
+            return;
+        }
+
         self::validateJsonLdNode($issues, $value, $field);
+    }
+
+    /**
+     * A node reference holds only @id, and a value object holds @value; neither needs an entity @type.
+     *
+     * @param array<array-key, mixed> $value
+     */
+    private static function isJsonLdReferenceOrValue(array $value): bool
+    {
+        if (array_keys($value) === ['@id']) {
+            return is_string($value['@id']) && trim($value['@id']) !== '';
+        }
+
+        return array_key_exists('@value', $value)
+            && array_diff(array_keys($value), ['@value', '@type', '@language', '@direction', '@index', '@context']) === [];
     }
 
     private static function isValidJsonLdType(mixed $type): bool
