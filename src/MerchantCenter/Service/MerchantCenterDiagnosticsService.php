@@ -24,6 +24,7 @@ final readonly class MerchantCenterDiagnosticsService
     public function getProductDiagnostics(
         MerchantCenterProductRequestDTO $request,
     ): MerchantCenterProductStatusResultDTO {
+        $request = $this->trimmedProductRequest($request);
         $this->validateProductRequest($request);
 
         $response = $this->transport->getProduct($request);
@@ -35,6 +36,7 @@ final readonly class MerchantCenterDiagnosticsService
     public function listAggregateProductDiagnostics(
         MerchantCenterAggregateRequestDTO $request,
     ): MerchantCenterAggregateStatusListResultDTO {
+        $request = $this->trimmedAggregateRequest($request);
         $this->validateAggregateRequest($request);
 
         $response = $this->transport->listAggregateProductStatuses($request);
@@ -43,9 +45,30 @@ final readonly class MerchantCenterDiagnosticsService
         return $this->responseMapper->mapAggregateStatusListResponse($response->decodedBody);
     }
 
+    /** The transport gets the values that were validated. An unchanged request is passed as is. */
+    private function trimmedProductRequest(MerchantCenterProductRequestDTO $request): MerchantCenterProductRequestDTO
+    {
+        $name = trim($request->name);
+
+        return $name === $request->name ? $request : new MerchantCenterProductRequestDTO($name);
+    }
+
+    /** The transport gets the values that were validated. An unchanged request is passed as is. */
+    private function trimmedAggregateRequest(MerchantCenterAggregateRequestDTO $request): MerchantCenterAggregateRequestDTO
+    {
+        $trimmed = new MerchantCenterAggregateRequestDTO(
+            parent: trim($request->parent),
+            pageSize: $request->pageSize,
+            pageToken: $request->pageToken === null ? null : trim($request->pageToken),
+            filter: $request->filter === null ? null : trim($request->filter),
+        );
+
+        return get_object_vars($trimmed) === get_object_vars($request) ? $request : $trimmed;
+    }
+
     private function validateProductRequest(MerchantCenterProductRequestDTO $request): void
     {
-        if (trim($request->name) === '') {
+        if ($request->name === '') {
             throw MerchantCenterInvalidRequestException::forField(
                 'name',
                 'a product resource name is required',
@@ -55,7 +78,7 @@ final readonly class MerchantCenterDiagnosticsService
 
     private function validateAggregateRequest(MerchantCenterAggregateRequestDTO $request): void
     {
-        if (trim($request->parent) === '') {
+        if ($request->parent === '') {
             throw MerchantCenterInvalidRequestException::forField(
                 'parent',
                 'an account resource name is required',
@@ -69,14 +92,14 @@ final readonly class MerchantCenterDiagnosticsService
             );
         }
 
-        if ($request->pageToken !== null && trim($request->pageToken) === '') {
+        if ($request->pageToken === '') {
             throw MerchantCenterInvalidRequestException::forField(
                 'pageToken',
                 'must be non-empty when provided',
             );
         }
 
-        if ($request->filter !== null && trim($request->filter) === '') {
+        if ($request->filter === '') {
             throw MerchantCenterInvalidRequestException::forField(
                 'filter',
                 'must be non-empty when provided',

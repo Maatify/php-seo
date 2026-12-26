@@ -408,6 +408,21 @@ assertSameValue23('next-page-token', $aggregateResult->nextPageToken, 'next page
 assertSameValue23(1, $aggregateTransport->aggregateCalls, 'aggregate transport called exactly once');
 assertSameValue23($aggregateRequest, $aggregateTransport->receivedAggregateRequest, 'aggregate request forwarded unchanged');
 
+[$paddedTransport, $paddedService] = phase23ProductService([]);
+try {
+    $paddedService->getProductDiagnostics(new MerchantCenterProductRequestDTO(" accounts/1/products/2\n"));
+} catch (MerchantCenterMalformedResponseException) {
+    // The empty body does not matter here.
+}
+assertSameValue23('accounts/1/products/2', $paddedTransport->receivedProductRequest?->name, 'product name is sent trimmed');
+
+$paddedService->listAggregateProductDiagnostics(new MerchantCenterAggregateRequestDTO(' accounts/1 ', 5, "\ttoken ", ' country = "EG" '));
+assertSameValue23(
+    ['accounts/1', 5, 'token', 'country = "EG"'],
+    array_values(get_object_vars($paddedTransport->receivedAggregateRequest ?? new stdClass())),
+    'aggregate request is sent trimmed',
+);
+
 $providerCoercedPageSizeRequest = new MerchantCenterAggregateRequestDTO(
     parent: 'accounts/123',
     pageSize: 251,
