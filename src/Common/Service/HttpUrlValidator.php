@@ -26,6 +26,11 @@ final class HttpUrlValidator
             return false;
         }
 
+        // RFC 3986 section 3.2.3 allows only digits in the port, and also an empty port. The range is checked below.
+        if (preg_match('/\A(?:\[[^]]*]|[^:]*)(?::[0-9]*)?\z/', $matches[1]) !== 1) {
+            return false;
+        }
+
         // Based on the RFC 3987 character ranges; malformed UTF-8 and C1 controls never match.
         if (preg_match('/\A[\x00-\x7F\x{A0}-\x{D7FF}\x{F900}-\x{FDCF}\x{FDF0}-\x{FFEF}\x{10000}-\x{10FFFF}]*\z/u', $url) !== 1) {
             return false;

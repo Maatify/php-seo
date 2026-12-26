@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoErrorCode;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Hreflang\DTO\HreflangLinkDTO;
@@ -52,6 +53,17 @@ $sitemap = [
     'raw sitemap loc' => static fn(string $url) => (new SitemapXmlStringRenderer())->renderUrlset([['loc' => $url]]),
     'raw sitemap index loc' => static fn(string $url) => (new SitemapIndexXmlStringRenderer())->renderIndex([['loc' => $url]]),
 ];
+foreach (['8x', '0_1', '0مور', '+8', '-1', '99999'] as $port) {
+    foreach (["https://example.com:{$port}/a", "https://[::1]:{$port}/a", "https://user:pass@example.com:{$port}/a"] as $url) {
+        unicodeUrlAssertSame("port {$port} is not a port in {$url}", false, HttpUrlValidator::isValid($url));
+    }
+}
+foreach (['', ':', ':0', ':80', ':65535'] as $port) {
+    foreach (["https://example.com{$port}/a", "https://[::1]{$port}/a", "https://user:pass@example.com{$port}/a:b", "https://مثال.example{$port}?a:b"] as $url) {
+        unicodeUrlAssertSame("{$url} is valid", true, HttpUrlValidator::isValid($url));
+    }
+}
+
 $isCanonicalValid = static fn(string $url): bool => SeoMetaValidator::validate([
     'title' => 'A valid page title',
     'description' => 'A description that is long enough to stay above the default lower limit.',
