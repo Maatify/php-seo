@@ -371,7 +371,7 @@ Host frameworks (like Laravel or Slim middleware) can hook the payload to valida
 While the SEO library provides a `SeoBindings.php` file mapping interfaces to factories, it **does not require** a specific DI container like PHP-DI or Laravel's container.
 
 - **Host App Registration:** Your host application can take the definitions in `SeoBindings.php` and register them into its own DI container.
-- **Missing Entries:** A definition throws `SeoConfigurationException` (classification `500`, not safe to show to users) when a dependency is missing or has the wrong type.
+- **Missing Entries:** A definition throws `SeoConfigurationException` (classification `500`, not safe to show to users) when a dependency is missing or has the wrong type, or when the PDO connection does not use `PDO::ERRMODE_EXCEPTION`.
 - **Plain PHP Constructors:** Every class in the library can be instantiated via plain PHP `new` using standard constructor injection.
 - Do not introduce framework-specific container interfaces (like `Illuminate\Contracts\Container\Container`) into the SEO library code.
 
@@ -379,7 +379,7 @@ While the SEO library provides a `SeoBindings.php` file mapping interfaces to fa
 
 ## 11. Persistence Integration Guidance
 
-The Host creates and configures PDO from its own configuration, then injects that object into the package repository. The connection must use `PDO::ERRMODE_EXCEPTION`, the default since PHP 8.0; with another mode the repository constructor throws `SeoConfigurationException`, because a failed statement would otherwise look like a success. The package does not read `.env`, create the Host database connection, own Host configuration, or install/migrate its schema.
+The Host creates and configures PDO from its own configuration, then injects that object into the package repository. The connection must use `PDO::ERRMODE_EXCEPTION`, the default since PHP 8.0; with another mode the repository constructor throws `SeoConfigurationException`, because a failed statement would otherwise look like a success. The constructor checks the mode once, so do not change it while the repository is in use. The package does not read `.env`, create the Host database connection, own Host configuration, or install/migrate its schema.
 
 The Host owns entity URLs and slug generation, normalization, uniqueness, current values, history, and old-slug lookup. SEO does not require a Slug library or persist slug lifecycle data. It accepts a Host-provided slug only as an optional input to its SEO-owned `HostUrlGeneratorInterface`; if the Host uses a separate Slug library, the Host or an adapter connects it to SEO.
 
