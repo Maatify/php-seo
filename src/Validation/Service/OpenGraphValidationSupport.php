@@ -138,7 +138,7 @@ final class OpenGraphValidationSupport
     }
 
     /**
-     * Any Open Graph field means that the page provides Open Graph data.
+     * A nested Open Graph value or one of these flat fields starts the checks.
      *
      * @internal
      * @param array<string, mixed>|object $meta
