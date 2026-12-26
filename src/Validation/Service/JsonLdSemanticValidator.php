@@ -44,24 +44,33 @@ final class JsonLdSemanticValidator
     public static function validate(array $node, string $field, array &$issues): void
     {
         $types = self::normalizedTypes($node['@type'] ?? null);
+        $nodeIssues = [];
 
         // A ProductGroup is also a Product, and an AggregateOffer is also an Offer.
         // The parent check runs once, and the subtype check covers only the properties that the subtype adds.
         if (array_intersect(['Product', 'ProductGroup'], $types) !== []) {
-            self::validateProduct($node, $field, $issues);
+            self::validateProduct($node, $field, $nodeIssues);
         }
 
         if (array_intersect(['Offer', 'AggregateOffer'], $types) !== []) {
-            self::validateOffer($node, $field, $issues);
+            self::validateOffer($node, $field, $nodeIssues);
         }
 
         if (in_array('AggregateOffer', $types, true)) {
-            self::validateAggregateOffer($node, $field, $issues);
+            self::validateAggregateOffer($node, $field, $nodeIssues);
         }
 
         if (in_array('ProductGroup', $types, true)) {
-            self::validateProductGroup($node, $field, $issues);
+            self::validateProductGroup($node, $field, $nodeIssues);
         }
+
+        // Two types may declare the same property, so each may find the same problem.
+        $uniqueIssues = [];
+        foreach ($nodeIssues as $issue) {
+            $uniqueIssues[$issue->code . ' ' . $issue->field . ' ' . $issue->message] = $issue;
+        }
+
+        array_push($issues, ...array_values($uniqueIssues));
     }
 
     /**

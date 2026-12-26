@@ -351,7 +351,7 @@ foreach ([
 ] as [$type, $property]) {
     assertIssue13P($type . ' inherits ' . $property, SeoMetaValidator::validate(validMeta13P(['@type' => $type, $property => ['@type' => 'Review']])), 'json_ld_invalid_relationship', 'jsonLd.' . $property);
 }
-foreach ([['Product', 'ProductGroup', 'brand'], ['Offer', 'AggregateOffer', 'priceCurrency'], ['Product', 'https://schema.org/Product', 'brand']] as [$first, $second, $property]) {
+foreach ([['Product', 'ProductGroup', 'brand'], ['Offer', 'AggregateOffer', 'priceCurrency'], ['Product', 'https://schema.org/Product', 'brand'], ['Product', 'Offer', 'url'], ['ProductGroup', 'AggregateOffer', 'offers']] as [$first, $second, $property]) {
     $result = SeoMetaValidator::validate(validMeta13P(['@type' => [$first, $second], $property => 42]));
     assertSameValue13P($first . ' with ' . $second . ' reports a problem once', 1, count(array_filter($result->issues, static fn($issue): bool => $issue->code === 'json_ld_invalid_property')));
 }
