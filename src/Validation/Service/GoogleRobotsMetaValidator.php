@@ -118,7 +118,7 @@ final class GoogleRobotsMetaValidator
         return HttpUrlValidator::isValid($canonicalUrl)
             && HttpUrlValidator::isValid($pageUrl)
             && $canonicalUrl !== $pageUrl
-            && strcasecmp((string) parse_url($canonicalUrl, PHP_URL_HOST), (string) parse_url($pageUrl, PHP_URL_HOST)) === 0;
+            && strcasecmp(HttpUrlValidator::host($canonicalUrl), HttpUrlValidator::host($pageUrl)) === 0;
     }
 
     private static function diagnostic(string $code, string $severity, string $message): SeoCompanionDiagnosticDTO
