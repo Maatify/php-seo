@@ -11,6 +11,7 @@ use Maatify\Seo\JsonLd\Builder\ServiceJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\LocalBusinessJsonLdBuilder;
 use RuntimeException;
 
+require_once __DIR__ . '/../src/Common/Service/JsonDepth.php';
 require_once __DIR__ . '/../src/JsonLd/Builder/JsonLdBuilderInterface.php';
 require_once __DIR__ . '/../src/JsonLd/Builder/JsonLdBuilderTrait.php';
 require_once __DIR__ . '/../src/JsonLd/Builder/AbstractJsonLdBuilder.php';

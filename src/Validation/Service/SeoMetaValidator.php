@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Validation\Service;
 
 use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Common\Service\JsonDepth;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoValidationContextDTO;
@@ -13,9 +14,6 @@ use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
 
 final class SeoMetaValidator
 {
-    /** The default depth of json_encode(). */
-    private const JSON_MAX_DEPTH = 512;
-
     /**
      * @param array<string, mixed>|object $meta
      * @param array<string, mixed> $options
@@ -491,7 +489,7 @@ final class SeoMetaValidator
      */
     private static function readJsonLdSchema(array $schema): ?array
     {
-        if (self::isTooDeep($schema)) {
+        if (JsonDepth::isTooDeep($schema)) {
             return null;
         }
 
@@ -499,38 +497,7 @@ final class SeoMetaValidator
         $schema = self::jsonLdArray($schema, $read);
 
         // The objects are arrays now, so a second count includes their levels.
-        return $schema === null || ($read !== [] && self::isTooDeep($schema)) ? null : $schema;
-    }
-
-    /**
-     * Whether the array has more levels than json_encode() writes by default. An array that contains itself through a
-     * PHP reference has no end, so it is always too deep. PHP offers no reliable way to find such a reference.
-     *
-     * @param array<array-key, mixed> $value
-     */
-    private static function isTooDeep(array $value): bool
-    {
-        // One iterator for each open level. A recursive call for each level could reach the nesting limit of Xdebug.
-        $levels = [new \ArrayIterator($value)];
-        while ($levels !== []) {
-            $level = $levels[array_key_last($levels)];
-            if (!$level->valid()) {
-                array_pop($levels);
-                continue;
-            }
-
-            $item = $level->current();
-            $level->next();
-            if (is_array($item)) {
-                if (count($levels) === self::JSON_MAX_DEPTH) {
-                    return true;
-                }
-
-                $levels[] = new \ArrayIterator($item);
-            }
-        }
-
-        return false;
+        return $schema === null || ($read !== [] && JsonDepth::isTooDeep($schema)) ? null : $schema;
     }
 
     /**
@@ -559,7 +526,7 @@ final class SeoMetaValidator
 
                     // Keeping the object stops PHP from giving its id to another object.
                     $read[$id] = [$item, null];
-                    $read[$id] = [$item, self::isTooDeep($properties) ? null : self::jsonLdArray($properties, $read)];
+                    $read[$id] = [$item, JsonDepth::isTooDeep($properties) ? null : self::jsonLdArray($properties, $read)];
                 }
 
                 $content = $read[$id][1];
@@ -579,7 +546,7 @@ final class SeoMetaValidator
 
     private static function unwritableJsonLdIssue(string $field): SeoValidationIssueDTO
     {
-        return self::issue('json_ld_invalid_node', 'error', 'A JSON-LD schema should not have a PHP object or array that contains itself, or more than ' . self::JSON_MAX_DEPTH . ' levels, because json_encode() cannot write it.', $field);
+        return self::issue('json_ld_invalid_node', 'error', 'A JSON-LD schema should not have a PHP object or array that contains itself, or more than ' . JsonDepth::MAX_LEVELS . ' levels, because json_encode() cannot write it.', $field);
     }
 
     /**

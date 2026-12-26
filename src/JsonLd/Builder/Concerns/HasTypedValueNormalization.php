@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder\Concerns;
 
+use Maatify\Seo\Common\Service\JsonDepth;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 trait HasTypedValueNormalization
 {
@@ -150,6 +152,10 @@ trait HasTypedValueNormalization
      */
     protected function mapContainer(array $container, callable $change): array
     {
+        if (JsonDepth::isTooDeep($container)) {
+            throw JsonLdBuildException::schemaContainsItself();
+        }
+
         $keyword = array_key_exists('@list', $container) ? '@list' : '@set';
         $content = $container[$keyword];
         if (is_array($content)) {
