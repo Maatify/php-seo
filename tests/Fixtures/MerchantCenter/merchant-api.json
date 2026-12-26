@@ -1,0 +1,107 @@
+{
+  "provenance": {
+    "provider": "Google Merchant Center",
+    "capability": "Merchant API v1, accounts.products.get and accounts.aggregateProductStatuses.list",
+    "source_kind": "REAL_PROVIDER_CAPTURE",
+    "environment": "Merchant Center test account, scope content (Google documents no read-only scope)",
+    "capture_date": "2026-12-27",
+    "verified_revision": "1ece81eed760e46f1010ad8ff691cae212fa6c82",
+    "outcome": "MATCH",
+    "contains_real_secrets": false,
+    "sanitization": [
+      "Account, data source and offer IDs, the encoded product name, the title, the description and the product link are placeholders.",
+      "Dates are normalized and keep the format with microseconds.",
+      "Field names, structure, value types, missing fields, enum values, issue messages and Google help links follow the responses."
+    ],
+    "limitations": [
+      "The requests were sent from Google APIs Explorer, so they do not prove a Host transport.",
+      "The responses were read from the screen of APIs Explorer and written here by hand. The end of base64EncodedName was not visible; the placeholder is computed from the placeholder product ID.",
+      "The product was a placeholder without an image in a test account, so the cases do not prove the statuses or issues of a live account.",
+      "The aggregate list was empty, so no aggregate status, counter or page token was observed.",
+      "The cases do not prove that Google always sends a field."
+    ]
+  },
+  "cases": {
+    "disapproved_product": {
+      "httpStatus": 200,
+      "request": {
+        "name": "accounts/123/products/en~-~sku-1"
+      },
+      "body": {
+        "name": "accounts/123/products/en~-~sku-1",
+        "offerId": "sku-1",
+        "contentLanguage": "en",
+        "feedLabel": "-",
+        "dataSource": "accounts/123/dataSources/456",
+        "productStatus": {
+          "destinationStatuses": [
+            {
+              "reportingContext": "FREE_LISTINGS",
+              "disapprovedCountries": [
+                "EG"
+              ]
+            }
+          ],
+          "itemLevelIssues": [
+            {
+              "code": "item_missing_required_attribute",
+              "severity": "DISAPPROVED",
+              "resolution": "merchant_action",
+              "attribute": "image link",
+              "reportingContext": "FREE_LISTINGS",
+              "description": "Missing product image",
+              "detail": "Your products are missing links to product images. Product images are a mandatory attribute for your products to be shown to customers on Google",
+              "documentation": "https://support.google.com/merchants/answer/12158124",
+              "applicableCountries": [
+                "EG"
+              ]
+            },
+            {
+              "code": "missing_provider_homepage",
+              "severity": "DISAPPROVED",
+              "resolution": "merchant_action",
+              "reportingContext": "FREE_LISTINGS",
+              "description": "Website not provided",
+              "detail": "Provide a website in your Merchant Center settings",
+              "documentation": "https://support.google.com/merchants/answer/11586344",
+              "applicableCountries": [
+                "EG"
+              ]
+            }
+          ],
+          "creationDate": "2026-12-20T00:00:00.123456Z",
+          "lastUpdateDate": "2026-12-20T00:00:00.123456Z",
+          "googleExpirationDate": "2027-01-19T00:00:00.123456Z"
+        },
+        "productAttributes": {
+          "identifierExists": false,
+          "title": "Example product",
+          "description": "Example description",
+          "link": "https://www.example.com/example-product",
+          "availability": "IN_STOCK",
+          "condition": "NEW",
+          "price": {
+            "amountMicros": "10000000",
+            "currencyCode": "USD"
+          },
+          "shipping": [
+            {
+              "country": "EG"
+            }
+          ],
+          "includedDestinations": [
+            "FREE_LISTINGS"
+          ]
+        },
+        "base64EncodedName": "accounts/123/products/ZW5-LX5za3UtMQ"
+      }
+    },
+    "empty_aggregate_list": {
+      "httpStatus": 200,
+      "request": {
+        "parent": "accounts/123"
+      },
+      "body": {}
+    }
+  }
+}
