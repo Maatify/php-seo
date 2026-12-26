@@ -250,12 +250,13 @@ the published time, modified time, and section from the article data.
 of the page, such as `fr_FR`.
 
 `addVideo()` and `addAudio()` accept several files. Pass a `SocialVideo` or
-`SocialAudio` instead of a URL to add the secure URL, the type, and the video size:
+`SocialAudio` instead of a URL to add the secure URL and the type, and
+for a video also the size and the alt text:
 
 ```php
 use Maatify\Seo\Social\ValueObject\SocialVideo;
 
-$og->addVideo(new SocialVideo('https://example.com/a.mp4', type: 'video/mp4', width: 1280, height: 720));
+$og->addVideo(new SocialVideo('https://example.com/a.mp4', type: 'video/mp4', width: 1280, height: 720, alt: 'A tailor cuts a blue shirt'));
 ```
 
 These are generated compatibility tags. In particular, the package does not

@@ -13,5 +13,6 @@ final readonly class SocialVideo
         public ?string $type = null,
         public ?int $width = null,
         public ?int $height = null,
+        public ?string $alt = null,
     ) {}
 }
