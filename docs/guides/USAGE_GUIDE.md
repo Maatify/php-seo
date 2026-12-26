@@ -1885,6 +1885,17 @@ $deleted = $adminRedirectQueries->getById($redirectId); // DTO remains queryable
 $adminRedirectCommands->hardDelete($redirectId); // void; physical deletion
 ```
 
+`httpStatus` accepts these values:
+
+| Status | Use |
+|---|---|
+| `301` (default) | The page moved permanently. |
+| `302` | The page moved for a limited time. The old URL can stay in search results. |
+| `307` | Like `302`, but the client must repeat the request with the same method, such as `POST`. |
+| `410` | The page is gone. It needs no target. |
+
+Google treats `307` like `302`, and `308` like `301` ([HTTP status codes](https://developers.google.com/crawling/docs/troubleshooting/http-status-codes)). The package rejects `303`, `308`, and every other status with `SeoInvalidArgumentException`. `RedirectManagerService` has `recordPermanentRedirect()`, `recordTemporaryRedirect()`, and `recordGoneRedirect()`.
+
 The serialized `AdminRedirectDTO` after the update has this shape; the runnable example assigns ID `2` because its deterministic in-memory fixture already created one redirect:
 
 ```json

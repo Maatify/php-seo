@@ -13,9 +13,12 @@ use Maatify\Seo\Redirect\Service\RedirectCommandService;
 final readonly class AdminRedirectCommandService
 {
     public function __construct(private RedirectCommandService $commandService) {}
+    /** Creates a redirect to a target. It keeps the status of the command, but a command with 410 gives a 301 redirect. */
     public function createManualRedirect(CreateAdminRedirectCommand $command): int
     {
-        return $this->commandService->create(new CreateRedirectCommand($command->entityType, $command->languageId, $command->requestedSlug, $command->targetEntityType, $command->targetEntityId, 301));
+        $httpStatus = $command->httpStatus === 410 ? 301 : $command->httpStatus;
+
+        return $this->commandService->create(new CreateRedirectCommand($command->entityType, $command->languageId, $command->requestedSlug, $command->targetEntityType, $command->targetEntityId, $httpStatus));
     }
     public function createGoneRedirect(CreateAdminRedirectCommand $command): int
     {

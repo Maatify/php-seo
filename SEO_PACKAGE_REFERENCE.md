@@ -262,7 +262,7 @@ The runtime contains supporting types that are not presented here as consumer co
 
 Redirect and SEO-override command/query services depend on repository interfaces. The package ships corresponding PDO repositories. Their state is stored in the package-owned tables, with soft-delete-aware queries and explicit hard-delete operations where exposed.
 
-RedirectManagerService resolves the package's redirect decision from a ResolveRedirectCommand and may record permanent or gone redirect data when the relevant command service is configured. It returns domain results; selecting an HTTP status or emitting a response remains Host work.
+RedirectManagerService resolves the package's redirect decision from a ResolveRedirectCommand and may record permanent (301), temporary (302 or 307), or gone (410) redirect data when the relevant command service is configured. It returns domain results; selecting an HTTP status or emitting a response remains Host work.
 
 Redirect records are independent SEO data: recording or resolving a redirect does not depend on recording a slug change. The Host decides when to create a redirect and applies the returned decision to its HTTP response.
 

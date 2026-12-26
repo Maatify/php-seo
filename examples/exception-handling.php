@@ -65,7 +65,7 @@ try {
 }
 
 try {
-    new CreateRedirectCommand('article', 1, '/old', null, null, 302);
+    new CreateRedirectCommand('article', 1, '/old', null, null, 308);
 } catch (SeoInvalidArgumentException $exception) {
     printf("%s package_http_status=%d safe=%s\n", $exception::class, $exception->getHttpStatus(), $exception->isSafe() ? 'true' : 'false');
 }

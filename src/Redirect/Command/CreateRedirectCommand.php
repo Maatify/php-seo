@@ -25,10 +25,10 @@ final readonly class CreateRedirectCommand
         if (trim($this->requestedSlug) === '') {
             throw SeoInvalidArgumentException::emptyField('requestedSlug');
         }
-        if ($this->httpStatus !== 301 && $this->httpStatus !== 410) {
+        if (!in_array($this->httpStatus, [301, 302, 307, 410], true)) {
             throw SeoInvalidArgumentException::invalidHttpStatus($this->httpStatus);
         }
-        if ($this->httpStatus === 301) {
+        if ($this->httpStatus !== 410) {
             if ($this->targetEntityType === null || trim($this->targetEntityType) === '') {
                 throw SeoInvalidArgumentException::emptyField('targetEntityType');
             }

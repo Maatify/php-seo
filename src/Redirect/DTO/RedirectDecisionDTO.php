@@ -30,6 +30,12 @@ final readonly class RedirectDecisionDTO implements \JsonSerializable
         return new self(true, 301, $redirect->targetEntityType, $redirect->targetEntityId, $targetUrl, $redirect);
     }
 
+    /** Keeps the status of the record, so pass a record with 302 or 307. */
+    public static function temporary(RedirectDTO $redirect, ?string $targetUrl): self
+    {
+        return new self(true, $redirect->httpStatus, $redirect->targetEntityType, $redirect->targetEntityId, $targetUrl, $redirect);
+    }
+
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {
