@@ -935,7 +935,9 @@ Google no longer uses `noarchive`, but other search engines may.
 
 For rules that only one crawler should follow, pass its name. Google reads
 `googlebot` and `googlebot-news`. For example, `->toHtml('googlebot-news')` gives
-`<meta name="googlebot-news" content="…">`.
+`<meta name="googlebot-news" content="…">`. Such a tag adds to the general `robots`
+tag and does not replace it: Google applies the restrictive rules of both, so
+`noindex` in `robots` still applies when the `googlebot` tag has `index`.
 
 The same fixture also runs this distinct compatibility call:
 
@@ -1306,6 +1308,17 @@ alt text as `['url' => …, 'alt' => …]`, `og:image:alt`, or `openGraphImageAl
 `MetaTagsDTO` has no alt text, so its image always gives this diagnostic; to
 output the tag, use `OpenGraphBuilder` with `SocialImage::setAlt()`.
 
+`GoogleRobotsMetaValidator` also checks each directive and their combination:
+
+| Directives | Returned diagnostic |
+| --- | --- |
+| A rule that Google does not document, or several rules in one directive | `robots_meta_unknown_rule` / warning |
+| `max-snippet`, `max-video-preview`, or `max-image-preview` without a value that Google accepts | `robots_meta_invalid_value` / warning |
+| Rules that conflict, such as `index` with `noindex`, or two different `max-snippet` values | `robots_meta_conflicting_rules` / warning |
+| A rule that Google does not use, such as `noarchive` | `robots_meta_rule_unused_by_google` / info |
+| `indexifembedded` without `noindex` | `robots_meta_indexifembedded_without_noindex` / warning |
+| `unavailable_after` without a value | `robots_meta_unavailable_after_missing` / warning |
+
 `RobotsMetaValidationInputDTO` also accepts `canonicalUrl` and `pageUrl`. With
 both, `noindex` and a canonical URL of another page on the same host give
 `robots_meta_noindex_with_other_canonical` / warning, because Google does not
@@ -1329,8 +1342,12 @@ DTOs and evidence when using video/news profiles.
 
 To check that news articles are at most two days old, pass the current time as
 evidence, for example `'google_news.reference_time' => date(DATE_ATOM)`. The
-validators do not read the clock. `google_news.freshness` evidence for one
-article takes precedence.
+validators do not read the clock. The result is the evidence state of
+`google_news_freshness_evidence`: `within_window`, `outside_window` / warning, or
+`unknown`. It is `unknown` without the reference time and for a date in the
+future. A date without a time is `outside_window` only when the whole day is too
+old in every time zone. `google_news.freshness` evidence for one article takes
+precedence, unless it is `unknown`; then the validator uses the reference time.
 
 ---
 
@@ -1786,9 +1803,9 @@ $value = (new CanonicalUrlBuilder('https://www.example.com/downloads/white-paper
 // <https://www.example.com/downloads/white-paper.pdf>; rel="canonical"
 ```
 
-It needs absolute HTTP or HTTPS URLs with an ASCII (Punycode) host, and
-percent-encodes other non-ASCII characters. Anything else throws
-`SeoInvalidArgumentException`.
+It percent-encodes non-ASCII characters, `<`, `>`, and `"` after the host. It
+throws `SeoInvalidArgumentException` for a URL that is not absolute HTTP or HTTPS,
+has a space or control character, or has a host that is not ASCII (Punycode).
 
 URL generation is not semantic selection or validation: the Host chooses which
 page URL is canonical. The separate profiles diagnose the supplied candidate
