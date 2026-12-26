@@ -84,6 +84,13 @@ final readonly class SearchConsoleInspectionService
             throw SearchConsoleInvalidRequestException::forField('siteUrl', 'a Search Console property is required');
         }
 
+        if (preg_match('/\Asc-domain:.*[^\x00-\x7F]/is', $request->siteUrl) === 1) {
+            throw SearchConsoleInvalidRequestException::forField(
+                'siteUrl',
+                'a non-ASCII sc-domain property must be given in its Punycode (xn--) form',
+            );
+        }
+
         if (!$this->isValidSiteProperty($request->siteUrl)) {
             throw SearchConsoleInvalidRequestException::forField(
                 'siteUrl',
@@ -142,11 +149,11 @@ final readonly class SearchConsoleInspectionService
                 return false;
             }
 
-            if (preg_match('/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/', $label) !== 1) {
+            if (preg_match('/\A[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?\z/', $label) !== 1) {
                 return false;
             }
         }
 
-        return filter_var('https://' . $hostname, FILTER_VALIDATE_URL) !== false;
+        return HttpUrlValidator::isValid('https://' . $hostname);
     }
 }
