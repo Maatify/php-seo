@@ -74,6 +74,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** JSON-LD validation now also checks `aggregateRating` and `review` of a `ProductGroup`, with the same rules as for a `Product`. It previously reported nothing for a value of the wrong type.
 - **Changed (breaking):** `ProductJsonLdBuilder::setPrice()`, `setCurrency()`, `setAvailability()`, `setCondition()`, and `setOfferUrl()` now throw `JsonLdBuildException` when `set()` stored `offers` as a list, a builder, or a string, as they already do after `setOffers()`. They wrote the value into the list or replaced the builder or string before.
 - **Fixed:** `MerchantCenterDiagnosticsService` now passes `name`, `parent`, `pageToken`, and `filter` to the transport without leading and trailing whitespace. It validated the trimmed values but sent the original ones.
+- **Changed (breaking):** `RedirectManagerService` and `SeoPageRenderService` now throw `SeoConfigurationException` (status 500, not safe to show) when a method needs an optional service that they did not receive. They threw `SeoConflictException` with status 409 before.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
