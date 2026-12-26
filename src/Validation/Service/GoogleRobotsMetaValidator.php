@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
+use Maatify\Seo\Common\Service\HttpUrlNormalizer;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Validation\DTO\RobotsMetaValidationInputDTO;
 use Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO;
@@ -119,7 +120,7 @@ final class GoogleRobotsMetaValidator
 
         return HttpUrlValidator::isValid($canonicalUrl)
             && HttpUrlValidator::isValid($pageUrl)
-            && $canonicalUrl !== $pageUrl
+            && HttpUrlNormalizer::normalize($canonicalUrl) !== HttpUrlNormalizer::normalize($pageUrl)
             && strcasecmp(HttpUrlValidator::host($canonicalUrl), HttpUrlValidator::host($pageUrl)) === 0;
     }
 

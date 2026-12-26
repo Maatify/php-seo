@@ -1340,7 +1340,9 @@ both, `noindex` and a canonical URL of another page on the same host give
 `robots_meta_noindex_with_other_canonical` / warning, because Google does not
 recommend `noindex` as a way to choose the canonical page within one site. A
 canonical URL on another host, including a subdomain, gives no warning. Only
-absolute URLs are compared, as exact text.
+absolute URLs are compared. Equivalent spellings of one URL count as the same page:
+a different case of the scheme or host, a default port, `.` and `..` segments,
+percent-encoding, and user data before the host. A different scheme, trailing slash, query, or fragment does not.
 
 Evidence is supplied by the caller, not discovered by these validators. For
 `unavailable_after_recognizability`, allowed values are `recognized`,
