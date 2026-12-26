@@ -507,7 +507,7 @@ Google requires `author`, `datePublished`, and one of `text`, `image`, or `video
 
 ### Paid articles:
 
-When an article needs a subscription or a registration, tell Google which parts are paid, so that it does not take the difference for cloaking ([paywalled content](https://developers.google.com/search/docs/appearance/structured-data/paywalled-content)). Each `cssSelector` is a class name in the HTML of the page:
+When an article needs a subscription or a registration, tell Google which parts are paid, so that it does not take the difference for cloaking ([paywalled content](https://developers.google.com/search/docs/appearance/structured-data/paywalled-content)). Each `cssSelector` is a class selector for a section in the HTML of the page, such as `.section1`. Do not put one paid section inside another:
 
 ```php
 use Maatify\Seo\JsonLd\Builder\ArticleJsonLdBuilder;
