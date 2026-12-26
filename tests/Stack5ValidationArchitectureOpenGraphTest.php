@@ -432,6 +432,25 @@ foreach ([
     $result = SeoMetaValidator::validateWithCompanion(stack5ValidMeta(['openGraph' => ['title' => 'OG title'] + $imageFields]));
     stack5AssertSame("missing alt text, {$label}", $expectedAltCount, stack5CountCode($result, 'missing_og_image_alt'));
 }
+foreach ([
+    'relative URL' => ['url' => '/page'],
+    'other scheme' => ['og:url' => 'ftp://example.com/page'],
+    'relative image' => ['image' => '/a.jpg'],
+    'data image' => ['image' => 'data:image/png;base64,AAAA'],
+    'relative image with alt in a list' => ['image' => [$withAlt, ['url' => 'b.jpg', 'alt' => 'A chair']]],
+] as $label => $values) {
+    foreach (['openGraph' => $values, 'og' => (object) $values] as $container => $openGraph) {
+        $result = SeoMetaValidator::validateWithCompanion(stack5ValidMeta([$container => $openGraph]));
+        $field = str_contains($label, 'image') ? 'og:image' : 'og:url';
+        stack5AssertDiagnosticContract($result, $field === 'og:url' ? 'invalid_og_url' : 'invalid_og_image', $field);
+        stack5AssertFalse("{$label} is not missing", stack5HasCode($result, $field === 'og:url' ? 'missing_og_url' : 'missing_og_image'));
+    }
+}
+$flatRelative = SeoMetaValidator::validateWithCompanion(stack5ValidMeta(['openGraphUrl' => 'page', 'open_graph_image' => ['a.jpg', 'b.jpg']]));
+stack5AssertSame('flat relative values are reported once for each field', [1, 1], [stack5CountCode($flatRelative, 'invalid_og_url'), stack5CountCode($flatRelative, 'invalid_og_image')]);
+$absolute = SeoMetaValidator::validateWithCompanion(stack5ValidMeta(['openGraph' => ['url' => 'https://example.com/مقال', 'image' => ['http://example.com/a.jpg', '']]]));
+stack5AssertFalse('absolute URLs are accepted', stack5HasCode($absolute, 'invalid_og_url') || stack5HasCode($absolute, 'invalid_og_image'));
+
 $topLevelAlt = SeoMetaValidator::validateWithCompanion(stack5ValidMeta(['openGraphImage' => 'https://example.com/a.jpg']));
 stack5AssertSame('missing alt text, top-level image', 1, stack5CountCode($topLevelAlt, 'missing_og_image_alt'));
 stack5AssertSame('missing alt text is informational', ['info', 'og:image:alt', 'protocol', 'ogp'], array_values(array_map(static fn(SeoCompanionDiagnosticDTO $item): array => [$item->severity, $item->field, $item->origin, $item->profile], array_filter($topLevelAlt->diagnostics, static fn(SeoCompanionDiagnosticDTO $item): bool => $item->code === 'missing_og_image_alt')))[0]);

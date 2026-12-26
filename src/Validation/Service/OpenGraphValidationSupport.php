@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoDiagnosticTargetDTO;
@@ -89,6 +90,32 @@ final class OpenGraphValidationSupport
             );
         }
 
+        $url = self::openGraphValue($meta, ['og:url', 'url', 'openGraphUrl', 'open_graph_url']);
+        if (!self::isMissing($url) && !HttpUrlValidator::isValid((string) self::stringValue($url))) {
+            $diagnostics[] = new SeoCompanionDiagnosticDTO(
+                code: 'invalid_og_url',
+                severity: 'warning',
+                message: 'og:url should be an absolute HTTP or HTTPS URL.',
+                field: 'og:url',
+                origin: 'protocol',
+                profile: 'ogp',
+                target: new SeoDiagnosticTargetDTO('meta'),
+            );
+        }
+
+        $invalidImageUrls = array_filter(self::imageUrls($meta, false), static fn(string $imageUrl): bool => !HttpUrlValidator::isValid($imageUrl));
+        if ($invalidImageUrls !== []) {
+            $diagnostics[] = new SeoCompanionDiagnosticDTO(
+                code: 'invalid_og_image',
+                severity: 'warning',
+                message: 'og:image should be an absolute HTTP or HTTPS URL.',
+                field: 'og:image',
+                origin: 'protocol',
+                profile: 'ogp',
+                target: new SeoDiagnosticTargetDTO('meta'),
+            );
+        }
+
         if (self::hasImageWithoutAlt($meta)) {
             $diagnostics[] = new SeoCompanionDiagnosticDTO(
                 code: 'missing_og_image_alt',
@@ -148,16 +175,28 @@ final class OpenGraphValidationSupport
         $og = self::value($meta, ['openGraph', 'og']);
         $isNested = is_array($og) || is_object($og);
         $source = $isNested ? $og : $meta;
-        $imageNames = $isNested ? ['og:image', 'og:image:url', 'image', 'openGraphImage', 'open_graph_image'] : ['openGraphImage', 'open_graph_image'];
-        $urlsWithoutAlt = [];
-        foreach ($imageNames as $imageName) {
-            array_push($urlsWithoutAlt, ...self::imageUrlsWithoutAlt(self::value($source, [$imageName])));
-        }
-
         // One alt text next to the images describes one image only.
         $altNames = $isNested ? ['og:image:alt', 'openGraphImageAlt', 'open_graph_image_alt'] : ['openGraphImageAlt', 'open_graph_image_alt'];
 
-        return count(array_unique($urlsWithoutAlt)) > (self::isMissing(self::value($source, $altNames)) ? 0 : 1);
+        return count(array_unique(self::imageUrls($meta, true))) > (self::isMissing(self::value($source, $altNames)) ? 0 : 1);
+    }
+
+    /**
+     * @param array<string, mixed>|object $meta
+     * @return list<string>
+     */
+    private static function imageUrls(array|object $meta, bool $withoutAltOnly): array
+    {
+        $og = self::value($meta, ['openGraph', 'og']);
+        $isNested = is_array($og) || is_object($og);
+        $source = $isNested ? $og : $meta;
+        $imageNames = $isNested ? ['og:image', 'og:image:url', 'image', 'openGraphImage', 'open_graph_image'] : ['openGraphImage', 'open_graph_image'];
+        $urls = [];
+        foreach ($imageNames as $imageName) {
+            array_push($urls, ...self::readImageUrls(self::value($source, [$imageName]), $withoutAltOnly));
+        }
+
+        return $urls;
     }
 
     /**
@@ -176,14 +215,14 @@ final class OpenGraphValidationSupport
      *
      * @return list<string>
      */
-    private static function imageUrlsWithoutAlt(mixed $image): array
+    private static function readImageUrls(mixed $image, bool $withoutAltOnly): array
     {
         if (is_array($image) && self::isImageList($image)) {
-            return array_merge(...array_map(self::imageUrlsWithoutAlt(...), array_values($image)));
+            return array_merge(...array_map(static fn(mixed $item): array => self::readImageUrls($item, $withoutAltOnly), array_values($image)));
         }
 
         if (is_array($image) || is_object($image)) {
-            if (!self::isMissing(self::value($image, ['alt', 'og:image:alt']))) {
+            if ($withoutAltOnly && !self::isMissing(self::value($image, ['alt', 'og:image:alt']))) {
                 return [];
             }
 
