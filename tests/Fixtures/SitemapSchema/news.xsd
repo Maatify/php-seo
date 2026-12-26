@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The order and value rules of https://www.google.com/schemas/sitemap-news/0.9/sitemap-news.xsd, for the elements that this package writes. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.google.com/schemas/sitemap-news/0.9" xmlns="http://www.google.com/schemas/sitemap-news/0.9" elementFormDefault="qualified">
+  <xsd:element name="news">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="publication" type="tPublication"/>
+        <xsd:element name="access" type="tAccess" minOccurs="0"/>
+        <xsd:element name="genres" type="tGenres" minOccurs="0"/>
+        <xsd:element name="publication_date" type="tDate"/>
+        <xsd:element name="title" type="xsd:string"/>
+        <xsd:element name="keywords" type="xsd:string" minOccurs="0"/>
+        <xsd:element name="stock_tickers" type="tTickers" minOccurs="0"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+  <xsd:complexType name="tPublication">
+    <xsd:sequence>
+      <xsd:element name="name" type="xsd:string"/>
+      <xsd:element name="language" type="tLanguage"/>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:simpleType name="tLanguage">
+    <xsd:restriction base="xsd:string">
+      <xsd:pattern value="zh-cn|zh-tw|([a-z]{2,3})"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="tAccess">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="Subscription"/>
+      <xsd:enumeration value="Registration"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="tGenres">
+    <xsd:restriction base="xsd:string">
+      <xsd:pattern value="(PressRelease|Satire|Blog|OpEd|Opinion|UserGenerated)(, *(PressRelease|Satire|Blog|OpEd|Opinion|UserGenerated))*"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="tDate">
+    <xsd:union memberTypes="xsd:date xsd:dateTime"/>
+  </xsd:simpleType>
+  <xsd:simpleType name="tTickers">
+    <xsd:restriction base="xsd:string">
+      <xsd:pattern value="(\w+:\w+(, *\w+:\w+){0,4})?"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+</xsd:schema>
