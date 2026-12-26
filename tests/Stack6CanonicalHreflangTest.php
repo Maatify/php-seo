@@ -191,6 +191,12 @@ stack6AssertDiagnostic(
 
 $relativePathCanonical = $canonicalValidator->validate('products/item');
 stack6AssertSame('relative path canonical has one diagnostic', ['canonical_relative_provider_best_practice'], stack6Codes($relativePathCanonical));
+foreach (['ftp://x/a', 'https://', 'https://exa mple.com/a', 'https://example.com:8x/a'] as $invalidCanonical) {
+    stack6AssertSame("invalid canonical {$invalidCanonical}", ['canonical_invalid_url'], stack6Codes($canonicalValidator->validate($invalidCanonical)));
+}
+foreach (['http://example.com', 'HTTPS://example.com/مقال?q=1', 'https://مثال.example/'] as $validCanonical) {
+    stack6AssertSame("valid canonical {$validCanonical}", [], stack6Codes($canonicalValidator->validate($validCanonical)));
+}
 stack6AssertSame('empty canonical has no invented diagnostic', [], stack6Codes($canonicalValidator->validate('')));
 stack6AssertSame(
     'canonical ignores unknown context keys',

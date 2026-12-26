@@ -278,6 +278,7 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
             'google_news_freshness_evidence' => self::evidence('provider', 'google', null, ['within_window' => 'info', 'outside_window' => 'warning', 'unknown' => 'info'], $sitemapNews),
 
             'canonical_relative_provider_best_practice' => self::ordinary('warning', 'provider', 'google', ['href'], $canonical),
+            'canonical_invalid_url' => self::ordinary('warning', 'provider', 'google', ['href'], $canonical),
             'canonical_fragment_provider_best_practice' => self::ordinary('warning', 'provider', 'google', ['href'], $canonical),
             'hreflang_self_reference_missing' => self::ordinary('warning', 'provider', 'google', ['href'], $hreflangPage),
             'hreflang_reciprocal_link_missing' => self::ordinary('warning', 'provider', 'google', ['href'], $hreflangPage),

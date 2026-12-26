@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
+use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoDiagnosticTargetDTO;
@@ -22,6 +23,11 @@ final class GoogleCanonicalValidator
             $diagnostics[] = self::diagnostic(
                 'canonical_relative_provider_best_practice',
                 'Google recommends an absolute canonical URL instead of a relative canonical path.',
+            );
+        } elseif ($canonical !== '' && !HttpUrlValidator::isValid($canonical)) {
+            $diagnostics[] = self::diagnostic(
+                'canonical_invalid_url',
+                'The canonical URL is not a valid absolute HTTP or HTTPS URL, so it cannot name a page in Search.',
             );
         }
 
