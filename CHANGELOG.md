@@ -99,6 +99,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** `SearchConsoleInspectionService` now accepts an underscore in an `sc-domain:` property, such as `sc-domain:my_shop.example.com`, as it does in URLs. For a non-ASCII `sc-domain:` property, the error message now asks for the Punycode form.
 - **Fixed:** `SerpPreviewFactory` now keeps the exact bytes of a non-ASCII host and path in `displayUrl`. On some systems, such as macOS, an Arabic path was corrupted.
 - **Changed (breaking):** URLs with a port that is not a number, such as `https://example.com:8x/`, are now rejected in canonical, hreflang, sitemap, robots.txt `Sitemap`, and Search Console URLs. An empty port, as in `https://example.com:/`, is still accepted, because RFC 3986 allows it.
+- **Changed (breaking):** Validation now reports `missing_og_image_alt` when one general alt text, such as `og:image:alt`, stands next to several images without their own `alt`. One alt text describes one image, but it previously covered all of them.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

@@ -422,6 +422,9 @@ foreach ([
     'one of several images' => [['image' => [$withAlt, 'https://example.com/b.jpg', ['url' => 'https://example.com/c.jpg']]], 1],
     'several images with alt' => [['image' => [$withAlt, (object) $withAlt]], 0],
     'alt tag' => [['og:image' => 'https://example.com/a.jpg', 'og:image:alt' => 'A desk'], 0],
+    'one alt tag for two images' => [['image' => ['https://example.com/a.jpg', 'https://example.com/b.jpg'], 'og:image:alt' => 'A desk'], 1],
+    'one alt tag for the only image without its own alt' => [['image' => [$withAlt, 'https://example.com/b.jpg'], 'og:image:alt' => 'A chair'], 0],
+    'one alt tag for one image under two names' => [['image' => 'https://example.com/a.jpg', 'og:image:url' => 'https://example.com/a.jpg', 'og:image:alt' => 'A desk'], 0],
     'no image' => [[], 0],
     'blank image' => [['image' => ['url' => '']], 0],
 ] as $label => [$imageFields, $expectedAltCount]) {

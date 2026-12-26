@@ -148,40 +148,40 @@ final class OpenGraphValidationSupport
         $og = self::value($meta, ['openGraph', 'og']);
         $isNested = is_array($og) || is_object($og);
         $source = $isNested ? $og : $meta;
-        $altNames = $isNested ? ['og:image:alt', 'openGraphImageAlt', 'open_graph_image_alt'] : ['openGraphImageAlt', 'open_graph_image_alt'];
-        if (!self::isMissing(self::value($source, $altNames))) {
-            return false;
-        }
-
         $imageNames = $isNested ? ['og:image', 'og:image:url', 'image', 'openGraphImage', 'open_graph_image'] : ['openGraphImage', 'open_graph_image'];
+        $urlsWithoutAlt = [];
         foreach ($imageNames as $imageName) {
-            if (self::imageLacksAlt(self::value($source, [$imageName]))) {
-                return true;
-            }
+            array_push($urlsWithoutAlt, ...self::imageUrlsWithoutAlt(self::value($source, [$imageName])));
         }
 
-        return false;
+        // One alt text next to the images describes one image only.
+        $altNames = $isNested ? ['og:image:alt', 'openGraphImageAlt', 'open_graph_image_alt'] : ['openGraphImageAlt', 'open_graph_image_alt'];
+
+        return count(array_unique($urlsWithoutAlt)) > (self::isMissing(self::value($source, $altNames)) ? 0 : 1);
     }
 
-    /** An image is a URL, an object or array that holds its URL and alt text, or a list of them. */
-    private static function imageLacksAlt(mixed $image): bool
+    /**
+     * An image is a URL, an object or array that holds its URL and alt text, or a list of them.
+     *
+     * @return list<string>
+     */
+    private static function imageUrlsWithoutAlt(mixed $image): array
     {
         if (is_array($image) && array_is_list($image)) {
-            foreach ($image as $item) {
-                if (self::imageLacksAlt($item)) {
-                    return true;
-                }
-            }
-
-            return false;
+            return array_merge(...array_map(self::imageUrlsWithoutAlt(...), $image));
         }
 
         if (is_array($image) || is_object($image)) {
-            return !self::isMissing(self::value($image, ['url', 'og:image', 'og:image:url']))
-                && self::isMissing(self::value($image, ['alt', 'og:image:alt']));
+            if (!self::isMissing(self::value($image, ['alt', 'og:image:alt']))) {
+                return [];
+            }
+
+            $image = self::value($image, ['url', 'og:image', 'og:image:url']);
         }
 
-        return !self::isMissing($image);
+        $url = self::stringValue($image);
+
+        return $url === null || $url === '' ? [] : [$url];
     }
 
     /**
