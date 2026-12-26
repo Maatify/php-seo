@@ -121,6 +121,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** JSON-LD validation now reports a list as the `@type` of a `@value` object as `json_ld_invalid_type` at that `@type`, because JSON-LD allows only one datatype there. It accepted the list, or reported `json_ld_invalid_property` at the property.
 - **Changed (breaking):** JSON-LD validation now reports a PHP object in `@value`, such as `(object) ["a" => 1]`, like an array. An object that implements `JsonSerializable`, or a backed enum, is still accepted.
 - **Fixed:** JSON-LD validation no longer reports the same problem twice for a node with two types that share a property, such as `url` on `["Product", "Offer"]`.
+- **Fixed:** `ReviewJsonLdBuilder::setReviewRating()` no longer adds `bestRating` or `worstRating` to an object with `@value`, `@list`, or `@set`. JSON-LD does not allow them there.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
