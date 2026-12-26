@@ -423,6 +423,30 @@ assertSameValue13B(
         ->addOffer(['@type' => 'Offer', 'price' => '25.00'])
         ->toArray()['offers'],
 );
+foreach ([
+    'a list' => [['@type' => 'Offer', 'price' => 1], ['@type' => 'Offer', 'price' => 2]],
+    'a list with one offer' => [['@type' => 'Offer', 'price' => 1]],
+    'a list with gaps in its keys' => [1 => ['@type' => 'Offer', 'price' => 1]],
+    'a builder' => (new OfferJsonLdBuilder())->setPrice('1'),
+    'a URL' => 'https://example.com/offers/1',
+] as $storedLabel => $storedOffers) {
+    $storedBuilder = (new ProductJsonLdBuilder())->set('offers', $storedOffers);
+    $storedBefore = $storedBuilder->toArray();
+    foreach (['setPrice', 'setCurrency', 'setAvailability', 'setCondition', 'setOfferUrl'] as $offerSetter) {
+        $storedFailure = null;
+        try {
+            $storedBuilder->{$offerSetter}('9');
+        } catch (JsonLdBuildException $exception) {
+            $storedFailure = $exception::class;
+        }
+        assertSameValue13B("{$offerSetter} does not change {$storedLabel} from the generic setter", [JsonLdBuildException::class, $storedBefore], [$storedFailure, $storedBuilder->toArray()]);
+    }
+}
+assertSameValue13B(
+    'a null value from the generic setter does not block the legacy setters',
+    ['@type' => 'Offer', 'price' => '9'],
+    (new ProductJsonLdBuilder())->set('offers', null)->setPrice('9')->toArray()['offers'],
+);
 assertSameValue13B(
     'remove offers resets explicit state',
     [

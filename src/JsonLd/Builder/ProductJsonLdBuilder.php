@@ -220,9 +220,10 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         }
 
         $offer = $this->get('offers');
-        $isImplicitOffer = $this->hasImplicitOffer || !is_array($offer) || $offer === [];
-        if (!is_array($offer)) {
-            $offer = ['@type' => 'Offer'];
+        $isImplicitOffer = $this->hasImplicitOffer || $offer === null || $offer === [];
+        $offer ??= ['@type' => 'Offer'];
+        if (!is_array($offer) || is_int(array_key_first($offer))) {
+            throw new JsonLdBuildException('Cannot set legacy offer fields because set() stored offers that are not one offer array.');
         }
 
         $offer[$key] = $value;

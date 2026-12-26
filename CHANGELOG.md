@@ -72,6 +72,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** Every JSON-LD add method now keeps what the property holds, whichever way it was stored. For example, `addOffer()`, `addReview()`, `addItem()`, `addRecipeInstruction()`, and `addSameAs()` dropped a single value stored with `set()`, and some methods split a single node. `ProductJsonLdBuilder::addOffer()` still replaces the offer that `setPrice()` and the other scalar methods create.
 - **Changed (breaking):** JSON-LD builders no longer add a default `@type` to an array that holds only an `@id`, because it refers to a node that has its own type, or to an empty array. For example, `setNutrition([])` now gives `[]` instead of a node with only a type.
 - **Changed (breaking):** JSON-LD validation now also checks `aggregateRating` and `review` of a `ProductGroup`, with the same rules as for a `Product`. It previously reported nothing for a value of the wrong type.
+- **Changed (breaking):** `ProductJsonLdBuilder::setPrice()`, `setCurrency()`, `setAvailability()`, `setCondition()`, and `setOfferUrl()` now throw `JsonLdBuildException` when `set()` stored `offers` as a list, a builder, or a string, as they already do after `setOffers()`. They wrote the value into the list or replaced the builder or string before.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
