@@ -414,6 +414,16 @@ assertSameValue13B(
         ->toArray()['offers'],
 );
 assertSameValue13B(
+    'addOffer replaces an offer that a legacy setter created in an empty list',
+    ['@type' => 'Offer', 'price' => '25.00'],
+    (new ProductJsonLdBuilder())
+        ->set('offers', [])
+        ->setPrice('12.00')
+        ->setCurrency('USD')
+        ->addOffer(['@type' => 'Offer', 'price' => '25.00'])
+        ->toArray()['offers'],
+);
+assertSameValue13B(
     'remove offers resets explicit state',
     [
         '@type' => 'Offer',

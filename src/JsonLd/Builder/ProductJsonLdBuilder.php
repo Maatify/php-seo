@@ -220,7 +220,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         }
 
         $offer = $this->get('offers');
-        $isImplicitOffer = $this->hasImplicitOffer || !is_array($offer);
+        $isImplicitOffer = $this->hasImplicitOffer || !is_array($offer) || $offer === [];
         if (!is_array($offer)) {
             $offer = ['@type' => 'Offer'];
         }
