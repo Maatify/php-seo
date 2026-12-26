@@ -1306,6 +1306,7 @@ from this compact view:
 
 An Open Graph image without alt text gives `missing_og_image_alt` / info. Give the
 alt text as `['url' => …, 'alt' => …]`, `og:image:alt`, or `openGraphImageAlt`.
+The last two describe one image, so several images need the first form.
 `MetaTagsDTO` has no alt text, so its image always gives this diagnostic; to
 output the tag, use `OpenGraphBuilder` with `SocialImage::setAlt()`.
 
