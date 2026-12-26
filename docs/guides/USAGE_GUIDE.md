@@ -1766,6 +1766,10 @@ pages. Presets accept package options for canonical, robots, social metadata,
 breadcrumbs, and extra schemas. The last breadcrumb may have a `null` `url`, which
 omits its `item`; Google then uses the URL of the page.
 
+The `type` of an article preset is `Article`, `BlogPosting`, or `NewsArticle`, and any other
+type throws `SeoInvalidArgumentException`. For another type, such as `TechArticle`, use
+`SeoPagePresetFactory::generic()` and pass your own schema in `extraSchemas`.
+
 Product presets set `og:type` to `product`. The [Open Graph protocol](https://ogp.me/#types)
 does not define this type, but Pinterest [requires](https://developers.pinterest.com/docs/web-features/product-rich-pins/)
 `product` or `og:product` when product Rich Pins use Open Graph. To use only types from the protocol, pass
