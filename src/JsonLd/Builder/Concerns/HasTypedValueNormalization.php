@@ -141,7 +141,8 @@ trait HasTypedValueNormalization
     }
 
     /**
-     * Changes each array inside a `@list` or `@set` container, whether it holds one value or a list.
+     * Changes each array inside a `@list` or `@set` container, whether it holds one value or a list. A list directly
+     * inside a list is not a node, so it stays as given.
      *
      * @param array<string, mixed> $container
      * @param callable(array<array-key, mixed>): array<array-key, mixed> $change
@@ -154,7 +155,7 @@ trait HasTypedValueNormalization
         if (is_array($content)) {
             $content = $this->reindexList($content);
             $container[$keyword] = array_is_list($content)
-                ? array_map(static fn(mixed $item): mixed => is_array($item) ? $change($item) : $item, $content)
+                ? array_map(fn(mixed $item): mixed => is_array($item) && !array_is_list($this->reindexList($item)) ? $change($item) : $item, $content)
                 : $change($content);
         }
 

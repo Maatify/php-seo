@@ -6,6 +6,7 @@ require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\JsonLd\Builder\AbstractJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\AggregateOfferJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\FAQPageJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JobPostingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
@@ -81,12 +82,37 @@ foreach (['@set', '@list'] as $keyword) {
         'one node, with @index' => [[$keyword => ['name' => 'A'], '@index' => 'i'], [$keyword => ['name' => 'A', '@type' => 'Place'], '@index' => 'i']],
         'a filtered list' => [[$keyword => [2 => ['name' => 'A']]], [$keyword => [['name' => 'A', '@type' => 'Place']]]],
         'a container in a container' => [[$keyword => [['@list' => [['name' => 'A']]]]], [$keyword => [['@list' => [['name' => 'A', '@type' => 'Place']]]]]],
+        'a list in a list' => [[$keyword => [[['name' => 'A']], ['text'], [2 => 'text']]], [$keyword => [[['name' => 'A']], ['text'], [2 => 'text']]]],
         'an empty container' => [[$keyword => []], [$keyword => []]],
         'another key beside the keyword' => [[$keyword => [['name' => 'A']], 'name' => 'x'], [$keyword => [['name' => 'A']], 'name' => 'x']],
     ] as $case => [$given, $expected]) {
         jsonLdValueListAssertSame("{$keyword}: {$case}", $expected, (new JobPostingJsonLdBuilder())->setJobLocation($given)->toArray()['jobLocation']);
         jsonLdValueListAssertSame("{$keyword} in a list: {$case}", [$expected], (new JobPostingJsonLdBuilder())->setJobLocation([$given])->toArray()['jobLocation']);
     }
+}
+foreach (['@set', '@list'] as $keyword) {
+    foreach (['setPositiveNotes' => 'positiveNotes', 'setNegativeNotes' => 'negativeNotes'] as $setter => $property) {
+        foreach ([
+            'statements' => [[['name' => 'Fast'], 'Good'], ['@type' => 'ItemList', 'itemListElement' => [['@type' => 'ListItem', 'name' => 'Fast', 'position' => 1], ['@type' => 'ListItem', 'name' => 'Good', 'position' => 2]]]],
+            'one item list' => [['name' => 'Pros'], ['name' => 'Pros', '@type' => 'ItemList']],
+            'a list with an item list' => [[['itemListElement' => []]], [['itemListElement' => [], '@type' => 'ItemList']]],
+            'text' => [['Fast', 'Good'], ['Fast', 'Good']],
+            'typed statements' => [[['@type' => 'ListItem', 'name' => 'Fast']], [['@type' => 'ListItem', 'name' => 'Fast']]],
+            'nothing' => [[], []],
+        ] as $case => [$given, $expected]) {
+            jsonLdValueListAssertSame("{$setter} with {$keyword}: {$case}", [$keyword => $expected, '@index' => 'i'], (new ReviewJsonLdBuilder())->{$setter}([$keyword => $given, '@index' => 'i'])->toArray()[$property]);
+        }
+        jsonLdValueListAssertSame(
+            "{$setter} with {$keyword} as a statement",
+            ['@type' => 'ItemList', 'itemListElement' => [[$keyword => [['name' => 'Fast', '@type' => 'ListItem']]]]],
+            (new ReviewJsonLdBuilder())->{$setter}([[$keyword => [['name' => 'Fast']]]])->toArray()[$property],
+        );
+    }
+
+    $question = [$keyword => [['name' => 'q', 'acceptedAnswer' => ['text' => 't']]]];
+    $typedQuestion = [$keyword => [['name' => 'q', 'acceptedAnswer' => ['text' => 't', '@type' => 'Answer'], '@type' => 'Question']]];
+    jsonLdValueListAssertSame("questions in {$keyword}", [$typedQuestion], (new FAQPageJsonLdBuilder())->setMainEntity([$question])->toArray()['mainEntity']);
+    jsonLdValueListAssertSame("an added question in {$keyword}", [$typedQuestion, $typedQuestion], (new FAQPageJsonLdBuilder())->addQuestionArray($question)->addQuestionArray($question)->toArray()['mainEntity']);
 }
 jsonLdValueListAssertSame(
     'a container in a property that keeps text',

@@ -32,7 +32,7 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * The bounds are added to rating nodes only. An object with `@value`, `@list`, or `@set` cannot hold them, so it stays unchanged.
+     * The bounds are added to rating nodes only. An object with `@value`, `@list`, or `@set` cannot hold them, and the ratings inside it do not get them.
      *
      * @param int|float|string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $rating
      */
@@ -95,7 +95,8 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * A list is written as one `ItemList` with a `ListItem` for each statement, as Google expects.
-     * A list that already holds an `ItemList` is kept.
+     * A list that already holds an `ItemList` is kept. A list inside `@set` or `@list` is written the same way when a
+     * statement in it has no type.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $positiveNotes
      */
@@ -120,6 +121,11 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
      */
     private function normalizeNotes(array|JsonLdBuilderInterface $notes): array|JsonLdBuilderInterface
     {
+        if (is_array($notes) && $this->isContainer($notes)) {
+            /** @var array<string, mixed> $notes */
+            return $this->normalizeNotesContainer($notes);
+        }
+
         $statements = is_array($notes) ? $this->reindexList($notes) : [];
         if ($statements === [] || !array_is_list($statements)) {
             return $this->normalizeTypedValues($notes, 'ItemList');
@@ -139,6 +145,30 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
         return ['@type' => 'ItemList', 'itemListElement' => $items];
     }
 
+    /**
+     * The type `ItemList` belongs to the whole list, not to each statement in it.
+     *
+     * @param array<string, mixed> $container
+     * @return array<string, mixed>
+     */
+    private function normalizeNotesContainer(array $container): array
+    {
+        $keyword = array_key_exists('@list', $container) ? '@list' : '@set';
+        $notes = $container[$keyword];
+        if (!is_array($notes)) {
+            return $container;
+        }
+
+        $notes = $this->reindexList($notes);
+        $container[$keyword] = $notes;
+        if ($this->defaultTypedValue($container, 'ListItem') !== $container) {
+            /** @var array<string, mixed>|list<mixed> $notes */
+            $container[$keyword] = $this->normalizeNotes($notes);
+        }
+
+        return $container;
+    }
+
     private function normalizeStatement(mixed $statement, int $position): mixed
     {
         if (is_string($statement)) {
@@ -150,7 +180,12 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
             return ['@type' => 'ListItem', 'position' => $position, 'item' => $statement];
         }
 
-        // A value that is not a node, such as a number or an object with `@value`, `@list`, or `@set`, stays as given.
+        if (is_array($statement) && $this->isContainer($statement)) {
+            /** @var array<string, mixed> $statement */
+            return $this->defaultTypedValue($statement, 'ListItem');
+        }
+
+        // A value that is not a node, such as a number or an object with `@value`, stays as given.
         if (!is_array($statement) || $statement === [] || array_intersect(['@value', '@list', '@set'], array_keys($statement)) !== []) {
             return $statement;
         }

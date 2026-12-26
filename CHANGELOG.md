@@ -140,7 +140,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `OrganizationJsonLdBuilder` supports the `OnlineStore` type, with `onlineStore()` and `asOnlineStore()`.
 - **Changed (breaking):** `ArticleJsonLdBuilder` and `OrganizationJsonLdBuilder` now throw `SeoInvalidArgumentException` for a type that they do not support, in the constructor and in `setType()`. They previously changed it to `Article` or `Organization`. To write another type, use `set('@type', ...)`. The `type` of `SeoPagePresetFactory::article()` follows the same rule.
 - **Fixed (breaking):** JSON-LD validation now reports an array that contains itself through a PHP reference as `json_ld_invalid_node`. It previously used all the memory and stopped the process. A schema with more than 512 levels, which `json_encode()` does not write by default, now gives the same issue; it previously passed.
-- **Fixed:** The builders now add the default `@type` to the nodes inside `@set` and `@list`, for example in `setJobLocation(['@set' => [['name' => 'Cairo']]])`. These nodes previously had no type, and the validator reported them.
+- **Fixed:** The builders now add the default `@type` to the nodes inside `@set` and `@list`, for example in `setJobLocation(['@set' => [['name' => 'Cairo']]])`. These nodes previously had no type, and the validator reported them. In `setPositiveNotes()` and `setNegativeNotes()`, statements without a type inside them become one `ItemList`, as in a plain list.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
