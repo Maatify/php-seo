@@ -230,7 +230,7 @@ final class SitemapProtocolValidator
             $diagnostics[] = SitemapValidationSupport::diagnostic(
                 'sitemap_location_scope_unverified',
                 'warning',
-                'The URL Sitemap entry is outside the document location scope, and no cross-submission evidence was supplied.',
+                'The URL Sitemap entry is outside the document location scope, and the cross-submission authority is unknown.',
                 'loc',
                 'sitemap_url',
                 $entryIndex,
