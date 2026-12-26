@@ -156,9 +156,23 @@ final class MetaRobotsBuilder
      * Add an arbitrary directive while preserving uniqueness and known exclusivity rules.
      *
      * `none` means `noindex, nofollow`, and `all` means `index, follow`, so each one replaces those four rules.
+     * Known names are not case-sensitive. A comma separates directives, except inside an `unavailable_after` date.
      */
     public function add(string $directive): static
     {
+        $directive = trim($directive);
+        if (stripos($directive, self::PREFIX_UNAVAILABLE_AFTER) !== 0 && str_contains($directive, ',')) {
+            [$first, $rest] = explode(',', $directive, 2);
+
+            return $this->add($first)->add($rest);
+        }
+
+        if ($directive === '') {
+            return $this;
+        }
+
+        $directive = $this->withKnownNameInLowerCase($directive);
+
         return match ($directive) {
             self::DIRECTIVE_ALL, self::DIRECTIVE_NONE => $this->addExclusive($directive, [
                 self::DIRECTIVE_ALL,
@@ -174,6 +188,34 @@ final class MetaRobotsBuilder
             self::DIRECTIVE_NOFOLLOW => $this->noFollow(),
             default => $this->addUniqueReplacingMatchingPrefix($directive),
         };
+    }
+
+    /** Crawlers read rule names without regard to case. A custom directive stays as given. */
+    private function withKnownNameInLowerCase(string $directive): string
+    {
+        $lowerCase = strtolower($directive);
+        if (str_starts_with($lowerCase, self::PREFIX_UNAVAILABLE_AFTER)) {
+            return self::PREFIX_UNAVAILABLE_AFTER . substr($directive, strlen(self::PREFIX_UNAVAILABLE_AFTER));
+        }
+
+        $isKnown = in_array($lowerCase, [
+            self::DIRECTIVE_ALL,
+            self::DIRECTIVE_NONE,
+            self::DIRECTIVE_INDEX,
+            self::DIRECTIVE_NOINDEX,
+            self::DIRECTIVE_INDEXIFEMBEDDED,
+            self::DIRECTIVE_FOLLOW,
+            self::DIRECTIVE_NOFOLLOW,
+            self::DIRECTIVE_NOARCHIVE,
+            self::DIRECTIVE_NOSNIPPET,
+            self::DIRECTIVE_NOIMAGEINDEX,
+            self::DIRECTIVE_NOTRANSLATE,
+        ], true);
+        foreach ([self::PREFIX_MAX_SNIPPET, self::PREFIX_MAX_IMAGE_PREVIEW, self::PREFIX_MAX_VIDEO_PREVIEW] as $prefix) {
+            $isKnown = $isKnown || str_starts_with($lowerCase, $prefix);
+        }
+
+        return $isKnown ? $lowerCase : $directive;
     }
 
     /**
