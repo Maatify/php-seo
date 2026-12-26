@@ -313,6 +313,9 @@ foreach (['@list', '@set'] as $keyword) {
 }
 assertNoStructuralIssues13P('a list object may hold list objects', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'color' => ['@list' => [['@list' => ['Red']], ['@list' => ['Blue']]]]])));
 assertIssue13P('a bare array inside a list object is not a list object', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'color' => ['@list' => [['Red']]]])), 'json_ld_invalid_property', 'jsonLd.color.@list.0');
+foreach (['jsonLd.color' => null, 'jsonLd.color.@list' => ['@list' => null], 'jsonLd.color.@list.1' => ['@list' => ['Red', null]], 'jsonLd.color.@set' => ['@set' => null]] as $field => $nullValue) {
+    assertIssue13P('null gives no value at ' . $field, SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'color' => $nullValue])), 'json_ld_invalid_property', $field);
+}
 assertNoStructuralIssues13P('@reverse holds properties', SeoMetaValidator::validate(validMeta13P([
     '@type' => 'WebSite',
     '@reverse' => ['isPartOf' => [['@type' => 'WebPage', 'name' => 'Home'], ['@id' => '#about']]],
