@@ -443,7 +443,10 @@ final class SeoMetaValidator
         }
 
         if (JsonLdSemanticValidator::isValueObject($value)) {
-            if (is_array($value['@value']) && ($value['@type'] ?? null) !== '@json') {
+            $type = $value['@type'] ?? null;
+            if (array_key_exists('@type', $value) && (!is_string($type) || trim($type) === '')) {
+                $issues[] = self::issue('json_ld_invalid_type', 'error', 'The @type of a JSON-LD @value object should be one non-empty string.', $field . '.@type');
+            } elseif (is_array($value['@value']) && $type !== '@json') {
                 $issues[] = self::issue('json_ld_invalid_property', 'error', 'A JSON-LD @value should be a string, number, boolean, or null, unless its @type is @json.', $field . '.@value');
             }
 
