@@ -46,10 +46,14 @@ $fixture = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
 
 assertSameFixture('source kind', 'REAL_PROVIDER_CAPTURE', $fixture['provenance']['source_kind']);
 assertSameFixture('no real secrets', false, $fixture['provenance']['contains_real_secrets']);
-preg_match_all('~https?://([^/"\s]+)~', $json, $hosts);
-assertSameFixture('placeholder hosts only', [], array_values(array_diff($hosts[1], ['www.example.com', 'search.google.com'])));
-preg_match_all('~sc-domain:([^"&\s]+)~', $json, $properties);
-assertSameFixture('placeholder property only', ['example.com'], array_values(array_unique($properties[1])));
+// Every domain-like text in the decoded cases, also inside names and percent-encoded values.
+$domains = [];
+array_walk_recursive($fixture['cases'], static function (mixed $value) use (&$domains): void {
+    preg_match_all('~(?:[a-z0-9_-]+\.)+[a-z][a-z0-9-]+~i', rawurldecode((string) $value), $found);
+    array_push($domains, ...$found[0]);
+});
+sort($domains);
+assertSameFixture('placeholder domains only', ['example.com', 'search.google.com', 'www.example.com'], array_values(array_unique($domains)));
 assertSameFixture(
     'cases',
     ['indexed_page', 'url_unknown_to_google', 'indexed_page_with_rich_results'],
