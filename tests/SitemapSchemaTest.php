@@ -6,15 +6,19 @@ require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\Sitemap\DTO\SitemapAlternateUrlDTO;
 use Maatify\Seo\Sitemap\DTO\SitemapImageDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
 use Maatify\Seo\Sitemap\DTO\SitemapNewsDTO;
 use Maatify\Seo\Sitemap\DTO\SitemapUrlDTO;
 use Maatify\Seo\Sitemap\DTO\SitemapVideoDTO;
+use Maatify\Seo\Sitemap\Mapper\SitemapIndexXmlStringRenderer;
 use Maatify\Seo\Sitemap\Mapper\SitemapXmlStringRenderer;
+use Maatify\Seo\Sitemap\Service\SitemapGeneratorService;
 
 /*
- * Checks the rendered Sitemap against the element order and value rules of the published schemas.
+ * Checks the rendered Sitemap and Sitemap index against the element order and value rules of the published schemas.
  * The files in Fixtures/SitemapSchema restate those rules, so the test needs no network.
- * To check them against the published files, pass the path of a schema that imports those files as the first argument.
+ * To check them against the published files, pass the path of a schema that imports those files as the first argument,
+ * and the path of the published siteindex.xsd as the second.
  */
 
 if (!extension_loaded('dom')) {
@@ -44,6 +48,7 @@ function assertSitemapSchema(string $label, bool $expectValid, string $xml, stri
 }
 
 $schema = $argv[1] ?? __DIR__ . '/Fixtures/SitemapSchema/all.xsd';
+$indexSchema = $argv[2] ?? __DIR__ . '/Fixtures/SitemapSchema/siteindex.xsd';
 $renderer = new SitemapXmlStringRenderer();
 $page = 'https://example.com/page';
 $fullImage = new SitemapImageDTO('https://cdn.example.com/a.jpg', 'Title', 'Caption', 'Cairo, Egypt', 'https://example.com/license');
@@ -104,5 +109,18 @@ assertSitemapSchema('video duration after the rating', false, $swap($xmlByLabel[
 assertSitemapSchema('priority before the change frequency', false, $swap($xmlByLabel['every core field'], 'changefreq', 'priority'), $schema);
 assertSitemapSchema('uppercase news language', false, str_replace('<news:language>en<', '<news:language>EN<', $xmlByLabel['every news field']), $schema);
 assertSitemapSchema('unknown element', false, str_replace('video:live>', 'video:unknown>', $xmlByLabel['every video field']), $schema);
+
+$indexEntries = [
+    new SitemapIndexEntryDTO('https://example.com/sitemap-1.xml', '2026-07-01T10:00:00+02:00'),
+    new SitemapIndexEntryDTO('https://example.com/sitemap-2.xml', '2026-07-01'),
+    new SitemapIndexEntryDTO('https://example.com/sitemap-3.xml'),
+];
+$indexXml = (new SitemapGeneratorService())->generateSitemapIndex($indexEntries)->xml;
+assertSitemapSchema('generated index', true, $indexXml, $indexSchema);
+assertSitemapSchema('rendered index', true, (new SitemapIndexXmlStringRenderer())->renderIndex($indexEntries), $indexSchema);
+assertSitemapSchema('index date before the location', false, $swap($indexXml, 'loc', 'lastmod'), $indexSchema);
+assertSitemapSchema('index with a URL field', false, str_replace('</loc></sitemap>', '</loc><priority>0.5</priority></sitemap>', $indexXml), $indexSchema);
+assertSitemapSchema('index with another date format', false, str_replace('>2026-07-01<', '>01/07/2026<', $indexXml), $indexSchema);
+assertSitemapSchema('URL set in place of an index', false, $xmlByLabel['URL only'], $indexSchema);
 
 echo "Sitemap schema tests passed.\n";
