@@ -394,6 +394,8 @@ The library can generate structured data script tags using either raw associativ
 
 The library provides fluent builders for common schema types (e.g., `Article`, `Product`, `Organization`, `WebSite`).
 
+`ArticleJsonLdBuilder` and `OrganizationJsonLdBuilder` cover several types, such as `NewsArticle` and `OnlineStore`. The constructor and `setType()` throw `SeoInvalidArgumentException` for any other type. To write another subtype, such as `NGO`, use `set('@type', 'NGO')`.
+
 The executed [`jsonld-builders.php`](../../examples/jsonld-builders.php)
 fixture uses these Product-builder inputs and emits the following script:
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
@@ -21,11 +22,12 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         self::TYPE_NEWS_ARTICLE,
     ];
 
+    /** @throws SeoInvalidArgumentException for a type that has no factory method here */
     public function __construct(string $type = self::TYPE_ARTICLE)
     {
         parent::__construct([
             '@context' => 'https://schema.org',
-            '@type' => self::normalizeType($type),
+            '@type' => self::supportedType($type),
         ]);
     }
 
@@ -44,9 +46,14 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         return new self(self::TYPE_NEWS_ARTICLE);
     }
 
+    /**
+     * For a type that has no `as...()` method here, use `set('@type', ...)`.
+     *
+     * @throws SeoInvalidArgumentException
+     */
     public function setType(string $type): static
     {
-        return $this->set('@type', self::normalizeType($type));
+        return $this->set('@type', self::supportedType($type));
     }
 
     public function asArticle(): static
@@ -167,8 +174,13 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('hasPart', $this->normalizeTypedValues($hasPart, 'WebPageElement'));
     }
 
-    private static function normalizeType(string $type): string
+    /** @throws SeoInvalidArgumentException */
+    private static function supportedType(string $type): string
     {
-        return in_array($type, self::SUPPORTED_TYPES, true) ? $type : self::TYPE_ARTICLE;
+        if (!in_array($type, self::SUPPORTED_TYPES, true)) {
+            throw SeoInvalidArgumentException::invalidValue('@type', "[{$type}] is not one of " . implode(', ', self::SUPPORTED_TYPES) . ". For another type, use set('@type', ...).");
+        }
+
+        return $type;
     }
 }
