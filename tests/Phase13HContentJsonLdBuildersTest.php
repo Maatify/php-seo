@@ -264,6 +264,11 @@ assertSameValue13H('itemlist schema setItems', [
 ], $itemListBuilder->get('itemListElement'));
 
 
+assertSameValue13H('ItemListJsonLdBuilder addItemUrl', [
+    ['@type' => 'ListItem', 'url' => 'https://example.com/recipes/one', 'position' => 1],
+    ['@type' => 'ListItem', 'url' => 'https://example.com/recipes/two', 'position' => 2],
+], (new ItemListJsonLdBuilder())->addItemUrl('https://example.com/recipes/one')->addItemUrl('https://example.com/recipes/two')->toArray()['itemListElement']);
+
 // 5. WebPageJsonLdBuilder
 $webPageBuilder = new WebPageJsonLdBuilder();
 assertSameValue13H('webpage schema defaults', [

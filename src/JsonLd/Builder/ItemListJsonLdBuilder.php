@@ -34,6 +34,15 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->appendValue('itemListElement', $this->normalizeItem($item, count($this->existingValues('itemListElement')) + 1, $name));
     }
 
+    /**
+     * Adds a list item that holds only its position and the URL of its page. Google documents this form for a summary page
+     * whose items each have a page of their own. Text given to addItem() is written as `item` instead.
+     */
+    public function addItemUrl(string $url): static
+    {
+        return $this->addItem(['@type' => 'ListItem', 'url' => $url]);
+    }
+
     /** @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $items */
     public function setItems(array $items): static
     {
