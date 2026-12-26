@@ -253,6 +253,7 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
             'google_video_description_missing' => self::ordinary('warning', 'provider', 'google', ['description'], $sitemapVideo),
             'google_video_thumbnail_loc_missing' => self::ordinary('warning', 'provider', 'google', ['thumbnail_loc'], $sitemapVideo),
             'google_video_thumbnail_loc_invalid_url' => self::ordinary('warning', 'provider', 'google', ['thumbnail_loc'], $sitemapVideo),
+            'google_video_protocol_unsupported' => self::ordinary('warning', 'provider', 'google', ['content_loc', 'player_loc', 'thumbnail_loc'], $sitemapVideo),
             'google_video_content_loc_invalid_url' => self::ordinary('warning', 'provider', 'google', ['content_loc'], $sitemapVideo),
             'google_video_player_loc_invalid_url' => self::ordinary('warning', 'provider', 'google', ['player_loc'], $sitemapVideo),
             'google_video_content_or_player_loc_missing' => self::ordinary('warning', 'provider', 'google', ['content_loc'], $sitemapVideo),

@@ -100,6 +100,20 @@ final class GoogleVideoSitemapValidator
             );
         }
 
+        foreach (['content_loc' => $video->contentLoc, 'player_loc' => $video->playerLoc, 'thumbnail_loc' => $video->thumbnailLoc] as $field => $location) {
+            if (SitemapValidationSupport::isAbsoluteUrl($location, true) && preg_match('#\A(?:https?|ftp)://#i', (string) $location) !== 1) {
+                $diagnostics[] = SitemapValidationSupport::diagnostic(
+                    'google_video_protocol_unsupported',
+                    'warning',
+                    "The {$field} value uses a protocol other than HTTP and FTP. Google does not support others, such as streaming protocols.",
+                    $field,
+                    'sitemap_video',
+                    $entryIndex,
+                    $videoIndex,
+                );
+            }
+        }
+
         $contentMissing = SitemapValidationSupport::isMissing($video->contentLoc);
         $playerMissing = SitemapValidationSupport::isMissing($video->playerLoc);
         if ($contentMissing && $playerMissing) {
