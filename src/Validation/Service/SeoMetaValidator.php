@@ -386,6 +386,10 @@ final class SeoMetaValidator
             $issues[] = self::issue('json_ld_invalid_type', 'error', 'JSON-LD @type should be a non-empty string or a non-empty numeric list of non-empty strings.', $field . '.@type');
         }
 
+        if (array_key_exists('@value', $node) && !JsonLdSemanticValidator::isValueObject($node)) {
+            $issues[] = self::issue('json_ld_invalid_property', 'error', 'Beside @value, a JSON-LD object should hold only @type, @language, @direction, @index, and @context.', $field . '.@value');
+        }
+
         if ($hasValidType) {
             JsonLdSemanticValidator::validate($node, $field, $issues);
         }
@@ -562,12 +566,13 @@ final class SeoMetaValidator
 
     /**
      * With an `@type`, the object that holds `@graph` is also a node with its own properties.
+     * With `@value`, it is not a valid object, so it gets the checks of a node.
      *
      * @param array<array-key, mixed> $value
      */
     private static function isJsonLdGraphDocument(array $value): bool
     {
-        return array_key_exists('@graph', $value) && !array_key_exists('@type', $value);
+        return array_key_exists('@graph', $value) && !array_key_exists('@type', $value) && !array_key_exists('@value', $value);
     }
 
     /**
