@@ -254,7 +254,7 @@ final class SeoMetaValidator
     /** An image is a URL, an object or array that holds its URL, or a list of them. */
     private static function hasOpenGraphImage(mixed $image): bool
     {
-        if (is_array($image) && array_is_list($image)) {
+        if (is_array($image) && OpenGraphValidationSupport::isImageList($image)) {
             foreach ($image as $item) {
                 if (self::hasOpenGraphImage($item)) {
                     return true;

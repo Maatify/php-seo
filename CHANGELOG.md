@@ -100,6 +100,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** `SerpPreviewFactory` now keeps the exact bytes of a non-ASCII host and path in `displayUrl`. On some systems, such as macOS, an Arabic path was corrupted.
 - **Changed (breaking):** URLs with a port that is not a number, such as `https://example.com:8x/`, are now rejected in canonical, hreflang, sitemap, robots.txt `Sitemap`, and Search Console URLs. An empty port, as in `https://example.com:/`, is still accepted, because RFC 3986 allows it.
 - **Changed (breaking):** Validation now reports `missing_og_image_alt` when one general alt text, such as `og:image:alt`, stands next to several images without their own `alt`. One alt text describes one image, but it previously covered all of them.
+- **Fixed:** Validation no longer reports `missing_og_image` for a list of Open Graph images with gaps in its integer keys, for example after `array_filter()`, and checks the alt text of its images.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

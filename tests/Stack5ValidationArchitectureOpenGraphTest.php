@@ -425,6 +425,7 @@ foreach ([
     'one alt tag for two images' => [['image' => ['https://example.com/a.jpg', 'https://example.com/b.jpg'], 'og:image:alt' => 'A desk'], 1],
     'one alt tag for the only image without its own alt' => [['image' => [$withAlt, 'https://example.com/b.jpg'], 'og:image:alt' => 'A chair'], 0],
     'one alt tag for one image under two names' => [['image' => 'https://example.com/a.jpg', 'og:image:url' => 'https://example.com/a.jpg', 'og:image:alt' => 'A desk'], 0],
+    'list with gaps in its keys' => [['image' => [1 => 'https://example.com/a.jpg', 4 => $withAlt]], 1],
     'no image' => [[], 0],
     'blank image' => [['image' => ['url' => '']], 0],
 ] as $label => [$imageFields, $expectedAltCount]) {

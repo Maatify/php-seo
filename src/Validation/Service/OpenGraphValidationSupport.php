@@ -161,14 +161,25 @@ final class OpenGraphValidationSupport
     }
 
     /**
+     * A string key means that the array is one image. A list may have gaps in its keys, for example after array_filter().
+     *
+     * @internal
+     * @param array<array-key, mixed> $image
+     */
+    public static function isImageList(array $image): bool
+    {
+        return array_filter(array_keys($image), is_string(...)) === [];
+    }
+
+    /**
      * An image is a URL, an object or array that holds its URL and alt text, or a list of them.
      *
      * @return list<string>
      */
     private static function imageUrlsWithoutAlt(mixed $image): array
     {
-        if (is_array($image) && array_is_list($image)) {
-            return array_merge(...array_map(self::imageUrlsWithoutAlt(...), $image));
+        if (is_array($image) && self::isImageList($image)) {
+            return array_merge(...array_map(self::imageUrlsWithoutAlt(...), array_values($image)));
         }
 
         if (is_array($image) || is_object($image)) {
