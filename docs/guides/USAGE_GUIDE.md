@@ -1342,7 +1342,7 @@ output the tag, use `OpenGraphBuilder` with `SocialImage::setAlt()`.
 Pass one rule per directive. `noindex, nofollow` in one directive gives
 `robots_meta_unknown_rule`. Text after the colon of a rule with a value is read as
 part of that value, so `unavailable_after: 2030-01-01, noindex` does not count as
-`noindex` and gives no warning about it.
+`noindex`. It gives `robots_meta_rule_inside_unavailable_after` / warning.
 
 `RobotsMetaValidationInputDTO` also accepts `canonicalUrl` and `pageUrl`. With
 both, `noindex` and a canonical URL of another page on the same host give
