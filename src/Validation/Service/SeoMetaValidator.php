@@ -433,7 +433,15 @@ final class SeoMetaValidator
             return;
         }
 
-        if (self::isJsonLdReference($value) || JsonLdSemanticValidator::isValueObject($value)) {
+        if (self::isJsonLdReference($value)) {
+            return;
+        }
+
+        if (JsonLdSemanticValidator::isValueObject($value)) {
+            if (is_array($value['@value']) && ($value['@type'] ?? null) !== '@json') {
+                $issues[] = self::issue('json_ld_invalid_property', 'error', 'A JSON-LD @value should be a string, number, boolean, or null, unless its @type is @json.', $field . '.@value');
+            }
+
             return;
         }
 

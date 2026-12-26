@@ -290,6 +290,13 @@ foreach ([
 ] as $code => $node) {
     assertIssue13P('malformed value object still reports ' . $code, SeoMetaValidator::validate(validMeta13P($node)), $code);
 }
+foreach ([['@value' => ['a']], ['@value' => ['a' => 1]], ['@value' => []], ['@value' => ['a'], '@type' => 'https://schema.org/Text']] as $value) {
+    assertIssue13P('a value object holds one scalar', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'name' => $value])), 'json_ld_invalid_property', 'jsonLd.name.@value');
+}
+assertNoStructuralIssues13P('scalar, null, and JSON literal values', SeoMetaValidator::validate(validMeta13P([
+    '@type' => 'Thing',
+    'additionalType' => [['@value' => 'a'], ['@value' => 1.5], ['@value' => false], ['@value' => null], ['@value' => ['a' => [1]], '@type' => '@json']],
+])));
 assertIssue13P('value object is not an entity', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'offers' => ['@value' => 'x']])), 'json_ld_invalid_property', 'jsonLd.offers');
 
 foreach (['@list', '@set'] as $keyword) {
