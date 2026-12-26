@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\Redirect\Service;
 
 use Maatify\Seo\Contract\HostUrlGeneratorInterface;
-use Maatify\Seo\Exception\SeoConflictException;
+use Maatify\Seo\Exception\SeoConfigurationException;
 use Maatify\Seo\Exception\SeoNotFoundException;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\Redirect\Command\ResolveRedirectCommand;
@@ -47,7 +47,7 @@ final readonly class RedirectManagerService
         string $targetEntityId,
     ): int {
         if ($this->redirectCommandService === null) {
-            throw SeoConflictException::dueToReason('RedirectCommandService is required to record redirects.');
+            throw SeoConfigurationException::missingDependency(RedirectCommandService::class);
         }
 
         return $this->redirectCommandService->create(new CreateRedirectCommand(
@@ -63,7 +63,7 @@ final readonly class RedirectManagerService
     public function recordGoneRedirect(string $entityType, int $languageId, string $requestedSlug): int
     {
         if ($this->redirectCommandService === null) {
-            throw SeoConflictException::dueToReason('RedirectCommandService is required to record redirects.');
+            throw SeoConfigurationException::missingDependency(RedirectCommandService::class);
         }
 
         return $this->redirectCommandService->create(new CreateRedirectCommand(

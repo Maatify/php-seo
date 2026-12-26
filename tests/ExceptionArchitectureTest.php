@@ -19,7 +19,17 @@ use Maatify\Seo\Exception\SeoExceptionInterface;
 use Maatify\Seo\Factory\SeoBindings;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Exception\SeoNotFoundException;
+use Maatify\Seo\JsonLd\Service\SchemaGeneratorService;
+use Maatify\Seo\Metadata\Service\MetaGeneratorService;
+use Maatify\Seo\Page\Command\RenderSeoPageCommand;
+use Maatify\Seo\Page\Service\SeoPageRenderService;
 use Maatify\Seo\Redirect\Repository\Pdo\PdoRedirectRepository;
+use Maatify\Seo\Redirect\Service\RedirectCommandService;
+use Maatify\Seo\Redirect\Service\RedirectManagerService;
+use Maatify\Seo\Redirect\Service\RedirectQueryService;
+use Maatify\Seo\SeoOverride\Repository\Pdo\PdoSeoOverrideRepository;
+use Maatify\Seo\SeoOverride\Service\SeoOverrideQueryService;
+use Maatify\Seo\Sitemap\Service\SitemapGeneratorService;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleException;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleInvalidRequestException;
 use Maatify\Seo\SearchConsole\Exception\SearchConsoleMalformedResponseException;
@@ -252,6 +262,38 @@ foreach ([
         testExceptionArchitectureTestAssertSameValue(5001, $configurationException->getCode(), 'Bindings configuration error code');
         testExceptionArchitectureTestAssertSameValue($expectedMessage, $configurationException->getMessage(), 'Bindings configuration error message');
     }
+}
+
+// A PDO that finds nothing is enough to reach the check for the missing service.
+$pdo = new class extends PDO {
+    public function __construct() {}
+
+    /** @param array<mixed> $options */
+    public function prepare(string $query, array $options = []): PDOStatement|false
+    {
+        throw new SeoNotFoundException('No override.');
+    }
+};
+$redirectManager = new RedirectManagerService(new RedirectQueryService(new PdoRedirectRepository($pdo)));
+$pageRenderer = new SeoPageRenderService(
+    new MetaGeneratorService(new SeoOverrideQueryService(new PdoSeoOverrideRepository($pdo))),
+    new SchemaGeneratorService(),
+);
+foreach ([
+    [RedirectCommandService::class, static fn() => $redirectManager->recordPermanentRedirect('page', 1, 'old', 'page', '2')],
+    [RedirectCommandService::class, static fn() => $redirectManager->recordGoneRedirect('page', 1, 'old')],
+    [RedirectManagerService::class, static fn() => $pageRenderer->renderWithRedirectDecision(new RenderSeoPageCommand('page', '1', 1, 'Title', null), 'old')],
+    [SitemapGeneratorService::class, static fn() => $pageRenderer->generateUrlSitemap([])],
+    [SitemapGeneratorService::class, static fn() => $pageRenderer->generateSitemapIndex([])],
+] as [$missingService, $call]) {
+    $missingServiceException = null;
+    try {
+        $call();
+    } catch (MaatifyException $exception) {
+        $missingServiceException = $exception;
+    }
+    assertIsInstanceOfClass(SeoConfigurationException::class, $missingServiceException, "Missing {$missingService} is a configuration error");
+    testExceptionArchitectureTestAssertSameValue("Missing SEO binding dependency [{$missingService}].", $missingServiceException?->getMessage(), "Missing {$missingService} message");
 }
 
 $jsonException = new JsonException('invalid UTF-8 sequence', 73);

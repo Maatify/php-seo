@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Page\Service;
 
-use Maatify\Seo\Exception\SeoConflictException;
+use Maatify\Seo\Exception\SeoConfigurationException;
 use Maatify\Seo\JsonLd\DTO\BreadcrumbSchemaDTO;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\JsonLd\Service\SchemaGeneratorService;
@@ -79,7 +79,7 @@ final readonly class SeoPageRenderService
         ?string $requestedPath,
     ): RedirectDecisionDTO {
         if ($this->redirectManagerService === null) {
-            throw SeoConflictException::dueToReason('RedirectManagerService is required to resolve Web redirect decisions.');
+            throw SeoConfigurationException::missingDependency(RedirectManagerService::class);
         }
 
         return $this->redirectManagerService->resolve(new ResolveRedirectCommand(
@@ -126,7 +126,7 @@ final readonly class SeoPageRenderService
     private function requireSitemapGenerator(): SitemapGeneratorService
     {
         if ($this->sitemapGeneratorService === null) {
-            throw SeoConflictException::dueToReason('SitemapGeneratorService is required to generate Web sitemap XML.');
+            throw SeoConfigurationException::missingDependency(SitemapGeneratorService::class);
         }
 
         return $this->sitemapGeneratorService;
