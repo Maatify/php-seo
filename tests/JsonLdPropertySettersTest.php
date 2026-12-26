@@ -19,6 +19,7 @@ use Maatify\Seo\JsonLd\Builder\MovieJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\SoftwareApplicationJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProfilePageJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\DatasetJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\PersonJsonLdBuilder;
@@ -228,6 +229,17 @@ jsonLdPropertySettersAssertOutput(PersonJsonLdBuilder::class, [
     ['setAgentInteractionStatistic', ['name' => 'one'], ['name' => 'one', '@type' => 'InteractionCounter']],
     ['setAgentInteractionStatistic', ['@type' => 'Custom'], ['@type' => 'Custom']],
     ['setAgentInteractionStatistic', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'InteractionCounter'], ['name' => 'two', '@type' => 'InteractionCounter']]],
+]);
+
+jsonLdPropertySettersAssertOutput(ProductJsonLdBuilder::class, [
+    ['setAudience', ['suggestedGender' => 'Unisex', 'suggestedMinAge' => 13], ['suggestedGender' => 'Unisex', 'suggestedMinAge' => 13, '@type' => 'PeopleAudience']],
+    ['setAudience', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setHasCertification', ['name' => 'one'], ['name' => 'one', '@type' => 'Certification']],
+    ['setHasCertification', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'Certification'], ['name' => 'two', '@type' => 'Certification']]],
+    ['setHasAdultConsideration', 'https://schema.org/SexualContentConsideration', 'https://schema.org/SexualContentConsideration'],
+    ['setSubjectOf', 'https://example.com/sofa.gltf', ['encoding' => ['@type' => 'MediaObject', 'contentUrl' => 'https://example.com/sofa.gltf'], '@type' => '3DModel']],
+    ['setSubjectOf', ['name' => 'one'], ['name' => 'one', '@type' => '3DModel']],
+    ['setSubjectOf', ['@type' => 'CreativeWork', 'name' => 'one'], ['@type' => 'CreativeWork', 'name' => 'one']],
 ]);
 
 jsonLdPropertySettersAssertOutput(ProductGroupJsonLdBuilder::class, [

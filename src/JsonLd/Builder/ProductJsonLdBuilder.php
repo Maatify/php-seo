@@ -106,6 +106,46 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('category', $category);
     }
 
+    /**
+     * Google supports only `PeopleAudience`, with `suggestedGender`, `suggestedMinAge`, and `suggestedMaxAge` in years.
+     *
+     * @param array<string, mixed>|JsonLdBuilderInterface $audience
+     */
+    public function setAudience(array|JsonLdBuilderInterface $audience): static
+    {
+        return $this->set('audience', $this->normalizeTypedValues($audience, 'PeopleAudience'));
+    }
+
+    /**
+     * Google requires `issuedBy` and `name`.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $certification
+     */
+    public function setHasCertification(array|JsonLdBuilderInterface $certification): static
+    {
+        return $this->set('hasCertification', $this->normalizeTypedValues($certification, 'Certification'));
+    }
+
+    /** Google supports only `https://schema.org/SexualContentConsideration`. */
+    public function setHasAdultConsideration(string $hasAdultConsideration): static
+    {
+        return $this->set('hasAdultConsideration', $hasAdultConsideration);
+    }
+
+    /**
+     * Links a 3D model, the only `subjectOf` value that Google documents for a product. Another type needs its own `@type`.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $subjectOf text is the URL of a `.gltf` or `.glb` file
+     */
+    public function setSubjectOf(string|array|JsonLdBuilderInterface $subjectOf): static
+    {
+        if (is_string($subjectOf)) {
+            $subjectOf = ['encoding' => ['@type' => 'MediaObject', 'contentUrl' => $subjectOf]];
+        }
+
+        return $this->set('subjectOf', $this->normalizeTypedValues($subjectOf, '3DModel'));
+    }
+
     public function setUrl(string $url): static
     {
         return $this->set('url', $url);
