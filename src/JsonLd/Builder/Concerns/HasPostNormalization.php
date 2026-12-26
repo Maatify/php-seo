@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder\Concerns;
 
+use Maatify\Seo\Common\Service\JsonDepth;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 /** Adds the missing types inside a user post: a question, an answer, a comment, or a forum post. */
 trait HasPostNormalization
@@ -19,6 +21,10 @@ trait HasPostNormalization
      */
     private function normalizePosts(string|array|JsonLdBuilderInterface $value, string $type, string $stringKey = 'text'): array|JsonLdBuilderInterface
     {
+        if (is_array($value) && JsonDepth::isTooDeep($value)) {
+            throw JsonLdBuildException::schemaContainsItself();
+        }
+
         $value = $this->normalizeTypedValues($value, $type, $stringKey);
         if (!is_array($value)) {
             return $value;
