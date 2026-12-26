@@ -130,6 +130,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** JSON-LD validation now reports a `@value` object that has `@type` together with `@language` or `@direction` as `json_ld_invalid_type`, because JSON-LD does not allow it. It previously accepted it.
 - **Changed (breaking):** JSON-LD validation now reports a schema with a PHP object that contains itself, directly or through other objects, as `json_ld_invalid_node`, and does not check the rest of that schema. `json_encode()` cannot write such a schema, unless a property hook hides the cycle. It previously passed in most properties.
 - **Changed (breaking):** JSON-LD validation now reports an object that has `@value` together with a key that JSON-LD does not allow beside it, such as `name` or `@id`, as `json_ld_invalid_property` at `@value`. It previously passed when the object had an `@type` or a `@graph`.
+- **Changed (breaking):** `composer.json` now requires `ext-ctype` and `ext-filter`, which the library already used. PHP enables both by default. Composer previously installed the package on a PHP build without them, and the code then failed with an undefined function error.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

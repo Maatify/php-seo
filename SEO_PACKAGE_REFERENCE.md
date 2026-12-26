@@ -6,7 +6,7 @@ This document describes the current repository/package contract for Maatify SEO.
 
 - Composer package: **maatify/php-seo**
 - PHP: **^8.2**
-- Runtime requirements: **ext-json**, **ext-pdo**, **ext-xmlwriter**, and **maatify/exceptions ^1.0**
+- Runtime requirements: **ext-ctype**, **ext-filter**, **ext-json**, **ext-pdo**, **ext-xmlwriter**, and **maatify/exceptions ^1.0**
 - Optional integration: **spatie/schema-org**, suggested for adapting Spatie schema objects
 - PSR-4 namespace prefix `Maatify\Seo\` maps to `src/`
 
