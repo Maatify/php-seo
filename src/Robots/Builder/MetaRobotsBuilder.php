@@ -156,17 +156,25 @@ final class MetaRobotsBuilder
      * Add an arbitrary directive while preserving uniqueness and known exclusivity rules.
      *
      * `none` means `noindex, nofollow`, and `all` means `index, follow`, so each one replaces those four rules.
-     * Known names are not case-sensitive. A comma separates directives, except inside an `unavailable_after` date.
+     * Known names are not case-sensitive. A comma separates directives, but all text after `unavailable_after:`
+     * belongs to its date, because a date can contain a comma. Give that directive last or in its own call.
      */
     public function add(string $directive): static
     {
-        $directive = trim($directive);
-        if (stripos($directive, self::PREFIX_UNAVAILABLE_AFTER) !== 0 && str_contains($directive, ',')) {
-            [$first, $rest] = explode(',', $directive, 2);
-
-            return $this->add($first)->add($rest);
+        $date = [];
+        if (preg_match('/(?:^|,)\s*unavailable_after:/i', $directive, $match, PREG_OFFSET_CAPTURE) === 1) {
+            $date = [ltrim(substr($directive, $match[0][1]), ',')];
+            $directive = substr($directive, 0, $match[0][1]);
+        }
+        foreach ([...explode(',', $directive), ...$date] as $single) {
+            $this->addSingle(trim($single));
         }
 
+        return $this;
+    }
+
+    private function addSingle(string $directive): static
+    {
         if ($directive === '') {
             return $this;
         }

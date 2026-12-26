@@ -110,6 +110,7 @@ foreach ([
     'noindex, nofollow' => (new MetaRobotsBuilder())->index()->follow()->add(' noindex , NOFOLLOW ,'),
     'max-snippet:20, max-image-preview:large' => (new MetaRobotsBuilder())->maxSnippet(10)->add('Max-Snippet:20,MAX-IMAGE-PREVIEW:LARGE'),
     'noindex, unavailable_after:Wed, 03 Dec 2025 13:09:53 GMT' => (new MetaRobotsBuilder())->unavailableAfter('x')->add('noindex, Unavailable_After:Wed, 03 Dec 2025 13:09:53 GMT'),
+    'noindex' => (new MetaRobotsBuilder())->add(str_repeat('noindex,', 20000)),
     'Custom-Rule' => (new MetaRobotsBuilder())->add('Custom-Rule')->add('')->add('Custom-Rule'),
 ] as $expected => $combined) {
     testBatch1AMetaRobotsBuilderTestAssertSameValue($expected, $combined->build(), 'none and all should stay consistent with index and follow rules');

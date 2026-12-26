@@ -905,6 +905,8 @@ an escaped `<meta>` element. It keeps `index`/`noindex` and
 `follow`/`nofollow` mutually exclusive and deduplicates exact directives.
 `add('none')` and `add('all')` replace those four rules, and a later call such as
 `index()` splits them: `add('none')->index()` gives `nofollow, index`.
+`add()` ignores the case of known rules and splits its text at commas. All text
+after `unavailable_after:` belongs to its date, so give that rule last.
 `unavailableAfter()` prefixes the supplied string with `unavailable_after:`;
 the builder does not validate or normalize a date format. A separate Google
 robots-meta diagnostic can report whether the caller supplied evidence that the
