@@ -121,20 +121,57 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
             return $this->normalizeTypedValues($notes, 'ItemList');
         }
 
-        $items = [];
         foreach ($statements as $statement) {
-            $node = $statement instanceof JsonLdBuilderInterface ? $statement->toArray() : $statement;
-            if (is_array($node) && ($node['@type'] ?? null) === 'ItemList') {
+            if ($this->isItemList($statement)) {
                 return $this->normalizeTypedValues($notes, 'ItemList');
             }
-
-            /** @var string|array<string, mixed>|JsonLdBuilderInterface $statement */
-            $items[] = $this->normalizeTypedValue($statement, 'ListItem', 'name');
         }
 
-        $itemList = (new ItemListJsonLdBuilder())->setItems($items)->toArray();
-        unset($itemList['@context']);
+        $items = [];
+        foreach ($statements as $index => $statement) {
+            $items[] = $this->normalizeStatement($statement, $index + 1);
+        }
 
-        return $itemList;
+        return ['@type' => 'ItemList', 'itemListElement' => $items];
+    }
+
+    private function normalizeStatement(mixed $statement, int $position): mixed
+    {
+        if (is_string($statement)) {
+            return ['@type' => 'ListItem', 'name' => $statement, 'position' => $position];
+        }
+
+        // A builder is resolved when the schema is output, so its name cannot be copied here.
+        if ($statement instanceof JsonLdBuilderInterface) {
+            return ['@type' => 'ListItem', 'position' => $position, 'item' => $statement];
+        }
+
+        // A value that is not a node, such as a number or an object with `@value`, stays as given.
+        if (!is_array($statement) || $statement === [] || array_key_exists('@value', $statement)) {
+            return $statement;
+        }
+
+        if (in_array($statement['@type'] ?? 'ListItem', ['ListItem', ['ListItem']], true)) {
+            return ['@type' => 'ListItem', ...$statement, 'position' => $position];
+        }
+
+        $listItem = ['@type' => 'ListItem', 'position' => $position, 'item' => $statement];
+        if (is_string($statement['name'] ?? null)) {
+            $listItem['name'] = $statement['name'];
+        }
+
+        return $listItem;
+    }
+
+    /** A node with only an `@id` refers to a list that is written elsewhere. */
+    private function isItemList(mixed $value): bool
+    {
+        $node = $value instanceof JsonLdBuilderInterface ? $value->toArray() : $value;
+
+        return is_array($node) && (
+            in_array('ItemList', (array) ($node['@type'] ?? []), true)
+            || array_key_exists('itemListElement', $node)
+            || array_keys($node) === ['@id']
+        );
     }
 }
