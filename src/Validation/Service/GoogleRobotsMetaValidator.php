@@ -48,7 +48,8 @@ final class GoogleRobotsMetaValidator
                 $diagnostics[] = self::diagnostic('robots_meta_invalid_value', 'warning', "The value of {$name} is missing or is not one that Google accepts.");
             }
             if ($isValidValue === true) {
-                $limits[$name][strtolower($value)] = true;
+                // max-snippet:050 is the same limit as max-snippet:50.
+                $limits[$name][preg_replace('/\A0+(?=\d)/', '', strtolower($value))] = true;
             }
             if ($isValidValue !== null) {
                 continue;
