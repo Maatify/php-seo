@@ -522,6 +522,7 @@ foreach ([
     new MerchantCenterAggregateRequestDTO('accounts/123/'),
     new MerchantCenterAggregateRequestDTO('accounts/123/products/a'),
     new MerchantCenterAggregateRequestDTO('accounts/123', pageSize: 0),
+    new MerchantCenterAggregateRequestDTO('accounts/123', pageSize: 2_147_483_648),
     new MerchantCenterAggregateRequestDTO('accounts/123', pageToken: ''),
     new MerchantCenterAggregateRequestDTO('accounts/123', filter: ''),
 ] as $invalidAggregateRequest) {
@@ -533,6 +534,10 @@ foreach ([
         assertSameValue23(0, $invalidAggregateTransport->aggregateCalls, 'invalid aggregate request does not call transport');
     }
 }
+
+[$largePageTransport, $largePageService] = phase23AggregateService(phase23AggregateResponse());
+$largePageService->listAggregateProductDiagnostics(new MerchantCenterAggregateRequestDTO('accounts/123', pageSize: 2_147_483_647));
+assertSameValue23(2_147_483_647, $largePageTransport->receivedAggregateRequest?->pageSize, 'the largest int32 page size is sent as given');
 
 $aggregateTransportFailure = new MerchantCenterTransportException('aggregate transport unavailable');
 [$failureAggregateTransport, $failureAggregateService] = phase23AggregateService([], 200, $aggregateTransportFailure);
