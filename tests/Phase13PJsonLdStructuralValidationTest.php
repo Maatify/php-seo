@@ -377,6 +377,23 @@ assertIssue13P('public properties of an object are read', SeoMetaValidator::vali
 assertIssue13P('a numbered object is not a list', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'isRelatedTo' => [new ArrayObject([['@id' => '#a'], ['@id' => '#b']])]])), 'json_ld_missing_type', 'jsonLd.isRelatedTo.0.@type');
 assertIssue13P('a numbered object is not a map of reverse properties', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', '@reverse' => new ArrayObject(['x'])])), 'json_ld_invalid_property', 'jsonLd.@reverse');
 assertIssue13P('a numbered object is not a list of types', SeoMetaValidator::validate(validMeta13P(['@type' => new ArrayObject(['Product'])])), 'json_ld_invalid_type', 'jsonLd.@type');
+final class JsonLdTypedHolder13P
+{
+    public ?stdClass $isRelatedTo = null;
+}
+$offer = (object) ['@type' => 'Offer', 'price' => 10];
+$related = (object) ['@type' => 'Product', 'name' => 'x'];
+$holder = new JsonLdTypedHolder13P();
+$holder->isRelatedTo = &$related;
+$list = [(object) ['@id' => '#a'], (object) ['@id' => '#b']];
+foreach ($list as &$listItem) {
+    // The last item stays a reference after the loop.
+}
+$referenced = ['@type' => 'Product', 'offers' => &$offer, 'isRelatedTo' => $list, 'subjectOf' => $holder];
+SeoMetaValidator::validate(validMeta13P($referenced));
+SeoMetaValidator::validate(validMeta13P([$referenced]));
+assertSameValue13P('validation keeps objects behind references', array_fill(0, 5, stdClass::class), array_map(get_debug_type(...), [$offer, $related, $holder->isRelatedTo, ...$list]));
+unset($listItem);
 $hidden = new class {
     /** @phpstan-ignore property.onlyWritten */
     private string $name = 'x';

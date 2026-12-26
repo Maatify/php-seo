@@ -470,9 +470,12 @@ final class SeoMetaValidator
      */
     private static function jsonLdArray(array $value, array $parents = []): array
     {
+        // A new array, because a write to $value could reach a variable of the caller through a PHP reference.
+        $result = [];
         foreach ($value as $key => $item) {
+            $result[$key] = $item;
             if (is_array($item)) {
-                $value[$key] = self::jsonLdArray($item, $parents);
+                $result[$key] = self::jsonLdArray($item, $parents);
                 continue;
             }
 
@@ -484,11 +487,11 @@ final class SeoMetaValidator
             // An array with these keys would become a JSON list, so an empty or numbered object stays as given.
             $properties = self::jsonProperties($item);
             if (!array_is_list($properties)) {
-                $value[$key] = self::jsonLdArray($properties, [...$parents, $item]);
+                $result[$key] = self::jsonLdArray($properties, [...$parents, $item]);
             }
         }
 
-        return $value;
+        return $result;
     }
 
     /**
