@@ -409,6 +409,19 @@ $hidden = new class {
 $cycle = new stdClass();
 $cycle->{'@type'} = 'Product';
 $cycle->isRelatedTo = $cycle;
+foreach (['jsonLd' => ['@type' => 'Product', 'isRelatedTo' => $cycle], 'jsonLd.0' => [['@type' => 'Product', 'offers' => ['@list' => [$cycle]]]]] as $field => $schema) {
+    $result = SeoMetaValidator::validate(validMeta13P($schema));
+    assertSameValue13P('an object that contains itself is reported once', [['json_ld_invalid_node', $field]], array_map(static fn($issue): array => [$issue->code, $issue->field], $result->issues));
+}
+// Every object refers to every other one, so there are too many paths to follow each of them.
+$linked = array_map(static fn(int $number): object => (object) ['@type' => 'Product', 'name' => 'Product ' . $number], range(1, 50));
+foreach ($linked as $product) {
+    $product->isRelatedTo = array_values(array_filter($linked, static fn(object $other): bool => $other !== $product));
+}
+assertIssue13P('objects that refer to each other', SeoMetaValidator::validate(validMeta13P(['@type' => 'ItemList', 'about' => $linked])), 'json_ld_invalid_node', 'jsonLd');
+$shared = (object) ['@type' => 'Brand', 'logo' => (object) ['name' => 'x']];
+$sharedResult = SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'brand' => $shared, 'isRelatedTo' => ['@type' => 'Product', 'brand' => $shared]]));
+assertSameValue13P('an object in two places is not a cycle and is checked in both', ['jsonLd.brand.logo.@type', 'jsonLd.isRelatedTo.brand.logo.@type'], array_map(static fn($issue): ?string => $issue->field, $sharedResult->issues));
 $ownJson = new class implements JsonSerializable {
     public string $name = 'x';
 
@@ -417,7 +430,7 @@ $ownJson = new class implements JsonSerializable {
         throw new RuntimeException('The validator must not run this code.');
     }
 };
-foreach (['empty object' => new stdClass(), 'object without public properties' => $hidden, 'closure' => static fn(): int => 1, 'object that contains itself' => $cycle, 'JsonSerializable object' => $ownJson] as $label => $object) {
+foreach (['empty object' => new stdClass(), 'object without public properties' => $hidden, 'closure' => static fn(): int => 1, 'JsonSerializable object' => $ownJson] as $label => $object) {
     assertNoStructuralIssues13P($label, SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'isRelatedTo' => $object])));
 }
 assertNoStructuralIssues13P('empty object as @reverse', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', '@reverse' => new stdClass()])));
