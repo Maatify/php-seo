@@ -49,7 +49,8 @@ final class QAPageJsonLdBuilder extends AbstractJsonLdBuilder
     /**
      * Sets the question of the page. Google expects exactly one, with its answers in `acceptedAnswer` or `suggestedAnswer`.
      *
-     * The builder adds the missing types of the question, its answers, comments, and authors.
+     * This method adds the missing types of the question, its answers, comments, and authors.
+     * It does not change a part that is a builder, so set the types inside that builder yourself.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $question
      */

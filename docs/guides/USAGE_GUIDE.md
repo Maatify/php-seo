@@ -478,7 +478,7 @@ $page = (new QAPageJsonLdBuilder())->setMainEntity([
 ]);
 ```
 
-Google shows the rich result only when the question has an answer ([Q&A page](https://developers.google.com/search/docs/appearance/structured-data/qapage)). Do not use this type for the site's own FAQ, where users cannot add answers.
+Google shows the rich result only when the question has an answer ([Q&A page](https://developers.google.com/search/docs/appearance/structured-data/qapage)). For the site's own FAQ, where users cannot add answers, use `FAQPageJsonLdBuilder`.
 
 ### Using a raw associative array:
 
