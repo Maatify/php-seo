@@ -103,6 +103,11 @@ final readonly class MerchantCenterDiagnosticsService
             );
         }
 
+        // Google defines the page size as an int32, and lowers a value above 250 to 250.
+        if ($request->pageSize !== null && $request->pageSize > 2_147_483_647) {
+            throw MerchantCenterInvalidRequestException::forField('pageSize', 'must not be greater than 2147483647');
+        }
+
         if ($request->pageToken === '') {
             throw MerchantCenterInvalidRequestException::forField(
                 'pageToken',
