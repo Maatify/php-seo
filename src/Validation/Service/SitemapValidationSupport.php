@@ -149,11 +149,34 @@ final class SitemapValidationSupport
             return false;
         }
 
-        $lastSlash = strrpos($location->path, '/');
-        $prefix = $lastSlash === false ? '/' : substr($location->path, 0, $lastSlash + 1);
-        $candidatePath = $candidate['path'] === '' ? '/' : $candidate['path'];
+        $locationPath = self::normalizedPath($location->path);
 
-        return str_starts_with($candidatePath, $prefix);
+        return str_starts_with(self::normalizedPath($candidate['path']), substr($locationPath, 0, (int) strrpos($locationPath, '/') + 1));
+    }
+
+    /** Applies the RFC 3986 section 6.2.2 percent-encoding and dot-segment rules, so equal paths compare as equal. */
+    private static function normalizedPath(string $path): string
+    {
+        $path = (string) preg_replace_callback(
+            '/%[0-9A-Fa-f]{2}|[^\x00-\x7F]+/',
+            static fn(array $matches): string => rawurlencode(rawurldecode($matches[0])),
+            $path,
+        );
+
+        $segments = [];
+        $inputSegments = explode('/', str_starts_with($path, '/') ? substr($path, 1) : $path);
+        foreach ($inputSegments as $segment) {
+            if ($segment === '..') {
+                array_pop($segments);
+            } elseif ($segment !== '.') {
+                $segments[] = $segment;
+            }
+        }
+        if (in_array(end($inputSegments), ['.', '..'], true)) {
+            $segments[] = '';
+        }
+
+        return '/' . implode('/', $segments);
     }
 
     public static function crossSubmissionState(?SeoValidationContextDTO $context, int $entryIndex): string

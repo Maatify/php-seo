@@ -554,10 +554,10 @@ stack4AssertDiagnostic(
 foreach ([
     'https://example.com./folder/page',
     'https://example.com/foldered/page',
-    'https://example.com/outside/../folder/page',
+    'https://example.com/folder/../outside/page',
 ] as $notNormalizedUrl) {
     stack4AssertDiagnostic(
-        'scope does not normalize authority/path: ' . $notNormalizedUrl,
+        'scope does not include: ' . $notNormalizedUrl,
         $protocol->validate(
             stack4UrlDocument([stack4Url($notNormalizedUrl)], $location),
             stack4Evidence(['sitemaps.cross_submission_authority' => [0 => 'unauthorized']]),
@@ -571,10 +571,10 @@ foreach ([
         null,
     );
 }
-stack4AssertNotHasCode(
-    'scope uses the raw path prefix without dot-segment normalization',
-    $protocol->validate(stack4UrlDocument([stack4Url('https://example.com/folder/../outside')], $location)),
-    'sitemap_location_scope_violation',
+stack4AssertSame(
+    'dot segments that lead into the directory are in scope',
+    [],
+    stack4Codes($protocol->validate(stack4UrlDocument([stack4Url('https://example.com/outside/../folder/page')], $location))),
 );
 $indexBoundary = $protocol->validate(stack4IndexDocument([new SitemapIndexEntryValidationInputDTO('https://other.example.com/child.xml')], $location));
 stack4AssertDiagnostic('Sitemap Index same-site violation target', $indexBoundary, 'sitemap_location_scope_violation', 'error', 'sitemap', null, 'sitemap_index_entry', 0, null);
@@ -1253,12 +1253,28 @@ foreach ([
     ['https://example.com/folder/deeper/child.xml', false],
     ['https://example.com/child.xml', true],
     ['https://example.com/foldered/child.xml', true],
+    ['https://example.com/folder/a/../../out/child.xml', true],
+    ['https://example.com/folder/%2e%2E/child.xml', true],
+    ['https://example.com/folder/..', true],
+    ['https://example.com/other/../folder/child.xml', false],
+    ['https://example.com/../folder/./child.xml', false],
+    ['https://example.com/%66older/child.xml', false],
+    ['https://example.com/folder%2Fchild.xml', true],
+    ['https://example.com//folder/child.xml', true],
+    ['https://example.com', true],
     ['https://other.example.com/child.xml', false],
     ['/child.xml', false],
 ] as [$indexChild, $isOutsideDirectory]) {
     $indexDirectory = $google->validate(stack4IndexDocument([new SitemapIndexEntryValidationInputDTO($indexChild)], $location));
     stack4AssertSame('Google Sitemap Index directory rule: ' . $indexChild, $isOutsideDirectory, in_array('google_sitemap_index_child_outside_directory', stack4Codes($indexDirectory), true));
 }
+foreach (['/مجلد/index.xml', '/%d9%85%D8%AC%D9%84%D8%AF/index.xml', '/x/../مجلد/index.xml'] as $arabicIndexPath) {
+    $arabicLocation = new SitemapValidationLocationDTO('https', 'example.com', null, $arabicIndexPath);
+    foreach (['https://example.com/مجلد/child.xml', 'https://example.com/%D9%85%D8%AC%D9%84%D8%AF/child.xml'] as $arabicChild) {
+        stack4AssertNotHasCode("{$arabicChild} is in the directory of {$arabicIndexPath}", $google->validate(stack4IndexDocument([new SitemapIndexEntryValidationInputDTO($arabicChild)], $arabicLocation)), 'google_sitemap_index_child_outside_directory');
+    }
+}
+stack4AssertSame('a page outside the directory through dot segments is reported', ['sitemap_location_scope_unverified'], stack4Codes($protocol->validate(stack4UrlDocument([stack4Url('https://example.com/folder/../page')], $location))));
 $indexOutsideDirectory = $google->validate(stack4IndexDocument([new SitemapIndexEntryValidationInputDTO('https://example.com/child.xml')], $location));
 
 $indexLoc = static fn(int $bytes): string => str_pad('https://example.com/', $bytes, 'a');
