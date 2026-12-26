@@ -159,6 +159,10 @@ jsonLdValueListAssertSame(
     ['@id' => '#r', 'bestRating' => 5.0, '@type' => 'Rating'],
     (new ReviewJsonLdBuilder())->setReviewRating(['@id' => '#r'], 5.0)->toArray()['reviewRating'],
 );
+foreach ([['@value' => 4], ['@list' => [['@type' => 'Rating', 'ratingValue' => 4]]], ['@set' => []]] as $notANode) {
+    jsonLdValueListAssertSame('rating bounds need a node', $notANode, (new ReviewJsonLdBuilder())->setReviewRating($notANode, 5.0, 1.0)->toArray()['reviewRating']);
+    jsonLdValueListAssertSame('rating bounds skip only the items that are not nodes', [$notANode, ['@type' => 'Rating', 'ratingValue' => 3, 'bestRating' => 5.0]], (new ReviewJsonLdBuilder())->setReviewRating([$notANode, 3], 5.0)->toArray()['reviewRating']);
+}
 jsonLdValueListAssertSame(
     'a node with an @id and data gets the type',
     ['@id' => '#a', 'name' => 'A', '@type' => 'Person'],

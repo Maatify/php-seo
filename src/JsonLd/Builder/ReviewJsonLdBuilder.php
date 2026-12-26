@@ -31,7 +31,11 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('itemReviewed', is_array($itemReviewed) && array_is_list($itemReviewed) ? array_map($toNode, $itemReviewed) : $toNode($itemReviewed));
     }
 
-    /** @param int|float|string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $rating */
+    /**
+     * The bounds are added to rating nodes only. An object with `@value`, `@list`, or `@set` cannot hold them, so it stays unchanged.
+     *
+     * @param int|float|string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $rating
+     */
     public function setReviewRating(int|float|string|array|JsonLdBuilderInterface $rating, ?float $bestRating = null, ?float $worstRating = null): static
     {
         $toNode = static fn(mixed $value): mixed => is_int($value) || is_float($value) ? ['@type' => 'Rating', 'ratingValue' => $value] : $value;
@@ -51,7 +55,7 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
                 }
             }
 
-            if (!is_array($item) || $bounds === []) {
+            if (!is_array($item) || $bounds === [] || array_intersect(['@value', '@list', '@set'], array_keys($item)) !== []) {
                 return $item;
             }
 
