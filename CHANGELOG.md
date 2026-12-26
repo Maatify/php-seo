@@ -107,7 +107,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `GoogleRobotsMetaValidator` now reports `nosnippet` with a `max-video-preview` other than `0` as `robots_meta_conflicting_rules`, because `nosnippet` also forbids video previews.
 - **Fixed:** `GoogleRobotsMetaValidator` no longer reports `robots_meta_noindex_with_other_canonical` for two spellings of one URL, such as `https://EXAMPLE.com:443/a` and `https://example.com/a`.
 - **Changed (breaking):** `MetaRobotsBuilder::add()` now accepts several rules separated by commas, ignores the case of known rules, and ignores empty text. `index()->add("noindex, nofollow")` and `add("NONE")->index()` previously output conflicting rules. The comma inside an `unavailable_after` date is kept. The `robots` list of `SeoPagePresetFactory` follows the same rules.
-- **Changed (breaking):** `GoogleCanonicalValidator` now reports a canonical URL with another scheme or an invalid host, such as `ftp://x/a` or `https://`, as `canonical_invalid_url` (warning). It previously reported nothing. An empty value still means that there is no canonical URL.
+- **Changed (breaking):** `GoogleCanonicalValidator` now reports an invalid canonical URL, such as `ftp://x/a`, `https://`, or a URL with a space, as `canonical_invalid_url` (warning). It previously reported nothing. An empty value still means that there is no canonical URL.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

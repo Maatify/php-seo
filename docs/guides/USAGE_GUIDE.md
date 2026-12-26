@@ -1304,7 +1304,7 @@ from this compact view:
 | `unavailable_after` evidence `unknown` | same diagnostic / info / evidence state `unknown` |
 | Google sitemap host evidence `unknown` | `google_sitemap_host_context` / info / evidence state `unknown` |
 | Relative canonical candidate | `canonical_relative_provider_best_practice` / warning |
-| Canonical with another scheme, such as `ftp://`, or an invalid host | `canonical_invalid_url` / warning |
+| Canonical such as `ftp://x/a`, or with an invalid host or a raw space | `canonical_invalid_url` / warning |
 | Open Graph with title only | warnings for missing `og:description`, `og:image`, `og:type`, and `og:url` |
 
 An `openGraph` or `og` array or object, or any of `openGraphTitle`,

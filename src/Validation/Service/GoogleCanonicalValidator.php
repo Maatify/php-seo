@@ -27,7 +27,7 @@ final class GoogleCanonicalValidator
         } elseif ($canonical !== '' && !HttpUrlValidator::isValid($canonical)) {
             $diagnostics[] = self::diagnostic(
                 'canonical_invalid_url',
-                'The canonical URL is not a valid absolute HTTP or HTTPS URL, so it cannot name a page in Search.',
+                'The canonical URL is not a valid absolute HTTP or HTTPS URL.',
             );
         }
 
