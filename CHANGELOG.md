@@ -114,6 +114,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `GoogleNewsSitemapValidator` now reports an uppercase publication language, such as `EN`, as `google_news_language_invalid`. The News sitemap schema of Google allows lowercase letters only.
 - **Fixed:** The message of `sitemap_location_scope_unverified` no longer says that no evidence was supplied when the caller supplied `unknown`.
 - **Changed (breaking):** `PdoRedirectRepository` and `PdoSeoOverrideRepository` now throw `SeoConfigurationException` when the PDO connection does not use `PDO::ERRMODE_EXCEPTION`, the default since PHP 8.0. With another mode, a failed write could previously look like a success.
+- **Added:** `ProductJsonLdBuilder` has `setAudience()`, `setHasCertification()`, `setHasAdultConsideration()`, and `setSubjectOf()` for the matching merchant listing properties of Google.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

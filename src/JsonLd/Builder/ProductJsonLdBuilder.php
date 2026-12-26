@@ -106,6 +106,48 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('category', $category);
     }
 
+    /**
+     * Google supports only `PeopleAudience`, with `suggestedGender`, `suggestedMinAge`, and `suggestedMaxAge` in years.
+     *
+     * @param array<string, mixed>|JsonLdBuilderInterface $audience
+     */
+    public function setAudience(array|JsonLdBuilderInterface $audience): static
+    {
+        return $this->set('audience', $this->normalizeTypedValues($audience, 'PeopleAudience'));
+    }
+
+    /**
+     * Google requires `issuedBy` and `name`, and reads at most 10 certifications.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $certification
+     */
+    public function setHasCertification(array|JsonLdBuilderInterface $certification): static
+    {
+        return $this->set('hasCertification', $this->normalizeTypedValues($certification, 'Certification'));
+    }
+
+    /** Google supports only `https://schema.org/SexualContentConsideration`. */
+    public function setHasAdultConsideration(string $hasAdultConsideration): static
+    {
+        return $this->set('hasAdultConsideration', $hasAdultConsideration);
+    }
+
+    /**
+     * Links a 3D model, the only `subjectOf` value that Google documents for a product, at most one per product.
+     * Another type needs its own `@type`.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $subjectOf text, also inside a list, is the URL of a `.gltf` or `.glb` file
+     */
+    public function setSubjectOf(string|array|JsonLdBuilderInterface $subjectOf): static
+    {
+        $subjectOf = is_array($subjectOf) ? $this->reindexList($subjectOf) : $subjectOf;
+        $toNode = static fn(mixed $item): mixed => is_string($item) ? ['encoding' => ['@type' => 'MediaObject', 'contentUrl' => $item]] : $item;
+        /** @var array<string, mixed>|list<mixed>|JsonLdBuilderInterface $value */
+        $value = is_array($subjectOf) && array_is_list($subjectOf) ? array_map($toNode, $subjectOf) : $toNode($subjectOf);
+
+        return $this->set('subjectOf', $this->normalizeTypedValues($value, '3DModel'));
+    }
+
     public function setUrl(string $url): static
     {
         return $this->set('url', $url);
