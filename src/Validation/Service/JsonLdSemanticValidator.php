@@ -45,11 +45,13 @@ final class JsonLdSemanticValidator
     {
         $types = self::normalizedTypes($node['@type'] ?? null);
 
-        if (in_array('Product', $types, true)) {
+        // A ProductGroup is also a Product, and an AggregateOffer is also an Offer.
+        // The parent check runs once, and the subtype check covers only the properties that the subtype adds.
+        if (array_intersect(['Product', 'ProductGroup'], $types) !== []) {
             self::validateProduct($node, $field, $issues);
         }
 
-        if (in_array('Offer', $types, true)) {
+        if (array_intersect(['Offer', 'AggregateOffer'], $types) !== []) {
             self::validateOffer($node, $field, $issues);
         }
 
@@ -178,14 +180,8 @@ final class JsonLdSemanticValidator
                 case 'highPrice':
                     self::validateProperty($issues, $value, $field . '.highPrice', ['Number', 'Text']);
                     break;
-                case 'priceCurrency':
-                    self::validateProperty($issues, $value, $field . '.priceCurrency', ['Text']);
-                    break;
                 case 'offerCount':
                     self::validateProperty($issues, $value, $field . '.offerCount', ['Integer']);
-                    break;
-                case 'availability':
-                    self::validateProperty($issues, $value, $field . '.availability', ['ItemAvailability']);
                     break;
                 case 'offers':
                     self::validateProperty($issues, $value, $field . '.offers', ['Demand', 'Offer', 'AggregateOffer', 'OfferForLease', 'OfferForPurchase']);
@@ -202,18 +198,6 @@ final class JsonLdSemanticValidator
     {
         foreach ($node as $property => $value) {
             switch ($property) {
-                case 'name':
-                    self::validateProperty($issues, $value, $field . '.name', ['Text']);
-                    break;
-                case 'description':
-                    self::validateProperty($issues, $value, $field . '.description', ['Text', 'TextObject']);
-                    break;
-                case 'brand':
-                    self::validateProperty($issues, $value, $field . '.brand', ['Brand', 'Organization']);
-                    break;
-                case 'url':
-                    self::validateProperty($issues, $value, $field . '.url', ['URL']);
-                    break;
                 case 'productGroupID':
                     self::validateProperty($issues, $value, $field . '.productGroupID', ['Text']);
                     break;
@@ -222,12 +206,6 @@ final class JsonLdSemanticValidator
                     break;
                 case 'hasVariant':
                     self::validateProperty($issues, $value, $field . '.hasVariant', ['Product']);
-                    break;
-                case 'aggregateRating':
-                    self::validateProperty($issues, $value, $field . '.aggregateRating', ['AggregateRating']);
-                    break;
-                case 'review':
-                    self::validateProperty($issues, $value, $field . '.review', ['Review']);
                     break;
             }
         }

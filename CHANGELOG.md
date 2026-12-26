@@ -87,6 +87,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** JSON-LD validation no longer reports a node reference inside `@graph`, such as `{"@id": "https://example.com/#site"}`, as `json_ld_missing_type` or, when it is the only value, as `json_ld_invalid_node`.
 - **Changed (breaking):** JSON-LD validation now accepts `@list`, `@set`, and `@reverse`, which it reported as `json_ld_missing_type`, and checks the values inside them.
 - **Changed (breaking):** JSON-LD validation now reports a `@value` that holds an array or object as `json_ld_invalid_property`, unless its `@type` is `@json`. It previously accepted it.
+- **Changed (breaking):** JSON-LD validation now checks inherited properties: those of `Product` on `ProductGroup`, and those of `Offer` on `AggregateOffer`. A node with both a type and its parent, such as `["Product", "ProductGroup"]`, no longer gets the same problem twice.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
