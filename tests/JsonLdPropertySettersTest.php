@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Maatify\Seo\JsonLd\Builder\ArticleJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\OfferJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\AggregateRatingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\LocalBusinessJsonLdBuilder;
@@ -65,6 +66,14 @@ jsonLdPropertySettersAssertOutput(OfferJsonLdBuilder::class, [
     ['setPriceSpecification', ['@type' => 'Custom'], ['@type' => 'Custom']],
     ['setPriceSpecification', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'UnitPriceSpecification'], ['name' => 'two', '@type' => 'UnitPriceSpecification']]],
     ['setValidThrough', 'text', 'text'],
+]);
+
+jsonLdPropertySettersAssertOutput(ArticleJsonLdBuilder::class, [
+    ['setIsAccessibleForFree', false, false],
+    ['setIsAccessibleForFree', true, true],
+    ['setHasPart', ['isAccessibleForFree' => false, 'cssSelector' => '.paywall'], ['isAccessibleForFree' => false, 'cssSelector' => '.paywall', '@type' => 'WebPageElement']],
+    ['setHasPart', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setHasPart', [['cssSelector' => '.one'], ['cssSelector' => '.two']], [['cssSelector' => '.one', '@type' => 'WebPageElement'], ['cssSelector' => '.two', '@type' => 'WebPageElement']]],
 ]);
 
 jsonLdPropertySettersAssertOutput(AggregateRatingJsonLdBuilder::class, [

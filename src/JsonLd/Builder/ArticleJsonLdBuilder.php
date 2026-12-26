@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     private const TYPE_ARTICLE = 'Article';
     private const TYPE_BLOG_POSTING = 'BlogPosting';
     private const TYPE_NEWS_ARTICLE = 'NewsArticle';
@@ -145,6 +149,22 @@ final class ArticleJsonLdBuilder extends AbstractJsonLdBuilder
     public function setKeywords(string|array $keywords): static
     {
         return $this->set('keywords', $keywords);
+    }
+
+    /** Use `false` when the article, or a part of it, needs a subscription or a registration. */
+    public function setIsAccessibleForFree(bool $isAccessibleForFree): static
+    {
+        return $this->set('isAccessibleForFree', $isAccessibleForFree);
+    }
+
+    /**
+     * Sets the parts of the page, such as each paid section with its `isAccessibleForFree` and `cssSelector`.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasPart
+     */
+    public function setHasPart(array|JsonLdBuilderInterface $hasPart): static
+    {
+        return $this->set('hasPart', $this->normalizeTypedValues($hasPart, 'WebPageElement'));
     }
 
     private static function normalizeType(string $type): string
