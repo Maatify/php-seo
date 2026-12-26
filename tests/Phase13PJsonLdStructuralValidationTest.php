@@ -440,6 +440,72 @@ foreach (['jsonLd' => ['@type' => 'Product', 'isRelatedTo' => $cycle], 'jsonLd.0
     $result = SeoMetaValidator::validate(validMeta13P($schema));
     assertSameValue13P('an object that contains itself is reported once', [['json_ld_invalid_node', $field]], array_map(static fn($issue): array => [$issue->code, $issue->field], $result->issues));
 }
+// Each schema comes from a function, because PHP reports a reference as a plain value after its other variables are gone.
+$selfReferences = [
+    'array' => static function (): array {
+        $node = ['@type' => 'Product'];
+        $node['isRelatedTo'] = &$node;
+        $node['isSimilarTo'] = &$node;
+
+        return $node;
+    },
+    'array inside a list' => static function (): array {
+        $node = ['@type' => 'ItemList', 'itemListElement' => []];
+        $node['itemListElement'][] = &$node;
+
+        return $node;
+    },
+    'array inside another node' => static function (): array {
+        $node = ['@type' => 'Product', 'offers' => ['@type' => 'Offer']];
+        $node['offers']['itemOffered'] = &$node;
+
+        return $node;
+    },
+    'two arrays that hold each other' => static function (): array {
+        $first = ['@type' => 'Product'];
+        $second = ['@type' => 'Product', 'isRelatedTo' => &$first];
+        $first['isRelatedTo'] = &$second;
+
+        return $first;
+    },
+    'array inside a graph' => static function (): array {
+        $node = ['@type' => 'Product'];
+        $node['isRelatedTo'] = [&$node];
+
+        return ['@graph' => [$node]];
+    },
+    'array of an object' => static function (): array {
+        $product = (object) ['@type' => 'Product', 'offers' => ['@type' => 'Offer']];
+        $product->offers['itemOffered'] = [&$product->offers];
+
+        return ['@type' => 'ItemList', 'about' => $product];
+    },
+];
+foreach ($selfReferences as $label => $schema) {
+    foreach (['jsonLd' => $schema(), 'jsonLd.0' => [$schema()]] as $field => $jsonLd) {
+        $result = SeoMetaValidator::validate(validMeta13P($jsonLd));
+        assertSameValue13P("{$label}: one issue for a self reference at {$field}", [['json_ld_invalid_node', $field]], array_map(static fn($issue): array => [$issue->code, $issue->field], $result->issues));
+    }
+}
+// Xdebug stops deep recursion by default. This has no effect without Xdebug.
+ini_set('xdebug.max_nesting_level', '5000');
+foreach (['arrays' => false, 'objects and arrays' => true] as $label => $withObjects) {
+    foreach ([512 => [], 513 => [['json_ld_invalid_node', 'jsonLd']]] as $levels => $expected) {
+        $deep = ['@type' => 'Product'];
+        for ($level = 1; $level < $levels; ++$level) {
+            $deep = ['@type' => 'Product', 'isRelatedTo' => $withObjects && $level % 2 === 0 ? (object) $deep : $deep];
+        }
+
+        assertSameValue13P("json_encode() with {$levels} levels of {$label}", $expected === [], json_encode($deep) !== false);
+        $result = SeoMetaValidator::validate(validMeta13P($deep));
+        assertSameValue13P("{$levels} levels of {$label}", $expected, array_map(static fn($issue): array => [$issue->code, $issue->field], $result->issues));
+    }
+}
+$brand = ['@type' => 'Brand', 'logo' => ['name' => 'x']];
+$sharedByReference = ['@type' => 'Product', 'brand' => &$brand, 'isRelatedTo' => ['@type' => 'Product', 'brand' => &$brand]];
+$sharedResult = SeoMetaValidator::validate(validMeta13P($sharedByReference));
+assertSameValue13P('an array in two places by reference is not a cycle and is checked in both', ['jsonLd.brand.logo.@type', 'jsonLd.isRelatedTo.brand.logo.@type'], array_map(static fn($issue): ?string => $issue->field, $sharedResult->issues));
+assertSameValue13P('the array of the caller does not change', ['@type' => 'Brand', 'logo' => ['name' => 'x']], $brand);
 // Every object refers to every other one, so there are too many paths to follow each of them.
 $linked = array_map(static fn(int $number): object => (object) ['@type' => 'Product', 'name' => 'Product ' . $number], range(1, 50));
 foreach ($linked as $product) {

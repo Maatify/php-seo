@@ -13,6 +13,9 @@ use Maatify\Seo\Validation\DTO\SeoValidationResultDTO;
 
 final class SeoMetaValidator
 {
+    /** The default depth of json_encode(). */
+    private const JSON_MAX_DEPTH = 512;
+
     /**
      * @param array<string, mixed>|object $meta
      * @param array<string, mixed> $options
@@ -295,9 +298,9 @@ final class SeoMetaValidator
         }
 
         if (!array_is_list($jsonLd)) {
-            $jsonLd = self::jsonLdArray($jsonLd);
+            $jsonLd = self::readJsonLdSchema($jsonLd);
             if ($jsonLd === null) {
-                $issues[] = self::jsonLdCycleIssue('jsonLd');
+                $issues[] = self::unwritableJsonLdIssue('jsonLd');
                 return;
             }
 
@@ -321,9 +324,9 @@ final class SeoMetaValidator
                 continue;
             }
 
-            $schema = self::jsonLdArray($schema);
+            $schema = self::readJsonLdSchema($schema);
             if ($schema === null) {
-                $issues[] = self::jsonLdCycleIssue('jsonLd.' . $key);
+                $issues[] = self::unwritableJsonLdIssue('jsonLd.' . $key);
                 continue;
             }
 
@@ -483,11 +486,59 @@ final class SeoMetaValidator
     }
 
     /**
+     * @param array<array-key, mixed> $schema
+     * @return array<array-key, mixed>|null Null when json_encode() cannot write the schema.
+     */
+    private static function readJsonLdSchema(array $schema): ?array
+    {
+        if (self::isTooDeep($schema)) {
+            return null;
+        }
+
+        $read = [];
+        $schema = self::jsonLdArray($schema, $read);
+
+        // The objects are arrays now, so a second count includes their levels.
+        return $schema === null || ($read !== [] && self::isTooDeep($schema)) ? null : $schema;
+    }
+
+    /**
+     * Whether the array has more levels than json_encode() writes by default. An array that contains itself through a
+     * PHP reference has no end, so it is always too deep. PHP offers no reliable way to find such a reference.
+     *
+     * @param array<array-key, mixed> $value
+     */
+    private static function isTooDeep(array $value): bool
+    {
+        // One iterator for each open level. A recursive call for each level could reach the nesting limit of Xdebug.
+        $levels = [new \ArrayIterator($value)];
+        while ($levels !== []) {
+            $level = $levels[array_key_last($levels)];
+            if (!$level->valid()) {
+                array_pop($levels);
+                continue;
+            }
+
+            $item = $level->current();
+            $level->next();
+            if (is_array($item)) {
+                if (count($levels) === self::JSON_MAX_DEPTH) {
+                    return true;
+                }
+
+                $levels[] = new \ArrayIterator($item);
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Replaces the PHP objects in a schema with the arrays that give the same JSON.
      *
      * @param array<array-key, mixed> $value
      * @param array<int, array{object, array<array-key, mixed>|null}> $read The objects read so far by id, with their content, so each object is read once. Null content means that the read has not finished.
-     * @return array<array-key, mixed>|null Null when an object contains itself, because such a schema has no JSON form.
+     * @return array<array-key, mixed>|null Null when an object or array contains itself.
      */
     private static function jsonLdArray(array $value, array &$read = []): ?array
     {
@@ -508,7 +559,7 @@ final class SeoMetaValidator
 
                     // Keeping the object stops PHP from giving its id to another object.
                     $read[$id] = [$item, null];
-                    $read[$id] = [$item, self::jsonLdArray($properties, $read)];
+                    $read[$id] = [$item, self::isTooDeep($properties) ? null : self::jsonLdArray($properties, $read)];
                 }
 
                 $content = $read[$id][1];
@@ -526,9 +577,9 @@ final class SeoMetaValidator
         return $result;
     }
 
-    private static function jsonLdCycleIssue(string $field): SeoValidationIssueDTO
+    private static function unwritableJsonLdIssue(string $field): SeoValidationIssueDTO
     {
-        return self::issue('json_ld_invalid_node', 'error', 'A JSON-LD schema should not have a PHP object that contains itself, because json_encode() cannot write it.', $field);
+        return self::issue('json_ld_invalid_node', 'error', 'A JSON-LD schema should not have a PHP object or array that contains itself, or more than ' . self::JSON_MAX_DEPTH . ' levels, because json_encode() cannot write it.', $field);
     }
 
     /**
