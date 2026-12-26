@@ -225,6 +225,16 @@ foreach ([
     assertSameValue22("{$inspectionUrl} message for {$propertyUrl}", !$isUnderProperty, str_contains($propertyMessage, 'under the siteUrl property'));
 }
 
+foreach (['en' => true, 'de-CH' => true, 'zh-Hant-TW' => true, 'es-419' => true, 'not a language!' => false, 'en_US' => false, 'en-' => false, 'e' => false, 'عربي' => false] as $languageCode => $isLanguageTag) {
+    $languageTransport = phase22Service(phase22BaseResponse());
+    try {
+        (new SearchConsoleInspectionService($languageTransport, new SearchConsoleResponseMapper()))->inspect(new SearchConsoleInspectionRequestDTO('https://example.com/a', 'https://example.com/', $languageCode));
+    } catch (SearchConsoleInvalidRequestException $exception) {
+        assertTrueValue22('a wrong language code names its field', str_contains($exception->getMessage(), 'languageCode'));
+    }
+    assertSameValue22("language code {$languageCode}", $isLanguageTag ? 1 : 0, $languageTransport->calls);
+}
+
 $unicodeHostMessage = '';
 $unicodeHostTransport = phase22Service(phase22BaseResponse());
 try {

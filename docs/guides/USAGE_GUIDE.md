@@ -2591,6 +2591,8 @@ a URL outside it: a URL-prefix property covers one protocol, host, port, and
 path prefix, and a domain property covers all its subdomains and protocols. A
 `siteUrl` with a non-ASCII host is not checked, because the package cannot
 compare that host with the Punycode form of `inspectionUrl`.
+`languageCode` must have the shape of a BCP 47 tag, such as `en-US`; the service
+does not check that Google supports the language.
 The Host transport returns `httpStatus` plus a decoded body. The service
 validates the request, invokes the transport once, and maps the body. Invalid
 requests, malformed required response shape, and non-2xx transport responses
