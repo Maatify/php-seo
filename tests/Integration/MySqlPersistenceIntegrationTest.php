@@ -241,6 +241,11 @@ function mysqlPersistenceVerifyRedirects(PDO $pdo): void
     mysqlPersistenceAssertSame(null, $goneRedirect->targetEntityType, '410 target entity type remains nullable.');
     mysqlPersistenceAssertSame(null, $goneRedirect->targetEntityId, '410 target entity ID remains nullable.');
 
+    $temporaryId = $commands->create(new CreateRedirectCommand('article', 4, '/temporary', 'article', 'post-12', 307));
+    mysqlPersistenceAssertSame(307, $queries->getById($temporaryId)->httpStatus, 'Temporary redirect status is persisted.');
+    $commands->update(new UpdateRedirectCommand($temporaryId, 'article', 'post-12', 302));
+    mysqlPersistenceAssertSame(302, $queries->getById($temporaryId)->httpStatus, 'Temporary redirect status is updated.');
+
     $commands->softDelete($redirectId);
     mysqlPersistenceAssertThrows(
         SeoNotFoundException::class,

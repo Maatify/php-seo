@@ -697,7 +697,7 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 
 try {
-    $commands->create(new CreateRedirectCommand('article', 1, '/old', null, null, 302));
+    $commands->create(new CreateRedirectCommand('article', 1, '/old', null, null, 308));
 } catch (SeoInvalidArgumentException $exception) {
     error_log($exception::class . ': ' . $exception->getMessage());
     $hostOutcome = ['httpStatus' => 400, 'code' => 'invalid_seo_input'];

@@ -6,6 +6,7 @@ namespace Maatify\Seo\Redirect\Service;
 
 use Maatify\Seo\Contract\HostUrlGeneratorInterface;
 use Maatify\Seo\Exception\SeoConfigurationException;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Exception\SeoNotFoundException;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\Redirect\Command\ResolveRedirectCommand;
@@ -36,7 +37,11 @@ final readonly class RedirectManagerService
             return RedirectDecisionDTO::gone($redirect);
         }
 
-        return RedirectDecisionDTO::permanent($redirect, $this->generateTargetUrl($redirect));
+        $targetUrl = $this->generateTargetUrl($redirect);
+
+        return in_array($redirect->httpStatus, [302, 307], true)
+            ? RedirectDecisionDTO::temporary($redirect, $targetUrl)
+            : RedirectDecisionDTO::permanent($redirect, $targetUrl);
     }
 
     public function recordPermanentRedirect(
@@ -57,6 +62,32 @@ final readonly class RedirectManagerService
             $targetEntityType,
             $targetEntityId,
             301,
+        ));
+    }
+
+    /** @param int $httpStatus 302, or 307 when the client must repeat the request with the same method. */
+    public function recordTemporaryRedirect(
+        string $entityType,
+        int $languageId,
+        string $requestedSlug,
+        string $targetEntityType,
+        string $targetEntityId,
+        int $httpStatus = 302,
+    ): int {
+        if (!in_array($httpStatus, [302, 307], true)) {
+            throw SeoInvalidArgumentException::invalidHttpStatus($httpStatus);
+        }
+        if ($this->redirectCommandService === null) {
+            throw SeoConfigurationException::missingDependency(RedirectCommandService::class);
+        }
+
+        return $this->redirectCommandService->create(new CreateRedirectCommand(
+            $entityType,
+            $languageId,
+            $requestedSlug,
+            $targetEntityType,
+            $targetEntityId,
+            $httpStatus,
         ));
     }
 

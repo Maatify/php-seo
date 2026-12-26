@@ -113,7 +113,8 @@ $redirectRepository = new class implements RedirectRepositoryInterface {
 };
 $redirectRow = ['entity_type' => 'product', 'language_id' => 1, 'requested_slug' => 'old', 'target_entity_type' => 'product', 'target_entity_id' => '10', 'http_status' => 301];
 $redirectPayload = ['schema_version' => '2.0', 'data' => ['seo_overrides' => [], 'redirects' => [
-    ['http_status' => 302] + $redirectRow,
+    ['http_status' => 308] + $redirectRow,
+    ['http_status' => 307] + $redirectRow,
     ['target_entity_id' => null] + $redirectRow,
     ['target_entity_type' => null, 'target_entity_id' => null, 'http_status' => 410] + $redirectRow,
     $redirectRow,
@@ -122,8 +123,8 @@ $redirectImporter = new SeoMetadataImporter(redirectRepository: $redirectReposit
 $redirectDryRun = $redirectImporter->importArray($redirectPayload, true);
 same(0, $redirectRepository->creates, 'Importer dry-run writes nothing');
 $redirectImport = $redirectImporter->importArray($redirectPayload);
-same(2, $redirectRepository->creates, 'Importer writes only the accepted redirects');
-same([2, 2], [$redirectDryRun->created, $redirectDryRun->failed], 'Importer dry-run rejects a 302 redirect and a 301 redirect without a target');
+same(3, $redirectRepository->creates, 'Importer writes only the accepted redirects');
+same([3, 2], [$redirectDryRun->created, $redirectDryRun->failed], 'Importer dry-run rejects a 308 redirect and a 301 redirect without a target');
 same([$redirectImport->created, $redirectImport->failed, $redirectImport->errors], [$redirectDryRun->created, $redirectDryRun->failed, $redirectDryRun->errors], 'Importer dry-run reports the same rows as the import');
 $result = new SeoMetadataImportResultDTO(1, 2, 3, 4, ['err'], true);
 same(2, $result->toArray()['updated'], 'Import result DTO serializes updated count');

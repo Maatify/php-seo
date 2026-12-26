@@ -301,6 +301,7 @@ $pageRenderer = new SeoPageRenderService(
 );
 foreach ([
     [RedirectCommandService::class, static fn() => $redirectManager->recordPermanentRedirect('page', 1, 'old', 'page', '2')],
+    [RedirectCommandService::class, static fn() => $redirectManager->recordTemporaryRedirect('page', 1, 'old', 'page', '2')],
     [RedirectCommandService::class, static fn() => $redirectManager->recordGoneRedirect('page', 1, 'old')],
     [RedirectManagerService::class, static fn() => $pageRenderer->renderWithRedirectDecision(new RenderSeoPageCommand('page', '1', 1, 'Title', null), 'old')],
     [SitemapGeneratorService::class, static fn() => $pageRenderer->generateUrlSitemap([])],

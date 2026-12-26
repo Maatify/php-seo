@@ -13,13 +13,13 @@ final readonly class UpdateAdminRedirectCommand
         if ($this->id < 1) {
             throw SeoInvalidArgumentException::invalidId('id');
         }
-        if ($this->httpStatus !== 301 && $this->httpStatus !== 410) {
+        if (!in_array($this->httpStatus, [301, 302, 307, 410], true)) {
             throw SeoInvalidArgumentException::invalidHttpStatus($this->httpStatus);
         }
-        if ($this->httpStatus === 301 && ($this->targetEntityType === null || trim($this->targetEntityType) === '')) {
+        if ($this->httpStatus !== 410 && ($this->targetEntityType === null || trim($this->targetEntityType) === '')) {
             throw SeoInvalidArgumentException::emptyField('targetEntityType');
         }
-        if ($this->httpStatus === 301 && ($this->targetEntityId === null || trim($this->targetEntityId) === '')) {
+        if ($this->httpStatus !== 410 && ($this->targetEntityId === null || trim($this->targetEntityId) === '')) {
             throw SeoInvalidArgumentException::emptyField('targetEntityId');
         }
     }
