@@ -379,7 +379,7 @@ While the SEO library provides a `SeoBindings.php` file mapping interfaces to fa
 
 ## 11. Persistence Integration Guidance
 
-The Host creates and configures PDO from its own configuration, then injects that object into the package repository. The package does not read `.env`, create the Host database connection, own Host configuration, or install/migrate its schema.
+The Host creates and configures PDO from its own configuration, then injects that object into the package repository. The connection must use `PDO::ERRMODE_EXCEPTION`, the default since PHP 8.0; with another mode the repository constructor throws `SeoConfigurationException`, because a failed statement would otherwise look like a success. The package does not read `.env`, create the Host database connection, own Host configuration, or install/migrate its schema.
 
 The Host owns entity URLs and slug generation, normalization, uniqueness, current values, history, and old-slug lookup. SEO does not require a Slug library or persist slug lifecycle data. It accepts a Host-provided slug only as an optional input to its SEO-owned `HostUrlGeneratorInterface`; if the Host uses a separate Slug library, the Host or an adapter connects it to SEO.
 
@@ -708,7 +708,7 @@ try {
 }
 ```
 
-`SeoConfigurationException` reports a missing optional service: `RedirectManagerService` throws it when it records a redirect without a `RedirectCommandService`, and `SeoPageRenderService` throws it when a method needs a service that it did not receive. The PDO duplicate path throws `SeoCodeAlreadyExistsException`. No current operation throws `SeoConflictException`; the package keeps it for conflicts that are not duplicates. Catch the concrete type the operation documents instead of assuming all conflicts share one concrete class.
+`SeoConfigurationException` reports a PDO connection without `PDO::ERRMODE_EXCEPTION`, or a missing optional service: `RedirectManagerService` throws it when it records a redirect without a `RedirectCommandService`, and `SeoPageRenderService` throws it when a method needs a service that it did not receive. The PDO duplicate path throws `SeoCodeAlreadyExistsException`. No current operation throws `SeoConflictException`; the package keeps it for conflicts that are not duplicates. Catch the concrete type the operation documents instead of assuming all conflicts share one concrete class.
 
 The inherited `MaatifyException` API on the concrete SEO exception classes exposes `getErrorCode()`, `getCategory()`, `getHttpStatus()`, `isSafe()`, `isRetryable()`, and `getMeta()`. The `SeoExceptionInterface` marker itself only extends `Throwable`; code typed only to that marker should not assume those additional methods. The maintained `ExceptionArchitectureTest.php` verifies package classifications including Not Found `404`, invalid argument `400`, and conflict `409`. Treat those as package classifications available to Host policy, not a mandate that every operation map to the same response in every application. Log internal failures as appropriate and choose the user-facing response/message in the Host; do not expose internal exception messages automatically.
 

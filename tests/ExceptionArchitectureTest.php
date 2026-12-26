@@ -266,7 +266,14 @@ foreach ([
 
 // A PDO that finds nothing is enough to reach the check for the missing service.
 $pdo = new class extends PDO {
+    public int $errorMode = PDO::ERRMODE_EXCEPTION;
+
     public function __construct() {}
+
+    public function getAttribute(int $attribute): mixed
+    {
+        return $attribute === PDO::ATTR_ERRMODE ? $this->errorMode : null;
+    }
 
     /** @param array<mixed> $options */
     public function prepare(string $query, array $options = []): PDOStatement|false
@@ -274,6 +281,19 @@ $pdo = new class extends PDO {
         throw new SeoNotFoundException('No override.');
     }
 };
+foreach ([PDO::ERRMODE_SILENT, PDO::ERRMODE_WARNING] as $errorMode) {
+    $pdo->errorMode = $errorMode;
+    foreach ([PdoRedirectRepository::class, PdoSeoOverrideRepository::class] as $repositoryClass) {
+        $errorModeException = null;
+        try {
+            new $repositoryClass($pdo);
+        } catch (SeoConfigurationException $errorModeException) {
+        }
+        testExceptionArchitectureTestAssertSameValue('The PDO connection must use PDO::ERRMODE_EXCEPTION.', $errorModeException?->getMessage(), "{$repositoryClass} rejects PDO error mode {$errorMode}");
+    }
+}
+$pdo->errorMode = PDO::ERRMODE_EXCEPTION;
+
 $redirectManager = new RedirectManagerService(new RedirectQueryService(new PdoRedirectRepository($pdo)));
 $pageRenderer = new SeoPageRenderService(
     new MetaGeneratorService(new SeoOverrideQueryService(new PdoSeoOverrideRepository($pdo))),

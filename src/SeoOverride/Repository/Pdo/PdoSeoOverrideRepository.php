@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\SeoOverride\Repository\Pdo;
 
+use Maatify\Seo\Common\Service\PdoErrorMode;
 use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
 use Maatify\Seo\SeoOverride\Command\CreateSeoOverrideCommand;
 use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
@@ -13,7 +14,11 @@ use PDO;
 
 final readonly class PdoSeoOverrideRepository implements SeoOverrideRepositoryInterface
 {
-    public function __construct(private PDO $pdo) {}
+    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION */
+    public function __construct(private PDO $pdo)
+    {
+        PdoErrorMode::requireExceptions($pdo);
+    }
 
     public function create(CreateSeoOverrideCommand $command): int
     {
