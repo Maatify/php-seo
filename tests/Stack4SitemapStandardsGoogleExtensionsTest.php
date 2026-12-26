@@ -867,6 +867,27 @@ foreach (['thumbnailLoc', 'contentLoc', 'playerLoc'] as $field) {
         default => 'google_video_player_loc_invalid_url',
     });
 }
+foreach ([
+    ['rtmp://cdn.example.com/a.mp4', ['google_video_protocol_unsupported']],
+    ['RTSP://cdn.example.com/a.mp4', ['google_video_protocol_unsupported']],
+    ['ftp://cdn.example.com/a.mp4', []],
+    ['HTTP://cdn.example.com/a.mp4', []],
+] as [$mediaUrl, $protocolCodes]) {
+    foreach (['thumbnailLoc' => 'thumbnail_loc', 'contentLoc' => 'content_loc', 'playerLoc' => 'player_loc'] as $property => $field) {
+        $protocolMedia = [
+            'thumbnailLoc' => 'https://cdn.example.com/thumb.jpg',
+            'title' => 'Title',
+            'description' => 'Description',
+            'contentLoc' => 'https://cdn.example.com/content.mp4',
+            'playerLoc' => 'https://cdn.example.com/player',
+        ];
+        $protocolMedia[$property] = $mediaUrl;
+        $protocolResult = $videos->validate(stack4UrlDocument([stack4Url(options: ['videos' => [new SitemapVideoValidationInputDTO(...$protocolMedia)]])]));
+        $protocolDiagnostics = array_values(array_filter(stack4Diagnostics($protocolResult), static fn(array $diagnostic): bool => $diagnostic['severity'] === 'warning'));
+        stack4AssertSame("Video protocol {$mediaUrl} in {$field}", $protocolCodes, array_column($protocolDiagnostics, 'code'));
+        stack4AssertSame("Video protocol field for {$mediaUrl} in {$field}", $protocolCodes === [] ? [] : [$field], array_column($protocolDiagnostics, 'field'));
+    }
+}
 $videoAcceptedFieldValues = [
     'https://example.com/path',
     'http://example.com/',

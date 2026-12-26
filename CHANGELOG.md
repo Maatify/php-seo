@@ -110,6 +110,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `GoogleCanonicalValidator` now reports an invalid canonical URL, such as `ftp://x/a`, `https://`, or a URL with a space, as `canonical_invalid_url` (warning). It previously reported nothing. An empty value still means that there is no canonical URL.
 - **Changed (breaking):** `GoogleRobotsTxtValidator` and `Rfc9309RobotsValidator` now stop after 1,000 line diagnostics and add `robots_google_diagnostics_limit_reached` or `robots_rfc9309_diagnostics_limit_reached` (info). A 500 KB file of unknown lines previously returned 250,000 diagnostics.
 - **Changed (breaking):** `GoogleRobotsMetaValidator` now reports another rule inside an `unavailable_after` value, as in `unavailable_after: 2030-01-01, noindex`, as `robots_meta_rule_inside_unavailable_after` (warning). It previously gave no sign that the validator did not read `noindex`.
+- **Changed (breaking):** `GoogleVideoSitemapValidator` now reports a video, player, or thumbnail URL with a protocol other than HTTP and FTP, such as `rtmp://`, as `google_video_protocol_unsupported` (warning).
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
