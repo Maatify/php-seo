@@ -2809,15 +2809,16 @@ $productResult = $service->getProductDiagnostics(
 $aggregateResult = $service->listAggregateProductDiagnostics(
     new MerchantCenterAggregateRequestDTO(
         parent: 'accounts/123',
-        pageSize: 100, // Provider may coerce >250, library passes it through
+        pageSize: 100, // Google lowers a value above 250 to 250
     )
 );
 ```
 
 The service accepts only `accounts/{account}` as `parent` and
 `accounts/{account}/products/{product}` as `name`, the formats that Google
-publishes. Another value throws `MerchantCenterInvalidRequestException` before
-the transport is called.
+publishes, and a `pageSize` from 1 to 2147483647, the largest `int32`. Another
+value throws `MerchantCenterInvalidRequestException` before the transport is
+called.
 
 The transport puts the product name in the URL as it is. If a part of the
 product ID, such as the offer ID, contains `/`, `%`, or `~`, Google requires the
