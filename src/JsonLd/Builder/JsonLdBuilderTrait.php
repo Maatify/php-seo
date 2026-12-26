@@ -83,8 +83,7 @@ trait JsonLdBuilderTrait
             try {
                 $resolved = $node->toArray();
                 unset($resolved['@context']);
-                // The builders of this package have already checked their arrays.
-                if (!$node instanceof self && JsonDepth::isTooDeep($resolved)) {
+                if (JsonDepth::isTooDeep($resolved)) {
                     throw JsonLdBuildException::schemaContainsItself();
                 }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Maatify\Seo\JsonLd\Builder\AbstractJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\AggregateRatingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ArticleJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\CollectionPageJsonLdBuilder;
@@ -158,6 +159,24 @@ $selfContainer = static function (): array {
 
     return $container;
 };
+$bigSelfArray = static function (): array {
+    $node = array_fill_keys(range(1, 20000), 'x') + ['name' => 'x'];
+    $node['knows'] = &$node;
+
+    return $node;
+};
+$changedOutput = new class ($selfArray('knows')) extends AbstractJsonLdBuilder {
+    /** @param array<string, mixed> $extra */
+    public function __construct(private array $extra)
+    {
+        parent::__construct();
+    }
+
+    public function toArray(): array
+    {
+        return parent::toArray() + $this->extra;
+    }
+};
 $self = $newJane();
 $cycles = [
     'a builder in itself' => static fn(): JsonLdBuilderInterface => $self->set('knows', $self),
@@ -167,6 +186,7 @@ $cycles = [
     'a builder and one of another package' => static fn(): JsonLdBuilderInterface => $pair($newJane(), $newPlainBuilder()),
     'an array in itself' => static fn(): JsonLdBuilderInterface => $newJane()->set('knows', $selfArray('knows')),
     'an array of a builder of another package' => static fn(): JsonLdBuilderInterface => $newJane()->set('knows', $newPlainBuilder()->set('knows', $selfArray('knows'))),
+    'a builder that adds such an array to its output' => static fn(): JsonLdBuilderInterface => $newJane()->set('knows', $changedOutput),
     'a container in itself' => static fn(): JsonLdBuilderInterface => (new ArticleJsonLdBuilder())->setAuthor($selfContainer()),
     'a comment in itself' => static fn(): JsonLdBuilderInterface => (new DiscussionForumPostingJsonLdBuilder())->setComment($selfArray('comment')),
 ];
@@ -181,6 +201,15 @@ foreach ($cycles as $label => $build) {
         jsonLdNestedBuilderAssertSame("{$output}() with {$label}", 'A JSON-LD schema cannot contain itself, or have more than 512 levels. To point back to a node, use {"@id": "..."}.', $message);
     }
 }
+memory_reset_peak_usage();
+$before = memory_get_usage();
+try {
+    $newJane()->set('knows', $bigSelfArray())->toArray();
+    $failed = false;
+} catch (JsonLdBuildException) {
+    $failed = true;
+}
+jsonLdNestedBuilderAssertSame('a big array in itself fails without a copy for each level', [true, true], [$failed, memory_get_peak_usage() - $before < 20_000_000]);
 $self->remove('knows');
 jsonLdNestedBuilderAssertSame('a builder works again after the cycle is removed', [$jane, [$jane, $jane]], [$self->toArray() === ['@context' => 'https://schema.org'] + $jane ? $jane : $self->toArray(), $newJane()->set('knows', [$self, $self])->toArray()['knows']]);
 ini_set('xdebug.max_nesting_level', '5000');

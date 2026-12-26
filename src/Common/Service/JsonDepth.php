@@ -18,8 +18,9 @@ final class JsonDepth
      */
     public static function isTooDeep(array $value): bool
     {
-        // One iterator for each open level. A recursive call for each level could reach the nesting limit of Xdebug.
-        $levels = [new \ArrayIterator($value)];
+        // One generator for each open level. A recursive call for each level could reach the nesting limit of Xdebug,
+        // and an ArrayIterator would hold a copy of each level.
+        $levels = [self::arraysIn($value)];
         while ($levels !== []) {
             $level = $levels[array_key_last($levels)];
             if (!$level->valid()) {
@@ -27,17 +28,28 @@ final class JsonDepth
                 continue;
             }
 
+            if (count($levels) === self::MAX_LEVELS) {
+                return true;
+            }
+
             $item = $level->current();
             $level->next();
-            if (is_array($item)) {
-                if (count($levels) === self::MAX_LEVELS) {
-                    return true;
-                }
-
-                $levels[] = new \ArrayIterator($item);
-            }
+            $levels[] = self::arraysIn($item);
         }
 
         return false;
+    }
+
+    /**
+     * @param array<array-key, mixed> $value
+     * @return \Generator<int, array<array-key, mixed>>
+     */
+    private static function arraysIn(array $value): \Generator
+    {
+        foreach ($value as $item) {
+            if (is_array($item)) {
+                yield $item;
+            }
+        }
     }
 }
