@@ -48,7 +48,7 @@ function stack8Read(string $relativePath): string
 // This is intentionally a documentation-only test: it must not load production code.
 $loadedSourceFiles = array_values(array_filter(
     get_included_files(),
-    static fn (string $path): bool => str_contains($path, DIRECTORY_SEPARATOR . 'src' . DIRECTORY_SEPARATOR),
+    static fn(string $path): bool => str_contains($path, DIRECTORY_SEPARATOR . 'src' . DIRECTORY_SEPARATOR),
 ));
 stack8AssertTrue('Stack 8 test has no production-source dependency', $loadedSourceFiles === []);
 
@@ -401,23 +401,13 @@ foreach ([
         preg_match('/`RenderSeoPageCommand::\$schemas` accepts values that implement\s+`JsonSerializable`/', $renderGuide) === 1,
     );
     stack8AssertTrue(
-        "{$renderGuidePath} distinguishes JSON-LD builders from schema DTOs",
-        preg_match('/does not implement\s+`JsonSerializable`\s+and cannot be passed directly/', $renderGuide) === 1,
-    );
-    stack8AssertContains(
-        "{$renderGuidePath} materializes builder arrays as JsonLdSchemaDTO values",
-        $renderGuide,
-        'new JsonLdSchemaDTO($productSchemaBuilder->toArray())',
-    );
-    stack8AssertContains(
-        "{$renderGuidePath} passes the serializable DTO to RenderSeoPageCommand",
-        $renderGuide,
-        'schemas: [$productSchema]',
+        "{$renderGuidePath} says that JSON-LD builders can be passed directly",
+        preg_match('/builders of the package implement it, so you can\s+pass them directly/', $renderGuide) === 1,
     );
     stack8AssertNotContains(
-        "{$renderGuidePath} does not pass a builder directly to RenderSeoPageCommand",
+        "{$renderGuidePath} does not wrap a builder in a schema DTO",
         $renderGuide,
-        'schemas: [$productSchemaBuilder]',
+        'new JsonLdSchemaDTO($productSchemaBuilder->toArray())',
     );
 }
 

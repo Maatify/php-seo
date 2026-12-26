@@ -50,7 +50,7 @@ $productBuilder
     ->setCondition('https://schema.org/NewCondition')
     ->setAggregateRating(4.9, 150);
 
-printSection('Product Schema Output (rendered via JsonLdScriptRenderer)', $renderer->render($productBuilder->toArray()));
+printSection('Product Schema Output (rendered via JsonLdScriptRenderer)', $renderer->render($productBuilder));
 
 // --- Article JSON-LD Builder ---
 $articleBuilder = ArticleJsonLdBuilder::blogPosting();
@@ -69,7 +69,7 @@ $articleBuilder
     ->setMainEntityOfPage('https://example.com/blog/how-to-use-json-ld-builders')
     ->setKeywords(['SEO', 'JSON-LD', 'PHP']);
 
-printSection('Article/BlogPosting Schema Output (rendered via JsonLdScriptRenderer)', $renderer->render($articleBuilder->toArray()));
+printSection('Article/BlogPosting Schema Output (rendered via JsonLdScriptRenderer)', $renderer->render($articleBuilder));
 
 // --- Breadcrumb JSON-LD Builder ---
 $breadcrumbBuilder = new BreadcrumbJsonLdBuilder();
@@ -78,4 +78,4 @@ $breadcrumbBuilder
     ->addBreadcrumb('Blog', 'https://example.com/blog')
     ->addBreadcrumb('How to Use JSON-LD Builders', 'https://example.com/blog/how-to-use-json-ld-builders');
 
-printSection('Breadcrumb Schema Output (rendered via JsonLdScriptRenderer)', $renderer->render($breadcrumbBuilder->toArray()));
+printSection('Breadcrumb Schema Output (rendered via JsonLdScriptRenderer)', $renderer->render($breadcrumbBuilder));

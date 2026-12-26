@@ -25,7 +25,7 @@ final class SeoInvalidArgumentException extends InvalidArgumentMaatifyException 
 
     public static function invalidSchemaEntry(string $field): self
     {
-        return new self("Field [{$field}] must be a non-empty associative JSON-LD schema array or JsonLdSchemaDTO.", SeoErrorCode::INVALID_EMPTY_FIELD);
+        return new self("Field [{$field}] must be a non-empty associative JSON-LD schema array, a JsonLdSchemaDTO, or a JSON-LD builder.", SeoErrorCode::INVALID_EMPTY_FIELD);
     }
 
     public static function invalidUrl(string $url, ?string $reason = null): self

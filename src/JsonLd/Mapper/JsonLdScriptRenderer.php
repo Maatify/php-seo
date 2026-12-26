@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Mapper;
 
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+
 final readonly class JsonLdScriptRenderer
 {
     public function render(mixed $schemas): string
@@ -33,6 +35,10 @@ final readonly class JsonLdScriptRenderer
             return [];
         }
 
+        if ($schemas instanceof JsonLdBuilderInterface) {
+            return [$schemas->toArray()];
+        }
+
         if ($schemas instanceof \JsonSerializable) {
             $serialized = $schemas->jsonSerialize();
             if (is_array($serialized)) {
@@ -53,7 +59,9 @@ final readonly class JsonLdScriptRenderer
 
         $normalized = [];
         foreach ($schemas as $schema) {
-            if ($schema instanceof \JsonSerializable) {
+            if ($schema instanceof JsonLdBuilderInterface) {
+                $schema = $schema->toArray();
+            } elseif ($schema instanceof \JsonSerializable) {
                 $schema = $schema->jsonSerialize();
             }
 

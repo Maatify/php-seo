@@ -6,6 +6,7 @@ namespace Maatify\Seo\Page\Builder;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Adapter\Spatie\SpatieSchemaAdapter;
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Metadata\DTO\MetaTagsDTO;
 use Maatify\Seo\Page\DTO\SeoHeadHtmlDTO;
@@ -129,8 +130,12 @@ final class FluentSeoBuilder
         return $this;
     }
 
-    /** @param array<string, mixed>|JsonLdSchemaDTO $schema */
-    public function schema(JsonLdSchemaDTO|array $schema): self
+    /**
+     * Adds one schema. A builder is read here, so a later change to it has no effect on the page.
+     *
+     * @param array<string, mixed>|JsonLdSchemaDTO|JsonLdBuilderInterface $schema
+     */
+    public function schema(JsonLdSchemaDTO|JsonLdBuilderInterface|array $schema): self
     {
         $this->schemas[] = $this->normalizeSchema($schema, 'schema');
 
@@ -144,7 +149,7 @@ final class FluentSeoBuilder
         return $this;
     }
 
-    /** @param array<mixed> $schemas */
+    /** @param array<mixed> $schemas a list of the values that schema() accepts */
     public function schemas(array $schemas): self
     {
         if (!array_is_list($schemas)) {
@@ -207,6 +212,10 @@ final class FluentSeoBuilder
     {
         if ($schema instanceof JsonLdSchemaDTO) {
             return $schema;
+        }
+
+        if ($schema instanceof JsonLdBuilderInterface) {
+            $schema = $schema->toArray();
         }
 
         if (!is_array($schema) || $schema === [] || array_is_list($schema)) {

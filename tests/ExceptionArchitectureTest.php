@@ -93,7 +93,7 @@ $invalidArgumentFactories = [
     [SeoInvalidArgumentException::emptyField('title'), 1001, 'Field [title] must not be empty.'],
     [SeoInvalidArgumentException::invalidId('id'), 1002, 'Field [id] must be a positive integer >= 1.'],
     [SeoInvalidArgumentException::invalidHttpStatus(200), 1003, 'HTTP status [200] is invalid for SEO redirects.'],
-    [SeoInvalidArgumentException::invalidSchemaEntry('schema'), 1001, 'Field [schema] must be a non-empty associative JSON-LD schema array or JsonLdSchemaDTO.'],
+    [SeoInvalidArgumentException::invalidSchemaEntry('schema'), 1001, 'Field [schema] must be a non-empty associative JSON-LD schema array, a JsonLdSchemaDTO, or a JSON-LD builder.'],
     [SeoInvalidArgumentException::invalidUrl('invalid-url'), 1004, 'URL [invalid-url] is invalid.'],
     [SeoInvalidArgumentException::invalidValue('canonical', 'must be absolute'), 1005, 'Field [canonical] is invalid: must be absolute'],
 ];

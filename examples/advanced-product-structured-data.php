@@ -51,7 +51,7 @@ $product1 = (new ProductJsonLdBuilder())
     ->setMpn('PW-01')
     ->setOffers($offer);
 
-printSection('1. Product with Typed Offer', $renderer->render($product1->toArray()));
+printSection('1. Product with Typed Offer', $renderer->render($product1));
 
 // --- Scenario 2: Product with multiple Offers ---
 $offer1 = (new OfferJsonLdBuilder())->setPrice('29.99')->setPriceCurrency('USD');
@@ -65,7 +65,7 @@ $product2 = (new ProductJsonLdBuilder())
     // raw arrays are safely supported too
     ->addOffer(['@type' => 'Offer', 'price' => '24.99', 'priceCurrency' => 'EUR']);
 
-printSection('2. Product with Multiple Offers', $renderer->render($product2->toArray()));
+printSection('2. Product with Multiple Offers', $renderer->render($product2));
 
 // --- Scenario 3: Product with AggregateOffer ---
 $aggOffer = (new AggregateOfferJsonLdBuilder())
@@ -79,7 +79,7 @@ $product3 = (new ProductJsonLdBuilder())
     ->setName('Widget Collection')
     ->setOffers($aggOffer);
 
-printSection('3. Product with AggregateOffer', $renderer->render($product3->toArray()));
+printSection('3. Product with AggregateOffer', $renderer->render($product3));
 
 // --- Scenario 4: ProductGroup with multiple Product Variants ---
 $redVariant = (new ProductJsonLdBuilder())
@@ -99,7 +99,7 @@ $productGroup = (new ProductGroupJsonLdBuilder())
     ->setVariesBy(['https://schema.org/color', 'https://schema.org/size'])
     ->setHasVariant($redVariant, $blueVariant);
 
-printSection('4. ProductGroup with Variants', $renderer->render($productGroup->toArray()));
+printSection('4. ProductGroup with Variants', $renderer->render($productGroup));
 
 // --- Scenario 5: Product Variant linked to ProductGroup ---
 $childProduct = (new ProductJsonLdBuilder())
@@ -108,4 +108,4 @@ $childProduct = (new ProductJsonLdBuilder())
     ->setSize('L')
     ->setIsVariantOf('TSHIRT-BASE'); // Auto casts string to ProductGroup array
 
-printSection('5. Product Variant linked to ProductGroup', $renderer->render($childProduct->toArray()));
+printSection('5. Product Variant linked to ProductGroup', $renderer->render($childProduct));
