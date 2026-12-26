@@ -11,6 +11,12 @@ namespace Maatify\Seo\Common\Service;
  */
 final class HttpUrlValidator
 {
+    /** Reads the host of a valid URL. On some systems parse_url() changes the bytes of a non-ASCII host. */
+    public static function host(string $url): string
+    {
+        return preg_match('#\Ahttps?://(?:[^/?\#@]*@)?(\[[^]]*]|[^:/?\#]*)#i', $url, $matches) === 1 ? $matches[1] : '';
+    }
+
     /**
      * Accepts an absolute HTTP or HTTPS URL, including non-ASCII characters and underscores in the host.
      */
