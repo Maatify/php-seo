@@ -446,7 +446,7 @@ final class SeoMetaValidator
             $type = $value['@type'] ?? null;
             if (array_key_exists('@type', $value) && (!is_string($type) || trim($type) === '')) {
                 $issues[] = self::issue('json_ld_invalid_type', 'error', 'The @type of a JSON-LD @value object should be one non-empty string.', $field . '.@type');
-            } elseif (is_array($value['@value']) && $type !== '@json') {
+            } elseif ($type !== '@json' && self::isJsonArrayOrObject($value['@value'])) {
                 $issues[] = self::issue('json_ld_invalid_property', 'error', 'A JSON-LD @value should be a string, number, boolean, or null, unless its @type is @json.', $field . '.@value');
             }
 
@@ -454,6 +454,12 @@ final class SeoMetaValidator
         }
 
         self::validateJsonLdNode($issues, $value, $field);
+    }
+
+    /** A backed enum, or an object that chooses its own JSON form, may become a scalar. */
+    private static function isJsonArrayOrObject(mixed $value): bool
+    {
+        return is_array($value) || (is_object($value) && !$value instanceof \JsonSerializable && !$value instanceof \BackedEnum);
     }
 
     /**

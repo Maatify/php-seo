@@ -294,12 +294,18 @@ foreach ([['@json'], ['Text', 'URL'], [], '', ' ', 42, null] as $valueType) {
     $result = SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'name' => ['@value' => [1], '@type' => $valueType]]));
     assertSameValue13P('a value object has one datatype', [['json_ld_invalid_type', 'jsonLd.name.@type']], array_map(static fn($issue): array => [$issue->code, $issue->field], $result->issues));
 }
-foreach ([['@value' => ['a']], ['@value' => ['a' => 1]], ['@value' => []], ['@value' => ['a'], '@type' => 'https://schema.org/Text']] as $value) {
+foreach ([['@value' => (object) ['a' => 1]], ['@value' => new stdClass()], ['@value' => ['a']], ['@value' => ['a' => 1]], ['@value' => []], ['@value' => ['a'], '@type' => 'https://schema.org/Text']] as $value) {
     assertIssue13P('a value object holds one scalar', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'name' => $value])), 'json_ld_invalid_property', 'jsonLd.name.@value');
 }
+$jsonScalar = new class implements JsonSerializable {
+    public function jsonSerialize(): string
+    {
+        return 'x';
+    }
+};
 assertNoStructuralIssues13P('scalar, null, and JSON literal values', SeoMetaValidator::validate(validMeta13P([
     '@type' => 'Thing',
-    'additionalType' => [['@value' => 'a'], ['@value' => 1.5], ['@value' => false], ['@value' => null], ['@value' => ['a' => [1]], '@type' => '@json']],
+    'additionalType' => [['@value' => 'a'], ['@value' => 1.5], ['@value' => false], ['@value' => null], ['@value' => ['a' => [1]], '@type' => '@json'], ['@value' => (object) ['a' => 1], '@type' => '@json'], ['@value' => $jsonScalar]],
 ])));
 assertIssue13P('value object is not an entity', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'offers' => ['@value' => 'x']])), 'json_ld_invalid_property', 'jsonLd.offers');
 
