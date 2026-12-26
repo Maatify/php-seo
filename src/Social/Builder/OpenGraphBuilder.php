@@ -269,6 +269,7 @@ final class OpenGraphBuilder
             $this->addTagWhenPresent($collection, 'og:video:type', $video->type);
             $this->addTagWhenPresent($collection, 'og:video:width', $video->width === null ? null : (string) $video->width);
             $this->addTagWhenPresent($collection, 'og:video:height', $video->height === null ? null : (string) $video->height);
+            $this->addTagWhenPresent($collection, 'og:video:alt', $video->alt);
         }
     }
 

@@ -143,7 +143,7 @@ testPhase14BOpenGraphBuilderTestAssertSameValue(
 // Each audio and video file is followed by its own properties.
 $media = (new OpenGraphBuilder())
     ->setVideo('https://example.com/replaced.mp4')
-    ->setVideo(new SocialVideo('https://example.com/a.mp4', secureUrl: 'https://secure.example.com/a.mp4', type: 'video/mp4', width: 1280, height: 720))
+    ->setVideo(new SocialVideo('https://example.com/a.mp4', secureUrl: 'https://secure.example.com/a.mp4', type: 'video/mp4', width: 1280, height: 720, alt: 'A "cat" plays'))
     ->addVideo('https://example.com/b.mp4')
     ->setAudio(new SocialAudio('https://example.com/a.mp3', secureUrl: 'https://secure.example.com/a.mp3', type: 'audio/mpeg'))
     ->addAudio('https://example.com/b.mp3');
@@ -157,6 +157,7 @@ testPhase14BOpenGraphBuilderTestAssertSameValue([
     ['og:video:type', 'video/mp4'],
     ['og:video:width', '1280'],
     ['og:video:height', '720'],
+    ['og:video:alt', 'A "cat" plays'],
     ['og:video', 'https://example.com/b.mp4'],
 ], array_map(static fn(array $tag): array => [$tag['name'], $tag['content']], $media->toArray()), 'audio and video files');
 testPhase14BOpenGraphBuilderTestAssertSameValue(['https://example.com/c.mp3', 'https://example.com/c.mp4'], array_column((new OpenGraphBuilder())->addAudio('x')->setAudio('https://example.com/c.mp3')->addVideo('y')->setVideo('https://example.com/c.mp4')->toArray(), 'content'), 'set replaces earlier files');
