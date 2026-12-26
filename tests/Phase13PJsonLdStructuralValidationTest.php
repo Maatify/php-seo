@@ -346,6 +346,57 @@ assertIssue13P('@reverse values get their node checks', SeoMetaValidator::valida
     '@reverse' => ['isPartOf' => ['name' => 'No type']],
 ])), 'json_ld_missing_type', 'jsonLd.@reverse.isPartOf.@type');
 
+// A PHP object gives the same result as the array with the same JSON.
+foreach ([
+    ['isRelatedTo' => ['name' => 'x']],
+    ['isRelatedTo' => [['name' => 'x'], ['@id' => '#x']]],
+    ['isRelatedTo' => ['@type' => 'Product', 'brand' => ['@type' => 'Review'], 'name' => ['@value' => ['a' => 1]]]],
+    ['offers' => ['@type' => 'Person']],
+    ['offers' => ['@type' => 'Offer', 'price' => 10]],
+    ['color' => ['@list' => ['Red', null]]],
+    ['color' => ['@value' => ['a' => 1], '@type' => '@json']],
+    ['@reverse' => ['isPartOf' => ['name' => 'x']]],
+    ['@graph' => ['@type' => 'Product', 'offers' => ['@type' => 'Person']]],
+] as $properties) {
+    $expected = SeoMetaValidator::validate(validMeta13P(['@type' => 'Product'] + $properties))->toArray();
+    foreach (['stdClass' => static fn(array $map): object => (object) $map, 'ArrayObject' => static fn(array $map): object => new ArrayObject($map)] as $kind => $make) {
+        $toObjects = static function (mixed $value) use (&$toObjects, $make): mixed {
+            if (!is_array($value)) {
+                return $value;
+            }
+            $items = array_map($toObjects, $value);
+
+            return array_is_list($items) ? $items : $make($items);
+        };
+        $schema = ['@type' => 'Product'] + array_map($toObjects, $properties);
+        assertSameValue13P($kind . ' matches its array for ' . json_encode($properties), $expected, SeoMetaValidator::validate(validMeta13P($schema))->toArray());
+        assertSameValue13P($kind . ' in a schema list for ' . json_encode($properties), count($expected['issues']), count(SeoMetaValidator::validate(validMeta13P([$schema]))->issues));
+    }
+}
+assertIssue13P('public properties of an object are read', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'isRelatedTo' => new DateTimeImmutable('2026-01-01')])), 'json_ld_missing_type', 'jsonLd.isRelatedTo.@type');
+assertIssue13P('a numbered object is not a list', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'isRelatedTo' => [new ArrayObject([['@id' => '#a'], ['@id' => '#b']])]])), 'json_ld_missing_type', 'jsonLd.isRelatedTo.0.@type');
+assertIssue13P('a numbered object is not a map of reverse properties', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', '@reverse' => new ArrayObject(['x'])])), 'json_ld_invalid_property', 'jsonLd.@reverse');
+assertIssue13P('a numbered object is not a list of types', SeoMetaValidator::validate(validMeta13P(['@type' => new ArrayObject(['Product'])])), 'json_ld_invalid_type', 'jsonLd.@type');
+$hidden = new class {
+    /** @phpstan-ignore property.onlyWritten */
+    private string $name = 'x';
+};
+$cycle = new stdClass();
+$cycle->{'@type'} = 'Product';
+$cycle->isRelatedTo = $cycle;
+$ownJson = new class implements JsonSerializable {
+    public string $name = 'x';
+
+    public function jsonSerialize(): never
+    {
+        throw new RuntimeException('The validator must not run this code.');
+    }
+};
+foreach (['empty object' => new stdClass(), 'object without public properties' => $hidden, 'closure' => static fn(): int => 1, 'object that contains itself' => $cycle, 'JsonSerializable object' => $ownJson] as $label => $object) {
+    assertNoStructuralIssues13P($label, SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'isRelatedTo' => $object])));
+}
+assertNoStructuralIssues13P('empty object as @reverse', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', '@reverse' => new stdClass()])));
+
 foreach ([
     ['ProductGroup', 'isVariantOf'],
     ['ProductGroup', 'image'],

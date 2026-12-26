@@ -295,6 +295,7 @@ final class SeoMetaValidator
         }
 
         if (!array_is_list($jsonLd)) {
+            $jsonLd = self::jsonLdArray($jsonLd);
             if (self::isJsonLdGraphDocument($jsonLd)) {
                 self::validateJsonLdGraph($issues, $jsonLd, 'jsonLd');
                 return;
@@ -315,6 +316,7 @@ final class SeoMetaValidator
                 continue;
             }
 
+            $schema = self::jsonLdArray($schema);
             if (self::isJsonLdGraphDocument($schema)) {
                 self::validateJsonLdGraph($issues, $schema, 'jsonLd.' . $key);
                 continue;
@@ -399,7 +401,7 @@ final class SeoMetaValidator
             }
 
             // An empty PHP array may stand for an empty map.
-            if ($key === '@reverse' && $value !== [] && !is_object($value)) {
+            if ($key === '@reverse' && $value !== [] && (!is_object($value) || self::isNumberedObject($value))) {
                 $issues[] = self::issue('json_ld_invalid_property', 'error', 'JSON-LD @reverse should be a map from property names to nodes.', $field . '.@reverse');
                 continue;
             }
@@ -413,15 +415,18 @@ final class SeoMetaValidator
      */
     private static function validateJsonLdNestedValue(array &$issues, mixed $value, string $field): void
     {
+        if (self::isNumberedObject($value)) {
+            $issues[] = self::issue('json_ld_missing_type', 'error', 'JSON-LD nodes should include a non-empty @type.', $field . '.@type');
+            return;
+        }
+
         if (!is_array($value) || $value === []) {
             return;
         }
 
         if (array_is_list($value)) {
             foreach ($value as $key => $item) {
-                if (is_array($item) && $item !== []) {
-                    self::validateJsonLdNestedValue($issues, $item, $field . '.' . $key);
-                }
+                self::validateJsonLdNestedValue($issues, $item, $field . '.' . $key);
             }
 
             return;
@@ -454,6 +459,63 @@ final class SeoMetaValidator
         }
 
         self::validateJsonLdNode($issues, $value, $field);
+    }
+
+    /**
+     * Replaces the PHP objects in a schema with the arrays that give the same JSON.
+     *
+     * @param array<array-key, mixed> $value
+     * @param list<object> $parents
+     * @return array<array-key, mixed>
+     */
+    private static function jsonLdArray(array $value, array $parents = []): array
+    {
+        foreach ($value as $key => $item) {
+            if (is_array($item)) {
+                $value[$key] = self::jsonLdArray($item, $parents);
+                continue;
+            }
+
+            // An object that contains itself has no JSON form.
+            if (!is_object($item) || !self::isJsonArrayOrObject($item) || in_array($item, $parents, true)) {
+                continue;
+            }
+
+            // An array with these keys would become a JSON list, so an empty or numbered object stays as given.
+            $properties = self::jsonProperties($item);
+            if (!array_is_list($properties)) {
+                $value[$key] = self::jsonLdArray($properties, [...$parents, $item]);
+            }
+        }
+
+        return $value;
+    }
+
+    /**
+     * The public properties, or the entries of an ArrayObject. This runs no code of the object.
+     *
+     * @return array<array-key, mixed>
+     */
+    private static function jsonProperties(object $value): array
+    {
+        if ($value instanceof \Closure) {
+            return [];
+        }
+
+        // The cast marks the names of private and protected properties with a null byte.
+        return array_filter((array) $value, static fn(int|string $name): bool => !str_starts_with((string) $name, "\0"), ARRAY_FILTER_USE_KEY);
+    }
+
+    /** A PHP object such as `new ArrayObject(['a'])` becomes the JSON object `{"0": "a"}`, not a list. */
+    private static function isNumberedObject(mixed $value): bool
+    {
+        if (!is_object($value) || !self::isJsonArrayOrObject($value)) {
+            return false;
+        }
+
+        $properties = self::jsonProperties($value);
+
+        return $properties !== [] && array_is_list($properties);
     }
 
     /** A backed enum, or an object that chooses its own JSON form, may become a scalar. */
