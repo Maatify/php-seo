@@ -1304,6 +1304,10 @@ from this compact view:
 | Relative canonical candidate | `canonical_relative_provider_best_practice` / warning |
 | Open Graph with title only | warnings for missing `og:description`, `og:image`, `og:type`, and `og:url` |
 
+A relative `og:url` or `og:image`, or one that is not HTTP or HTTPS, gives
+`invalid_og_url` or `invalid_og_image` / warning, because the Open Graph protocol
+defines a URL as one that uses `http://` or `https://`.
+
 An Open Graph image without alt text gives `missing_og_image_alt` / info. Give the
 alt text as `['url' => …, 'alt' => …]`, `og:image:alt`, or `openGraphImageAlt`.
 The last two describe one image, so several images need the first form.
