@@ -398,6 +398,12 @@ final class SeoMetaValidator
                 continue;
             }
 
+            // An empty PHP array may stand for an empty map.
+            if ($key === '@reverse' && $value !== [] && !is_object($value)) {
+                $issues[] = self::issue('json_ld_invalid_property', 'error', 'JSON-LD @reverse should be a map from property names to nodes.', $field . '.@reverse');
+                continue;
+            }
+
             self::validateJsonLdNestedValue($issues, $value, $field . '.' . $key);
         }
     }

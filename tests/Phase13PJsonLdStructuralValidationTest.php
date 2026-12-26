@@ -320,6 +320,10 @@ assertNoStructuralIssues13P('@reverse holds properties', SeoMetaValidator::valid
     '@type' => 'WebSite',
     '@reverse' => ['isPartOf' => [['@type' => 'WebPage', 'name' => 'Home'], ['@id' => '#about']]],
 ])));
+foreach (['x', null, 42, [['@type' => 'WebPage']]] as $reverse) {
+    assertIssue13P('@reverse is a map', SeoMetaValidator::validate(validMeta13P(['@type' => 'WebSite', '@reverse' => $reverse])), 'json_ld_invalid_property', 'jsonLd.@reverse');
+}
+assertNoStructuralIssues13P('empty @reverse', SeoMetaValidator::validate(validMeta13P(['@type' => 'WebSite', '@reverse' => []])));
 assertIssue13P('@reverse values get their node checks', SeoMetaValidator::validate(validMeta13P([
     '@type' => 'WebSite',
     '@reverse' => ['isPartOf' => ['name' => 'No type']],
