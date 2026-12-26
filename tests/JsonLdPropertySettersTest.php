@@ -170,6 +170,8 @@ jsonLdPropertySettersAssertOutput(RecipeJsonLdBuilder::class, [
 jsonLdPropertySettersAssertOutput(ReviewJsonLdBuilder::class, [
     ['setPositiveNotes', ['name' => 'one'], ['name' => 'one', '@type' => 'ItemList']],
     ['setPositiveNotes', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setPositiveNotes', [['@value' => 'a'], ['@list' => ['a']], ['@set' => ['a']]], ['@type' => 'ItemList', 'itemListElement' => [['@value' => 'a'], ['@list' => ['a']], ['@set' => ['a']]]]],
+    ['setPositiveNotes', [['@type' => null, 'name' => 'one']], ['@type' => 'ItemList', 'itemListElement' => [['@type' => 'ListItem', 'name' => 'one', 'position' => 1]]]],
     ['setPositiveNotes', ['Good', 5, null], ['@type' => 'ItemList', 'itemListElement' => [['@type' => 'ListItem', 'name' => 'Good', 'position' => 1], 5, null]]],
     ['setPositiveNotes', [['@type' => ['ItemList', 'Thing'], 'name' => 'one']], [['@type' => ['ItemList', 'Thing'], 'name' => 'one']]],
     ['setPositiveNotes', [['itemListElement' => []]], [['itemListElement' => [], '@type' => 'ItemList']]],
@@ -179,6 +181,8 @@ jsonLdPropertySettersAssertOutput(ReviewJsonLdBuilder::class, [
     ['setPositiveNotes', [['@type' => 'ItemList', 'name' => 'one'], ['name' => 'two']], [['@type' => 'ItemList', 'name' => 'one'], ['name' => 'two', '@type' => 'ItemList']]],
     ['setNegativeNotes', ['name' => 'one'], ['name' => 'one', '@type' => 'ItemList']],
     ['setNegativeNotes', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setNegativeNotes', [['@value' => 'a'], ['@list' => ['a']], ['@set' => ['a']]], ['@type' => 'ItemList', 'itemListElement' => [['@value' => 'a'], ['@list' => ['a']], ['@set' => ['a']]]]],
+    ['setNegativeNotes', [['@type' => null, 'name' => 'one']], ['@type' => 'ItemList', 'itemListElement' => [['@type' => 'ListItem', 'name' => 'one', 'position' => 1]]]],
     ['setNegativeNotes', ['Good', 5, null], ['@type' => 'ItemList', 'itemListElement' => [['@type' => 'ListItem', 'name' => 'Good', 'position' => 1], 5, null]]],
     ['setNegativeNotes', [['@type' => ['ItemList', 'Thing'], 'name' => 'one']], [['@type' => ['ItemList', 'Thing'], 'name' => 'one']]],
     ['setNegativeNotes', [['itemListElement' => []]], [['itemListElement' => [], '@type' => 'ItemList']]],

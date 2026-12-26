@@ -146,13 +146,13 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
             return ['@type' => 'ListItem', 'position' => $position, 'item' => $statement];
         }
 
-        // A value that is not a node, such as a number or an object with `@value`, stays as given.
-        if (!is_array($statement) || $statement === [] || array_key_exists('@value', $statement)) {
+        // A value that is not a node, such as a number or an object with `@value`, `@list`, or `@set`, stays as given.
+        if (!is_array($statement) || $statement === [] || array_intersect(['@value', '@list', '@set'], array_keys($statement)) !== []) {
             return $statement;
         }
 
         if (in_array($statement['@type'] ?? 'ListItem', ['ListItem', ['ListItem']], true)) {
-            return ['@type' => 'ListItem', ...$statement, 'position' => $position];
+            return ['@type' => 'ListItem', ...array_diff_key($statement, ['@type' => true]), 'position' => $position];
         }
 
         $listItem = ['@type' => 'ListItem', 'position' => $position, 'item' => $statement];
