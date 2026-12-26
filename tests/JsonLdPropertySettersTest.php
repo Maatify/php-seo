@@ -236,6 +236,7 @@ jsonLdPropertySettersAssertOutput(ProductJsonLdBuilder::class, [
     ['setCategory', ['inCodeSet' => 'https://example.com/codes', 'codeValue' => '2271'], ['inCodeSet' => 'https://example.com/codes', 'codeValue' => '2271', '@type' => 'CategoryCode']],
     ['setCategory', ['text', ['codeValue' => '2271']], ['text', ['codeValue' => '2271', '@type' => 'CategoryCode']]],
     ['setAudience', ['suggestedGender' => 'Unisex', 'suggestedMinAge' => 13], ['suggestedGender' => 'Unisex', 'suggestedMinAge' => 13, '@type' => 'PeopleAudience']],
+    ['setAudience', ['suggestedAge' => ['@type' => 'QuantitativeValue', 'minValue' => 13]], ['suggestedAge' => ['@type' => 'QuantitativeValue', 'minValue' => 13], '@type' => 'PeopleAudience']],
     ['setAudience', ['@type' => 'Custom'], ['@type' => 'Custom']],
     ['setHasCertification', ['name' => 'one'], ['name' => 'one', '@type' => 'Certification']],
     ['setHasCertification', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'Certification'], ['name' => 'two', '@type' => 'Certification']]],
