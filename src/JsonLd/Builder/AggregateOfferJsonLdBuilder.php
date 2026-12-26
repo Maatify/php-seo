@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -56,16 +60,9 @@ final class AggregateOfferJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int|string, mixed>|JsonLdBuilderInterface $offer */
     public function addOffer(array|JsonLdBuilderInterface $offer): static
     {
-        $offers = $this->get('offers');
-        if ($offers === null) {
-            $offers = $offer;
-        } elseif (is_array($offers) && array_is_list($offers)) {
-            $offers[] = $offer;
-        } else {
-            $offers = [$offers, $offer];
-        }
+        $offers = $this->existingValues('offers');
 
-        return $this->set('offers', $offers);
+        return $this->set('offers', $offers === [] ? $offer : [...$offers, $offer]);
     }
 
     public function setAvailability(string $availability): static

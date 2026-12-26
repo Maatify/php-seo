@@ -85,25 +85,24 @@ trait HasTypedValueNormalization
     }
 
     /**
-     * Returns the nodes that a list property holds now, so that a new node can be added to them.
+     * Returns everything that a property holds now as a list, so that a new value can be added to it.
      *
-     * @return list<array<array-key, mixed>|JsonLdBuilderInterface>
+     * @return list<mixed>
      */
-    protected function existingNodes(string $key): array
+    protected function existingValues(string $key): array
     {
         $current = $this->get($key);
-        if ($current instanceof JsonLdBuilderInterface || (is_array($current) && isset($current['@type']))) {
-            return [$current];
+        if (!is_array($current)) {
+            return $current === null ? [] : [$current];
         }
 
-        $nodes = [];
-        foreach (is_array($current) ? $current : [] as $node) {
-            if (is_array($node) || $node instanceof JsonLdBuilderInterface) {
-                $nodes[] = $node;
-            }
-        }
+        // A string key means that the array is one node.
+        return array_filter(array_keys($current), is_string(...)) === [] ? array_values($current) : [$current];
+    }
 
-        return $nodes;
+    private function appendValue(string $key, mixed $value): static
+    {
+        return $this->set($key, [...$this->existingValues($key), $value]);
     }
 
     /**

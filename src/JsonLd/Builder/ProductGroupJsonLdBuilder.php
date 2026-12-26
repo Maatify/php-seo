@@ -79,16 +79,9 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int|string, mixed>|JsonLdBuilderInterface $variant */
     public function addVariant(array|JsonLdBuilderInterface $variant): static
     {
-        $variants = $this->get('hasVariant');
-        if ($variants === null) {
-            $variants = $variant;
-        } elseif (is_array($variants) && array_is_list($variants)) {
-            $variants[] = $variant;
-        } else {
-            $variants = [$variants, $variant];
-        }
+        $variants = $this->existingValues('hasVariant');
 
-        return $this->set('hasVariant', $variants);
+        return $this->set('hasVariant', $variants === [] ? $variant : [...$variants, $variant]);
     }
 
     /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */

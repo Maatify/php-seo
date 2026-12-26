@@ -99,16 +99,7 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
 
     public function addOpeningHours(string $openingHours): static
     {
-        $hours = $this->get('openingHours');
-        if (!is_array($hours)) {
-            $hours = [];
-        }
-
-        /** @var array<int, string> $normalizedHours */
-        $normalizedHours = array_values(array_filter($hours, 'is_string'));
-        $normalizedHours[] = $openingHours;
-
-        return $this->setOpeningHours($normalizedHours);
+        return $this->appendValue('openingHours', $openingHours);
     }
 
     public function setPriceRange(string $priceRange): static
@@ -124,16 +115,7 @@ final class LocalBusinessJsonLdBuilder extends AbstractJsonLdBuilder
 
     public function addSameAs(string $url): static
     {
-        $sameAs = $this->get('sameAs');
-        if (!is_array($sameAs)) {
-            $sameAs = [];
-        }
-
-        /** @var array<int, string> $normalizedSameAs */
-        $normalizedSameAs = array_values(array_filter($sameAs, 'is_string'));
-        $normalizedSameAs[] = $url;
-
-        return $this->setSameAs($normalizedSameAs);
+        return $this->appendValue('sameAs', $url);
     }
 
     /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $aggregateRating */

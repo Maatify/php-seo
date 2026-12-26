@@ -390,6 +390,40 @@ assertSameValue13B(
         ->toArray()['offers'],
 );
 assertSameValue13B(
+    'addOffer keeps an offer from the generic setter, also after a legacy setter changed it',
+    [
+        ['@type' => 'Offer', 'priceCurrency' => 'USD', 'price' => '19.99'],
+        ['@type' => 'Offer', 'price' => '25.00'],
+    ],
+    (new ProductJsonLdBuilder())
+        ->set('offers', ['@type' => 'Offer', 'priceCurrency' => 'USD'])
+        ->setPrice('19.99')
+        ->addOffer(['@type' => 'Offer', 'price' => '25.00'])
+        ->toArray()['offers'],
+);
+assertSameValue13B(
+    'addOffer keeps an offer from the generic setter that replaced a legacy offer',
+    [
+        ['@type' => 'Offer', 'price' => '20.00'],
+        ['@type' => 'Offer', 'price' => '25.00'],
+    ],
+    (new ProductJsonLdBuilder())
+        ->setPrice('10.00')
+        ->set('offers', ['@type' => 'Offer', 'price' => '20.00'])
+        ->addOffer(['@type' => 'Offer', 'price' => '25.00'])
+        ->toArray()['offers'],
+);
+assertSameValue13B(
+    'addOffer replaces an offer that a legacy setter created in an empty list',
+    ['@type' => 'Offer', 'price' => '25.00'],
+    (new ProductJsonLdBuilder())
+        ->set('offers', [])
+        ->setPrice('12.00')
+        ->setCurrency('USD')
+        ->addOffer(['@type' => 'Offer', 'price' => '25.00'])
+        ->toArray()['offers'],
+);
+assertSameValue13B(
     'remove offers resets explicit state',
     [
         '@type' => 'Offer',

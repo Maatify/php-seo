@@ -69,6 +69,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `GoogleHreflangClusterValidator` now reports `hreflang_tag_unsupported_by_google` for valid tags that Google does not support, such as `es-419` and three-letter languages. It previously reported nothing. Generation still accepts them.
 - **Added:** `RobotsRuleDTO` accepts `additionalUserAgents`, so that several crawlers share one robots.txt group.
 - **Fixed:** The message of `hreflang_alternate_set_inconsistent` no longer says that all pages must have the same alternates, because Google allows a page to omit some languages.
+- **Changed (breaking):** Every JSON-LD add method now keeps what the property holds, whichever way it was stored. For example, `addOffer()`, `addReview()`, `addItem()`, `addRecipeInstruction()`, and `addSameAs()` dropped a single value stored with `set()`, and some methods split a single node. `ProductJsonLdBuilder::addOffer()` still replaces the offer that `setPrice()` and the other scalar methods create.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

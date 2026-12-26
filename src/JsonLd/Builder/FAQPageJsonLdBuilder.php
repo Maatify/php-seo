@@ -34,7 +34,7 @@ final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<string, mixed>|JsonLdBuilderInterface $question */
     public function addQuestionArray(array|JsonLdBuilderInterface $question): static
     {
-        $normalizedQuestions = array_map($this->normalizeQuestion(...), $this->existingNodes('mainEntity'));
+        $normalizedQuestions = array_map($this->normalizeQuestion(...), $this->existingValues('mainEntity'));
         $normalizedQuestions[] = $this->normalizeQuestion($question);
 
         return $this->set('mainEntity', $normalizedQuestions);
@@ -56,13 +56,9 @@ final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('mainEntity', []);
     }
 
-    /**
-     * @param array<array-key, mixed>|JsonLdBuilderInterface $question
-     * @return array<array-key, mixed>|JsonLdBuilderInterface
-     */
-    private function normalizeQuestion(array|JsonLdBuilderInterface $question): array|JsonLdBuilderInterface
+    private function normalizeQuestion(mixed $question): mixed
     {
-        if ($question instanceof JsonLdBuilderInterface) {
+        if (!is_array($question)) {
             return $question;
         }
 

@@ -64,16 +64,7 @@ final class VideoObjectJsonLdBuilder extends AbstractJsonLdBuilder
 
     public function addRegionAllowed(string $regionCode): static
     {
-        $regionsAllowed = $this->get('regionsAllowed');
-        if (!is_array($regionsAllowed)) {
-            $regionsAllowed = [];
-        }
-
-        /** @var array<int, string> $normalizedRegionsAllowed */
-        $normalizedRegionsAllowed = array_values(array_filter($regionsAllowed, 'is_string'));
-        $normalizedRegionsAllowed[] = $regionCode;
-
-        return $this->setRegionsAllowed($normalizedRegionsAllowed);
+        return $this->appendValue('regionsAllowed', $regionCode);
     }
 
     /** @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $creator */

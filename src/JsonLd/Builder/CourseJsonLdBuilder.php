@@ -47,12 +47,7 @@ final class CourseJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<string, mixed>|JsonLdBuilderInterface $courseInstance */
     public function addCourseInstance(array|JsonLdBuilderInterface $courseInstance): static
     {
-        $instances = $this->get('hasCourseInstance');
-        if (!is_array($instances) || isset($instances['@type'])) {
-            $instances = $instances === null ? [] : [$instances];
-        }
-        $instances[] = $this->defaultTypedValue($courseInstance, 'CourseInstance');
-        return $this->set('hasCourseInstance', $instances);
+        return $this->appendValue('hasCourseInstance', $this->defaultTypedValue($courseInstance, 'CourseInstance'));
     }
     /** @param array<string, mixed>|list<array<string, mixed>|JsonLdBuilderInterface>|JsonLdBuilderInterface $offers */
     public function setOffers(array|JsonLdBuilderInterface $offers): static
