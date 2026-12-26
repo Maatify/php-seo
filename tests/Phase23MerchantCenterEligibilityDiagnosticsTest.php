@@ -82,7 +82,7 @@ function phase23ProductResponse(): array
                     'disapprovedCountries' => [],
                 ],
                 [
-                    'reportingContext' => 'LOCAL_INVENTORY',
+                    'reportingContext' => 'LOCAL_INVENTORY_ADS',
                     'approvedCountries' => ['CA'],
                     'pendingCountries' => ['GB'],
                     'disapprovedCountries' => ['AU'],
@@ -91,7 +91,7 @@ function phase23ProductResponse(): array
             'itemLevelIssues' => [
                 [
                     'code' => 'missing_value',
-                    'severity' => 'ERROR',
+                    'severity' => 'DISAPPROVED',
                     'resolution' => 'MERCHANT_ACTION',
                     'attribute' => 'title',
                     'reportingContext' => 'SHOPPING_ADS',
@@ -102,10 +102,10 @@ function phase23ProductResponse(): array
                 ],
                 [
                     'code' => 'pending_review',
-                    'severity' => 'WARNING',
+                    'severity' => 'DEMOTED',
                     'resolution' => 'PENDING_PROCESSING',
                     'attribute' => null,
-                    'reportingContext' => 'LOCAL_INVENTORY',
+                    'reportingContext' => 'LOCAL_INVENTORY_ADS',
                     'description' => null,
                     'detail' => null,
                     'documentation' => null,
@@ -168,8 +168,8 @@ function phase23AggregateResponse(): array
                 ],
             ],
             [
-                'name' => 'accounts/123/aggregateProductStatuses/LOCAL_INVENTORY~GB',
-                'reportingContext' => 'LOCAL_INVENTORY',
+                'name' => 'accounts/123/aggregateProductStatuses/LOCAL_INVENTORY_ADS~GB',
+                'reportingContext' => 'LOCAL_INVENTORY_ADS',
                 'country' => 'GB',
                 'stats' => null,
             ],
@@ -267,8 +267,8 @@ assertSameValue23(['GB'], $productResult->destinationStatuses[1]->pendingCountri
 assertSameValue23(['AU'], $productResult->destinationStatuses[1]->disapprovedCountries, 'disapproved country');
 assertSameValue23(['CA'], $productResult->destinationStatuses[1]->approvedCountries, 'mixed approved country');
 assertSameValue23(2, count($productResult->itemLevelIssues), 'product issue count');
-assertSameValue23('ERROR', $productResult->itemLevelIssues[0]->severity, 'product issue severity');
-assertSameValue23('WARNING', $productResult->itemLevelIssues[1]->severity, 'second product issue severity');
+assertSameValue23('DISAPPROVED', $productResult->itemLevelIssues[0]->severity, 'product issue severity');
+assertSameValue23('DEMOTED', $productResult->itemLevelIssues[1]->severity, 'second product issue severity');
 assertSameValue23('MERCHANT_ACTION', $productResult->itemLevelIssues[0]->resolution, 'product issue resolution');
 assertSameValue23(['US', 'CA'], $productResult->itemLevelIssues[0]->applicableCountries, 'issue countries');
 assertSameValue23('2026-09-01T10:00:00Z', $productResult->creationDate, 'creation date');

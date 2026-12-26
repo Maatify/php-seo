@@ -247,21 +247,21 @@ try {
 assertTrueValue22('a non-ASCII host must be Punycode', str_contains($unicodeHostMessage, 'Punycode') && $unicodeHostTransport->calls === 0);
 
 $errorBody = phase22BaseResponse();
-$errorBody['inspectionResult']['richResultsResult']['verdict'] = 'ERROR';
+$errorBody['inspectionResult']['richResultsResult']['verdict'] = 'FAIL';
 $errorBody['inspectionResult']['richResultsResult']['detectedItems'][0]['items'][0]['issues'] = [
     ['issueMessage' => 'Missing author', 'severity' => 'ERROR'],
 ];
 $errorResult = (new SearchConsoleInspectionService(phase22Service($errorBody), new SearchConsoleResponseMapper()))->inspect($request);
-assertSameValue22('rich-result error verdict', 'ERROR', $errorResult->richResultsResult?->verdict);
+assertSameValue22('rich-result error verdict', 'FAIL', $errorResult->richResultsResult?->verdict);
 assertSameValue22('rich-result error severity', 'ERROR', $errorResult->richResultsResult?->detectedItems[0]->items[0]->issues[0]->severity);
 
 $warningBody = phase22BaseResponse();
-$warningBody['inspectionResult']['richResultsResult']['verdict'] = 'WARNING';
+$warningBody['inspectionResult']['richResultsResult']['verdict'] = 'PASS';
 $warningBody['inspectionResult']['richResultsResult']['detectedItems'][0]['items'][0]['issues'] = [
     ['issueMessage' => 'Image could be larger', 'severity' => 'WARNING'],
 ];
 $warningResult = (new SearchConsoleInspectionService(phase22Service($warningBody), new SearchConsoleResponseMapper()))->inspect($request);
-assertSameValue22('rich-result warning verdict', 'WARNING', $warningResult->richResultsResult?->verdict);
+assertSameValue22('rich-result warning verdict', 'PASS', $warningResult->richResultsResult?->verdict);
 assertSameValue22('rich-result warning severity', 'WARNING', $warningResult->richResultsResult?->detectedItems[0]->items[0]->issues[0]->severity);
 
 $multipleBody = phase22BaseResponse();
