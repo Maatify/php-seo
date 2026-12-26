@@ -497,6 +497,7 @@ foreach ([
     [['max-image-preview:huge'], ['robots_meta_invalid_value']],
     [['unavailable_after'], ['robots_meta_unavailable_after_missing']],
     [['unavailable_after: 2030-01-01, noindex'], ['robots_meta_rule_inside_unavailable_after', 'robots_meta_unavailable_after_recognizability']],
+    [['unavailable_after: 2030-01-01, unavailable_after: 2031-01-01'], ['robots_meta_rule_inside_unavailable_after', 'robots_meta_unavailable_after_recognizability']],
     [['unavailable_after: Wed, 03 Dec 2025 13:09:53 GMT , MAX-SNIPPET: 5'], ['robots_meta_rule_inside_unavailable_after', 'robots_meta_unavailable_after_recognizability']],
     [['unavailable_after: Wed, 03 Dec 2025 13:09:53 GMT'], ['robots_meta_unavailable_after_recognizability']],
     [['index', 'noindex'], ['robots_meta_conflicting_rules']],

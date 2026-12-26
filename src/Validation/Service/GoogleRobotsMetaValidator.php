@@ -88,7 +88,7 @@ final class GoogleRobotsMetaValidator
         }
 
         if (array_filter($unavailableAfterValues, self::holdsOtherRules(...)) !== []) {
-            $diagnostics[] = self::diagnostic('robots_meta_rule_inside_unavailable_after', 'warning', 'The unavailable_after value also holds another rule, which is read as part of the date. Each directive in the input must hold one rule.');
+            $diagnostics[] = self::diagnostic('robots_meta_rule_inside_unavailable_after', 'warning', 'The unavailable_after value also holds another rule, which this validator reads as part of the date. Each directive in the input must hold one rule.');
         }
 
         $evidenceState = self::recognizabilityEvidence($context);
@@ -118,7 +118,7 @@ final class GoogleRobotsMetaValidator
     {
         foreach (array_slice(explode(',', strtolower($unavailableAfter)), 1) as $part) {
             $name = trim(explode(':', $part, 2)[0]);
-            if (in_array($name, [...self::KNOWN_RULES, ...self::UNUSED_RULES, 'max-snippet', 'max-video-preview', 'max-image-preview'], true)) {
+            if (in_array($name, [...self::KNOWN_RULES, ...self::UNUSED_RULES, 'max-snippet', 'max-video-preview', 'max-image-preview', 'unavailable_after'], true)) {
                 return true;
             }
         }
