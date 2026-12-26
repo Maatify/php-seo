@@ -58,6 +58,17 @@ final class GoogleHreflangClusterValidator
                     );
                 }
 
+                if ($tagValid && preg_match('/-(?:eu|un|uk)\z/i', (string) $link->hreflang) === 1) {
+                    $diagnostics[] = $this->diagnostic(
+                        'hreflang_region_ignored_by_google',
+                        'Google ignores the reserved region codes EU, UN, and UK. The code for the United Kingdom is GB.',
+                        'hreflang',
+                        'hreflang_link',
+                        $pageIndex,
+                        $linkIndex,
+                    );
+                }
+
                 if (!$urlValid) {
                     $diagnostics[] = $this->diagnostic(
                         'hreflang_url_not_fully_qualified',
