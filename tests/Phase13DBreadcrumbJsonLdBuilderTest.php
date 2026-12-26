@@ -141,6 +141,10 @@ function testOnlyLastItemMayOmitUrl(): void
     testPhase13DBreadcrumbJsonLdBuilderTestAssertSameValue($expected, (new BreadcrumbListDTO([$home, $last]))->jsonSerialize()['itemListElement'], 'DTO omits the last item URL');
     new BreadcrumbListDTO([$last, $home]);
     assertBreadcrumbRejected(static fn() => new BreadcrumbListDTO([new BreadcrumbItemDTO('Home', null, 1), new BreadcrumbItemDTO('Product', 'https://example.com/p', 2)]), 'DTO list must reject a missing URL before the last item');
+    assertBreadcrumbRejected(static fn() => new BreadcrumbListDTO([$home, new BreadcrumbItemDTO('Shop', 'https://example.com/shop', 1)]), 'DTO list must reject a repeated position');
+    if (count(iterator_to_array(new BreadcrumbListDTO([new BreadcrumbItemDTO('Shop', 'https://example.com/shop', 5), $home]))) !== 2) {
+        throw new RuntimeException('DTO list must accept gaps and any input order');
+    }
     assertBreadcrumbRejected(static fn() => new BreadcrumbItemDTO('Product', ' ', 2), 'A blank URL stays rejected');
 }
 

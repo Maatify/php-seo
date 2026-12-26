@@ -33,7 +33,12 @@ final readonly class BreadcrumbListDTO implements \IteratorAggregate, \JsonSeria
             $validItems[] = $item;
         }
 
-        $lastPosition = max(array_map(static fn(BreadcrumbItemDTO $item): int => $item->position, $validItems));
+        $positions = array_map(static fn(BreadcrumbItemDTO $item): int => $item->position, $validItems);
+        if (count(array_unique($positions)) !== count($positions)) {
+            throw SeoInvalidArgumentException::invalidValue('items', 'Each breadcrumb must have its own position.');
+        }
+
+        $lastPosition = max($positions);
         foreach ($validItems as $item) {
             if ($item->url === null && $item->position !== $lastPosition) {
                 throw SeoInvalidArgumentException::invalidValue('items', 'Only the last breadcrumb may omit its URL.');
