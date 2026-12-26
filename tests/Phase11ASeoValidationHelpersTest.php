@@ -133,6 +133,7 @@ foreach ([
     'object with url' => ['image' => (object) ['url' => $imageUrl]],
     'og:image:url only' => ['og:image:url' => $imageUrl],
     'list after an empty entry' => ['image' => ['', $imageUrl]],
+    'list with gaps in its keys' => ['image' => [1 => $imageUrl]],
 ] as $form => $image) {
     assertSameValue11A('OpenGraph image is found as ' . $form, [], $openGraphCodes($image));
 }
