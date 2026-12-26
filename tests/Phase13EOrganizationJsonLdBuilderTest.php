@@ -53,6 +53,15 @@ assertSameValue13E('store builder factory', [
     '@type' => 'Store',
 ], $builder->toArray());
 
+foreach ([
+    'factory' => static fn(): OrganizationJsonLdBuilder => OrganizationJsonLdBuilder::onlineStore(),
+    'constructor' => static fn(): OrganizationJsonLdBuilder => new OrganizationJsonLdBuilder('OnlineStore'),
+    'setType()' => static fn(): OrganizationJsonLdBuilder => (new OrganizationJsonLdBuilder())->setType('OnlineStore'),
+    'asOnlineStore()' => static fn(): OrganizationJsonLdBuilder => (new OrganizationJsonLdBuilder())->asOnlineStore(),
+] as $way => $build) {
+    assertSameValue13E("online store from the {$way}", ['@context' => 'https://schema.org', '@type' => 'OnlineStore'], $build()->toArray());
+}
+
 $builder = OrganizationJsonLdBuilder::organization();
 assertSameValue13E('setName is fluent', $builder, $builder->setName('Maatify Demo Org'));
 
