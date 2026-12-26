@@ -303,6 +303,18 @@ assertIssue13P('graph inside a list keeps its field path', SeoMetaValidator::val
     ['@context' => 'https://schema.org', '@graph' => [['name' => 'Missing type']]],
 ])), 'json_ld_missing_type', 'jsonLd.0.@graph.0.@type');
 
+assertNoStructuralIssues13P('graph may hold node references', SeoMetaValidator::validate(validMeta13P([
+    '@context' => 'https://schema.org',
+    '@graph' => [['@id' => 'https://example.com/#site'], ['@type' => 'Product', 'name' => 'Coat']],
+])));
+assertNoStructuralIssues13P('graph may hold one node reference', SeoMetaValidator::validate(validMeta13P([
+    '@context' => 'https://schema.org',
+    '@graph' => ['@id' => 'https://example.com/#site'],
+])));
+foreach ([['@id' => ''], ['@id' => '#x', 'name' => 'Not a pure reference']] as $node) {
+    assertIssue13P('graph entry that is not a pure reference still requires type', SeoMetaValidator::validate(validMeta13P(['@graph' => [$node]])), 'json_ld_missing_type', 'jsonLd.@graph.0.@type');
+}
+
 $emptyGraph = SeoMetaValidator::validate(validMeta13P([
     '@context' => 'https://schema.org',
     '@graph' => [],

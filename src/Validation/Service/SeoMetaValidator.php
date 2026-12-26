@@ -333,6 +333,10 @@ final class SeoMetaValidator
     {
         $graph = $document['@graph'] ?? null;
         // JSON-LD 1.1 allows one node object as well as an array of them.
+        if (is_array($graph) && self::isJsonLdReference($graph)) {
+            return;
+        }
+
         if (is_array($graph) && array_key_exists('@type', $graph)) {
             self::validateJsonLdNode($issues, $graph, $field . '.@graph');
             return;
@@ -347,6 +351,10 @@ final class SeoMetaValidator
             $nodeField = $field . '.@graph.' . $key;
             if (!is_array($node) || $node === [] || array_is_list($node)) {
                 $issues[] = self::issue('json_ld_invalid_node', 'error', 'JSON-LD graph entries should be non-empty associative nodes.', $nodeField);
+                continue;
+            }
+
+            if (self::isJsonLdReference($node)) {
                 continue;
             }
 
