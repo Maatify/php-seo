@@ -305,6 +305,22 @@ foreach ([['@language' => 'ar'], ['@direction' => 'rtl'], ['@language' => 'ar', 
 }
 $twoProblems = SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'name' => ['@value' => ['a'], '@type' => 'https://schema.org/Text', '@language' => 'ar']]));
 assertSameValue13P('a datatype with a language keeps the check of @value', ['jsonLd.name.@type', 'jsonLd.name.@value'], array_map(static fn($issue): ?string => $issue->field, $twoProblems->issues));
+$valueWithKey = ['@value' => 'x', '@type' => 'https://schema.org/Text', 'foo' => 1];
+foreach ([
+    'jsonLd.award.@value' => ['@type' => 'Product', 'award' => $valueWithKey],
+    'jsonLd.award.1.@value' => ['@type' => 'Product', 'award' => ['x', $valueWithKey]],
+    'jsonLd.award.@list.0.@value' => ['@type' => 'Product', 'award' => ['@list' => [$valueWithKey]]],
+    'jsonLd.@graph.0.@value' => ['@graph' => [$valueWithKey]],
+    'jsonLd.@value' => ['@type' => 'Product', '@value' => 'x', 'name' => 'Coat'],
+    'jsonLd.0.@value' => [['@type' => 'Product', '@value' => null, '@id' => '#x']],
+] as $field => $schema) {
+    $result = SeoMetaValidator::validate(validMeta13P($schema));
+    assertSameValue13P('another key beside @value at ' . $field, [['json_ld_invalid_property', $field]], array_map(static fn($issue): array => [$issue->code, $issue->field], $result->issues));
+}
+assertNoStructuralIssues13P('the keys that may stand beside @value', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'award' => [
+    ['@value' => 'x', '@type' => 'https://schema.org/Text', '@index' => 'a', '@context' => ['foo' => null]],
+    ['@value' => 'x', '@language' => 'en', '@direction' => 'ltr', '@index' => 'b'],
+]])));
 enum JsonLdBackedValue13P: string
 {
     case Text = 'x';
