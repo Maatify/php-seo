@@ -1312,12 +1312,17 @@ output the tag, use `OpenGraphBuilder` with `SocialImage::setAlt()`.
 
 | Directives | Returned diagnostic |
 | --- | --- |
-| A rule that Google does not document, or several rules in one directive | `robots_meta_unknown_rule` / warning |
+| A rule that Google does not document | `robots_meta_unknown_rule` / warning |
 | `max-snippet`, `max-video-preview`, or `max-image-preview` without a value that Google accepts | `robots_meta_invalid_value` / warning |
 | Rules that conflict, such as `index` with `noindex`, or two different `max-snippet` values | `robots_meta_conflicting_rules` / warning |
 | A rule that Google does not use, such as `noarchive` | `robots_meta_rule_unused_by_google` / info |
 | `indexifembedded` without `noindex` | `robots_meta_indexifembedded_without_noindex` / warning |
 | `unavailable_after` without a value | `robots_meta_unavailable_after_missing` / warning |
+
+Pass one rule per directive. `noindex, nofollow` in one directive gives
+`robots_meta_unknown_rule`. Text after the colon of a rule with a value is read as
+part of that value, so `unavailable_after: 2030-01-01, noindex` does not count as
+`noindex` and gives no warning about it.
 
 `RobotsMetaValidationInputDTO` also accepts `canonicalUrl` and `pageUrl`. With
 both, `noindex` and a canonical URL of another page on the same host give
@@ -1344,10 +1349,12 @@ To check that news articles are at most two days old, pass the current time as
 evidence, for example `'google_news.reference_time' => date(DATE_ATOM)`. The
 validators do not read the clock. The result is the evidence state of
 `google_news_freshness_evidence`: `within_window`, `outside_window` / warning, or
-`unknown`. It is `unknown` without the reference time and for a date in the
-future. A date without a time is `outside_window` only when the whole day is too
-old in every time zone. `google_news.freshness` evidence for one article takes
-precedence, unless it is `unknown`; then the validator uses the reference time.
+`unknown`. It is `unknown` without the reference time, for a missing or invalid
+date, and for a date in the future. A date without a time covers the day in every
+time zone: it is in the future only before the day starts anywhere, and
+`outside_window` only when the day is too old everywhere. `google_news.freshness`
+evidence for one article takes precedence, unless it is `unknown`; then the
+validator uses the reference time.
 
 ---
 
@@ -1804,8 +1811,9 @@ $value = (new CanonicalUrlBuilder('https://www.example.com/downloads/white-paper
 ```
 
 It percent-encodes non-ASCII characters, `<`, `>`, and `"` after the host. It
-throws `SeoInvalidArgumentException` for a URL that is not absolute HTTP or HTTPS,
-has a space or control character, or has a host that is not ASCII (Punycode).
+throws `SeoInvalidArgumentException` for an invalid URL, such as one that is not
+absolute HTTP or HTTPS or has a space or control character, and for a host that is
+not ASCII (Punycode).
 
 URL generation is not semantic selection or validation: the Host chooses which
 page URL is canonical. The separate profiles diagnose the supplied candidate
