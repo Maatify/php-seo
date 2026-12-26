@@ -89,15 +89,89 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $positiveNotes */
+    /**
+     * A list is written as one `ItemList` with a `ListItem` for each statement, as Google expects.
+     * A list that already holds an `ItemList` is kept.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $positiveNotes
+     */
     public function setPositiveNotes(array|JsonLdBuilderInterface $positiveNotes): static
     {
-        return $this->set('positiveNotes', $this->normalizeTypedValues($positiveNotes, 'ItemList'));
+        return $this->set('positiveNotes', $this->normalizeNotes($positiveNotes));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $negativeNotes */
+    /**
+     * Takes the same values as `setPositiveNotes()`.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $negativeNotes
+     */
     public function setNegativeNotes(array|JsonLdBuilderInterface $negativeNotes): static
     {
-        return $this->set('negativeNotes', $this->normalizeTypedValues($negativeNotes, 'ItemList'));
+        return $this->set('negativeNotes', $this->normalizeNotes($negativeNotes));
+    }
+
+    /**
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $notes
+     * @return array<string, mixed>|list<mixed>|JsonLdBuilderInterface
+     */
+    private function normalizeNotes(array|JsonLdBuilderInterface $notes): array|JsonLdBuilderInterface
+    {
+        $statements = is_array($notes) ? $this->reindexList($notes) : [];
+        if ($statements === [] || !array_is_list($statements)) {
+            return $this->normalizeTypedValues($notes, 'ItemList');
+        }
+
+        foreach ($statements as $statement) {
+            if ($this->isItemList($statement)) {
+                return $this->normalizeTypedValues($notes, 'ItemList');
+            }
+        }
+
+        $items = [];
+        foreach ($statements as $index => $statement) {
+            $items[] = $this->normalizeStatement($statement, $index + 1);
+        }
+
+        return ['@type' => 'ItemList', 'itemListElement' => $items];
+    }
+
+    private function normalizeStatement(mixed $statement, int $position): mixed
+    {
+        if (is_string($statement)) {
+            return ['@type' => 'ListItem', 'name' => $statement, 'position' => $position];
+        }
+
+        // A builder is resolved when the schema is output, so its name cannot be copied here.
+        if ($statement instanceof JsonLdBuilderInterface) {
+            return ['@type' => 'ListItem', 'position' => $position, 'item' => $statement];
+        }
+
+        // A value that is not a node, such as a number or an object with `@value`, `@list`, or `@set`, stays as given.
+        if (!is_array($statement) || $statement === [] || array_intersect(['@value', '@list', '@set'], array_keys($statement)) !== []) {
+            return $statement;
+        }
+
+        if (in_array($statement['@type'] ?? 'ListItem', ['ListItem', ['ListItem']], true)) {
+            return ['@type' => 'ListItem', ...array_diff_key($statement, ['@type' => true]), 'position' => $position];
+        }
+
+        $listItem = ['@type' => 'ListItem', 'position' => $position, 'item' => $statement];
+        if (is_string($statement['name'] ?? null)) {
+            $listItem['name'] = $statement['name'];
+        }
+
+        return $listItem;
+    }
+
+    /** A node with only an `@id` refers to a list that is written elsewhere. */
+    private function isItemList(mixed $value): bool
+    {
+        $node = $value instanceof JsonLdBuilderInterface ? $value->toArray() : $value;
+
+        return is_array($node) && (
+            in_array('ItemList', (array) ($node['@type'] ?? []), true)
+            || array_key_exists('itemListElement', $node)
+            || array_keys($node) === ['@id']
+        );
     }
 }

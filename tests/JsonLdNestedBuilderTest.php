@@ -89,4 +89,12 @@ $rating = (new AggregateRatingJsonLdBuilder())->setRatingValue(4);
 jsonLdNestedBuilderAssertSame('rating bounds', ['@type' => 'AggregateRating', 'ratingValue' => 4, 'bestRating' => 5.0], (new ReviewJsonLdBuilder())->setReviewRating($rating, 5.0)->toArray()['reviewRating']);
 jsonLdNestedBuilderAssertSame('the rating builder is unchanged', false, $rating->has('bestRating'));
 
+$noteThing = $newJane();
+$reviewWithNotes = (new ReviewJsonLdBuilder())->setPositiveNotes([$noteThing, 'Good']);
+$noteThing->setName('Sam');
+jsonLdNestedBuilderAssertSame('a builder in the notes is resolved at output', ['@type' => 'ItemList', 'itemListElement' => [
+    ['@type' => 'ListItem', 'position' => 1, 'item' => ['@type' => 'Person', 'name' => 'Sam']],
+    ['@type' => 'ListItem', 'name' => 'Good', 'position' => 2],
+]], $reviewWithNotes->toArray()['positiveNotes']);
+
 echo "JSON-LD nested builder tests passed.\n";
