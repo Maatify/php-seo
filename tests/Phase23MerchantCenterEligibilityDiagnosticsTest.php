@@ -408,6 +408,18 @@ assertSameValue23('next-page-token', $aggregateResult->nextPageToken, 'next page
 assertSameValue23(1, $aggregateTransport->aggregateCalls, 'aggregate transport called exactly once');
 assertSameValue23($aggregateRequest, $aggregateTransport->receivedAggregateRequest, 'aggregate request forwarded unchanged');
 
+$sparseStats = [];
+foreach ([['activeCount' => '7'], ['activeCount' => '7', 'pendingCount' => null], []] as $rawStats) {
+    $sparseStats[] = (new MerchantCenterResponseMapper())->mapAggregateStatusListResponse(['aggregateProductStatuses' => [
+        ['name' => 'accounts/1/aggregateProductStatuses/a', 'reportingContext' => 'SHOPPING_ADS', 'country' => 'US', 'stats' => $rawStats],
+    ]])->statuses[0]->stats;
+}
+assertSameValue23(
+    [['7', '0', '0', '0'], ['7', '0', '0', '0'], ['0', '0', '0', '0']],
+    array_map(static fn(?object $stats): array => array_values(get_object_vars($stats ?? new stdClass())), $sparseStats),
+    'an omitted counter is zero',
+);
+
 [$paddedTransport, $paddedService] = phase23ProductService([]);
 try {
     $paddedService->getProductDiagnostics(new MerchantCenterProductRequestDTO(" accounts/1/products/2\n"));
