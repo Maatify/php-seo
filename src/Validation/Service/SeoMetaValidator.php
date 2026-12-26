@@ -296,7 +296,7 @@ final class SeoMetaValidator
         }
 
         if (!array_is_list($jsonLd)) {
-            if (array_key_exists('@graph', $jsonLd)) {
+            if (self::isJsonLdGraphDocument($jsonLd)) {
                 self::validateJsonLdGraph($issues, $jsonLd, 'jsonLd');
                 return;
             }
@@ -316,7 +316,7 @@ final class SeoMetaValidator
                 continue;
             }
 
-            if (array_key_exists('@graph', $schema) && !array_key_exists('@type', $schema)) {
+            if (self::isJsonLdGraphDocument($schema)) {
                 self::validateJsonLdGraph($issues, $schema, 'jsonLd.' . $key);
                 continue;
             }
@@ -372,7 +372,13 @@ final class SeoMetaValidator
         }
 
         foreach ($node as $key => $value) {
-            if ($key === '@context' || $key === '@type') {
+            // A typed node may hold an empty graph.
+            if ($key === '@context' || $key === '@type' || ($key === '@graph' && $value === [])) {
+                continue;
+            }
+
+            if ($key === '@graph') {
+                self::validateJsonLdGraph($issues, $node, $field);
                 continue;
             }
 
@@ -399,7 +405,7 @@ final class SeoMetaValidator
             return;
         }
 
-        if (array_key_exists('@graph', $value)) {
+        if (self::isJsonLdGraphDocument($value)) {
             self::validateJsonLdGraph($issues, $value, $field);
             return;
         }
@@ -409,6 +415,16 @@ final class SeoMetaValidator
         }
 
         self::validateJsonLdNode($issues, $value, $field);
+    }
+
+    /**
+     * With an `@type`, the object that holds `@graph` is also a node with its own properties.
+     *
+     * @param array<array-key, mixed> $value
+     */
+    private static function isJsonLdGraphDocument(array $value): bool
+    {
+        return array_key_exists('@graph', $value) && !array_key_exists('@type', $value);
     }
 
     /**

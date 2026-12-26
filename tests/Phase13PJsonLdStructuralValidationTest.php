@@ -274,6 +274,17 @@ $typedGraphEntry = SeoMetaValidator::validate(validMeta13P([
 assertIssue13P('typed list entry with a graph keeps its relationship checks', $typedGraphEntry, 'json_ld_invalid_relationship', 'jsonLd.0.offers');
 assertIssue13P('typed list entry with a graph keeps its nested checks', $typedGraphEntry, 'json_ld_missing_type', 'jsonLd.0.brand.@type');
 foreach ([
+    'root' => ['', static fn(array $node): array => $node],
+    'list entry' => ['.0', static fn(array $node): array => [$node]],
+    'nested node' => ['.subjectOf', static fn(array $node): array => ['@type' => 'Thing', 'subjectOf' => $node]],
+] as $place => [$path, $wrap]) {
+    $result = SeoMetaValidator::validate(validMeta13P($wrap(['@type' => 'Product', 'offers' => ['@type' => 'Person'], '@graph' => [['name' => 'No type'], 'not a node']])));
+    assertIssue13P($place . ' with a type and a graph gets its property checks', $result, 'json_ld_invalid_relationship', 'jsonLd' . $path . '.offers');
+    assertIssue13P($place . ' with a type and a graph gets its graph checks', $result, 'json_ld_missing_type', 'jsonLd' . $path . '.@graph.0.@type');
+    assertIssue13P($place . ' with a type and a graph rejects a scalar graph entry', $result, 'json_ld_invalid_node', 'jsonLd' . $path . '.@graph.1');
+    assertNoStructuralIssues13P($place . ' with a type may hold an empty graph', SeoMetaValidator::validate(validMeta13P($wrap(['@type' => 'Dataset', '@graph' => []]))));
+}
+foreach ([
     'json_ld_invalid_property' => ['@type' => 'Product', 'name' => ['@value' => 'x', '@type' => 'Person', 'foo' => 1]],
     'json_ld_invalid_type' => ['@type' => 'Product', 'name' => ['@value' => 'x', '@type' => 42]],
 ] as $code => $node) {
