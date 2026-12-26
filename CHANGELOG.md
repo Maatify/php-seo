@@ -138,6 +138,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `DiscussionForumPostingJsonLdBuilder`, for a forum post and its replies. It adds the missing types of the replies, including replies inside replies, and of their authors, media, statistics, and shared content.
 - **Added:** `ArticleJsonLdBuilder::setIsAccessibleForFree()` and `setHasPart()`, to mark the paid parts of an article.
 - **Added:** `OrganizationJsonLdBuilder` supports the `OnlineStore` type, with `onlineStore()` and `asOnlineStore()`.
+- **Changed (breaking):** `ArticleJsonLdBuilder` and `OrganizationJsonLdBuilder` now throw `SeoInvalidArgumentException` for a type that they do not support, in the constructor and in `setType()`. They previously changed it to `Article` or `Organization`. To write another type, use `set('@type', ...)`. The `type` of `SeoPagePresetFactory::article()` follows the same rule.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

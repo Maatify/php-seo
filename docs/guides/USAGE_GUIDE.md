@@ -394,6 +394,8 @@ The library can generate structured data script tags using either raw associativ
 
 The library provides fluent builders for common schema types (e.g., `Article`, `Product`, `Organization`, `WebSite`).
 
+`ArticleJsonLdBuilder` and `OrganizationJsonLdBuilder` cover several types, such as `NewsArticle` and `OnlineStore`. The constructor and `setType()` throw `SeoInvalidArgumentException` for any other type. To write another subtype, such as `NGO`, use `set('@type', 'NGO')`.
+
 The executed [`jsonld-builders.php`](../../examples/jsonld-builders.php)
 fixture uses these Product-builder inputs and emits the following script:
 
@@ -1763,6 +1765,10 @@ include product detail, category listing, search results, brand, and offer
 pages. Presets accept package options for canonical, robots, social metadata,
 breadcrumbs, and extra schemas. The last breadcrumb may have a `null` `url`, which
 omits its `item`; Google then uses the URL of the page.
+
+The `type` of an article preset is `Article`, `BlogPosting`, or `NewsArticle`, and any other
+type throws `SeoInvalidArgumentException`. For another type, such as `TechArticle`, use
+`SeoPagePresetFactory::generic()` and pass your own schema in `extraSchemas`.
 
 Product presets set `og:type` to `product`. The [Open Graph protocol](https://ogp.me/#types)
 does not define this type, but Pinterest [requires](https://developers.pinterest.com/docs/web-features/product-rich-pins/)
