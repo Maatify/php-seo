@@ -460,7 +460,15 @@ stack5AssertSame('no Open Graph signal emits no companion diagnostics', [], stac
 
 foreach ([
     'openGraphType' => ['openGraphType' => 'website'],
+    'open_graph_type' => ['open_graph_type' => 'website'],
     'openGraphUrl' => ['openGraphUrl' => 'https://example.com/page'],
+    'open_graph_url' => ['open_graph_url' => 'https://example.com/page'],
+] as $label => $signal) {
+    $missing = ['missing_og_title', 'missing_og_description', 'missing_og_image', str_ends_with(strtolower($label), 'type') ? 'missing_og_url' : 'missing_og_type'];
+    stack5AssertSame("{$label} alone activates OGP", $missing, stack5Codes(SeoMetaValidator::validateWithCompanion(stack5ValidMeta($signal))));
+}
+stack5AssertSame('openGraphType with openGraphUrl activates OGP', ['missing_og_title', 'missing_og_description', 'missing_og_image'], stack5Codes(SeoMetaValidator::validateWithCompanion(stack5ValidMeta(['openGraphType' => 'website', 'openGraphUrl' => 'https://example.com/page']))));
+foreach ([
     'og:type' => ['og:type' => 'website'],
     'og:url' => ['og:url' => 'https://example.com/page'],
 ] as $label => $signal) {
