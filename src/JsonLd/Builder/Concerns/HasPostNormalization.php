@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Maatify\Seo\JsonLd\Builder\Concerns;
+
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
+
+/** Adds the missing types inside a user post: a question, an answer, a comment, or a forum post. */
+trait HasPostNormalization
+{
+    use HasTypedValueNormalization;
+
+    /**
+     * Text becomes a post with that text. Answers, comments, and authors inside a post get their types too.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $value
+     * @return array<string, mixed>|list<mixed>|JsonLdBuilderInterface
+     */
+    private function normalizePosts(string|array|JsonLdBuilderInterface $value, string $type, string $stringKey = 'text'): array|JsonLdBuilderInterface
+    {
+        $value = $this->normalizeTypedValues($value, $type, $stringKey);
+        if (!is_array($value)) {
+            return $value;
+        }
+
+        if (array_is_list($value)) {
+            return array_map(function (mixed $post): mixed {
+                if (!is_array($post)) {
+                    return $post;
+                }
+
+                /** @var array<string, mixed> $post */
+                return $this->normalizePostParts($post);
+            }, $value);
+        }
+
+        /** @var array<string, mixed> $value */
+        return $this->normalizePostParts($value);
+    }
+
+    /**
+     * @param array<string, mixed> $post
+     * @return array<string, mixed>
+     */
+    private function normalizePostParts(array $post): array
+    {
+        foreach (['acceptedAnswer' => 'Answer', 'suggestedAnswer' => 'Answer', 'comment' => 'Comment'] as $property => $type) {
+            $part = $post[$property] ?? null;
+            if (is_string($part) || is_array($part) || $part instanceof JsonLdBuilderInterface) {
+                /** @var string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $part */
+                $post[$property] = $this->normalizePosts($part, $type);
+            }
+        }
+
+        $author = $post['author'] ?? null;
+        if (is_string($author) || is_array($author)) {
+            /** @var string|array<string, mixed>|list<mixed> $author */
+            $post['author'] = $this->normalizeTypedValues($author, 'Person');
+        }
+
+        return $post;
+    }
+}
