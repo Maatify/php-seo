@@ -482,7 +482,7 @@ final class SeoMetaValidator
      * Replaces the PHP objects in a schema with the arrays that give the same JSON.
      *
      * @param array<array-key, mixed> $value
-     * @param array<int, array<array-key, mixed>|null> $read The objects read so far by id, so each object is read once. Null means that the read has not finished.
+     * @param array<int, array{object, array<array-key, mixed>|null}> $read The objects read so far by id, with their content, so each object is read once. Null content means that the read has not finished.
      * @return array<array-key, mixed>|null Null when an object contains itself, because such a schema has no JSON form.
      */
     private static function jsonLdArray(array $value, array &$read = []): ?array
@@ -502,11 +502,12 @@ final class SeoMetaValidator
                         continue;
                     }
 
-                    $read[$id] = null;
-                    $read[$id] = self::jsonLdArray($properties, $read);
+                    // Keeping the object stops PHP from giving its id to another object.
+                    $read[$id] = [$item, null];
+                    $read[$id] = [$item, self::jsonLdArray($properties, $read)];
                 }
 
-                $content = $read[$id];
+                $content = $read[$id][1];
             } else {
                 continue;
             }
