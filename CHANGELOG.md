@@ -117,6 +117,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `ProductJsonLdBuilder` has `setAudience()`, `setHasCertification()`, `setHasAdultConsideration()`, and `setSubjectOf()` for the matching merchant listing properties of Google.
 - **Added:** `ProductJsonLdBuilder::setCategory()` also accepts a `CategoryCode` object, or a list of texts and objects, as Google documents for a merchant listing.
 - **Added:** `ItemListJsonLdBuilder::addItemUrl()` adds a `ListItem` with `position` and `url` only, the form that Google documents for a carousel on a summary page.
+- **Changed (breaking):** JSON-LD validation now reports a `@reverse` that is not a map, such as text or a list, as `json_ld_invalid_property`. It previously accepted it.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
