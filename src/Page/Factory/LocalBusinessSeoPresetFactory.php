@@ -41,7 +41,7 @@ final class LocalBusinessSeoPresetFactory
         $serviceName = DomainSeoPresetFactoryHelper::requireString($service, 'name', 'service.name');
         $builder = (new ServiceJsonLdBuilder())->setName($serviceName)->setProvider($businessName);
 
-        if ($description !== null && $description !== '') {
+        if ($description !== null && trim($description) !== '') {
             $builder->setDescription($description);
         }
 
@@ -77,7 +77,7 @@ final class LocalBusinessSeoPresetFactory
             $page->setUrl($canonical);
         }
 
-        if ($description !== null && $description !== '') {
+        if ($description !== null && trim($description) !== '') {
             $page->setDescription($description);
         }
 
@@ -106,7 +106,7 @@ final class LocalBusinessSeoPresetFactory
             $builder->setUrl($canonical);
         }
 
-        if ($description !== null && $description !== '') {
+        if ($description !== null && trim($description) !== '') {
             $builder->setDescription($description);
         }
 

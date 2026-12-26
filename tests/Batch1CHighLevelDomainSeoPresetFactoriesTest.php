@@ -9,6 +9,7 @@ use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\Page\Factory\ContentSeoPresetFactory;
 use Maatify\Seo\Page\Factory\EcommerceSeoPresetFactory;
 use Maatify\Seo\Page\Factory\LocalBusinessSeoPresetFactory;
+use Maatify\Seo\Page\Factory\SeoPagePresetFactory;
 use Maatify\Seo\Page\DTO\SeoPagePresetOutputDTO;
 
 final class Batch1CTestFailureCounter
@@ -138,6 +139,23 @@ assertThrowsSeo1C(static fn() => ContentSeoPresetFactory::article('Bad', null, [
 assertThrowsSeo1C(static fn() => ContentSeoPresetFactory::blogPost('Bad', null, ['author' => 'Jane']), 'Blog post requires datePublished');
 assertThrowsSeo1C(static fn() => LocalBusinessSeoPresetFactory::businessHome('Bad', null, ['name' => 'Business']), 'Local business requires URL/canonical or page schema data');
 assertTrue1C(!str_contains($home->html . $service->html . $contact->html, 'Illuminate\\') && !str_contains($home->html . $service->html . $contact->html, 'Symfony\\') && !str_contains($home->html . $service->html . $contact->html, 'Response'), 'Domain presets have no framework or HTTP coupling');
+
+$blankUrl = ['canonicalUrl' => 'https://example.com/page'];
+foreach ([
+    'generic' => SeoPagePresetFactory::generic('Title', " \t", $blankUrl),
+    'product' => SeoPagePresetFactory::product('Title', '  ', ['name' => 'Shirt'], $blankUrl),
+    'category' => SeoPagePresetFactory::category('Title', '  ', [], $blankUrl),
+    'article' => SeoPagePresetFactory::article('Title', '  ', ['headline' => 'News', 'author' => 'Jane', 'datePublished' => '2026-07-04'], $blankUrl),
+    'home' => SeoPagePresetFactory::home('Title', '  ', $blankUrl),
+    'business home' => LocalBusinessSeoPresetFactory::businessHome('Title', '  ', ['name' => 'Shop'], $blankUrl),
+    'service' => LocalBusinessSeoPresetFactory::servicePage('Title', '  ', ['name' => 'Repair'], ['name' => 'Shop'], $blankUrl),
+    'contact' => LocalBusinessSeoPresetFactory::contactPage('Title', '  ', ['name' => 'Shop'], [], $blankUrl),
+] as $preset => $output) {
+    foreach (array_keys($output->schemas) as $index) {
+        assertTrue1C(!array_key_exists('description', schema1C($output, $index)), "A blank description stays out of schema {$index} of the {$preset} preset");
+    }
+}
+assertSame1C(' Kept as given ', schema1C(SeoPagePresetFactory::generic('Title', ' Kept as given ', $blankUrl), 0)['description'], 'A description with text is not trimmed');
 
 if (Batch1CTestFailureCounter::$count > 0) {
     echo "FAILED with " . Batch1CTestFailureCounter::$count . " errors.\n";
