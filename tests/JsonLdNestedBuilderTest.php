@@ -12,6 +12,7 @@ use Maatify\Seo\JsonLd\Builder\DiscussionForumPostingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\FAQPageJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\HowToJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ItemListJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\JobPostingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\MovieJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
@@ -187,7 +188,7 @@ $cycles = [
     'an array in itself' => static fn(): JsonLdBuilderInterface => $newJane()->set('knows', $selfArray('knows')),
     'an array of a builder of another package' => static fn(): JsonLdBuilderInterface => $newJane()->set('knows', $newPlainBuilder()->set('knows', $selfArray('knows'))),
     'a builder that adds such an array to its output' => static fn(): JsonLdBuilderInterface => $newJane()->set('knows', $changedOutput),
-    'a container in itself' => static fn(): JsonLdBuilderInterface => (new ArticleJsonLdBuilder())->setAuthor($selfContainer()),
+    'a container in itself' => static fn(): JsonLdBuilderInterface => (new JobPostingJsonLdBuilder())->setJobLocation($selfContainer()),
     'a comment in itself' => static fn(): JsonLdBuilderInterface => (new DiscussionForumPostingJsonLdBuilder())->setComment($selfArray('comment')),
 ];
 foreach ($cycles as $label => $build) {
