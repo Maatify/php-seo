@@ -49,7 +49,10 @@ assertSameFixture('no real secrets', false, $fixture['provenance']['contains_rea
 // Every domain-like text in the decoded cases, also inside names and percent-encoded values.
 $domains = [];
 array_walk_recursive($fixture['cases'], static function (mixed $value) use (&$domains): void {
-    preg_match_all('~(?:[a-z0-9_-]+\.)+[a-z][a-z0-9-]+~i', rawurldecode((string) $value), $found);
+    if (!is_string($value)) {
+        return;
+    }
+    preg_match_all('~(?:[a-z0-9_-]+\.)+[a-z][a-z0-9-]+~i', rawurldecode($value), $found);
     array_push($domains, ...$found[0]);
 });
 sort($domains);
