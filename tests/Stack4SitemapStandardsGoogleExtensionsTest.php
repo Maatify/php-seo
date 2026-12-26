@@ -873,8 +873,12 @@ foreach ([
     ['RTSP://cdn.example.com/a.mp4', ['google_video_protocol_unsupported']],
     ['ftp://cdn.example.com/a.mp4', []],
     ['HTTP://cdn.example.com/a.mp4', []],
-] as [$mediaUrl, $protocolCodes]) {
+    ['data://h/a', ['google_video_data_url_unsupported'], ['google_video_protocol_unsupported']],
+    ['DATA:video/mp4;base64,AA', ['google_video_data_url_unsupported'], ['google_video_thumbnail_loc_invalid_url']],
+] as $protocolCase) {
+    [$mediaUrl, $mediaCodes] = $protocolCase;
     foreach (['thumbnailLoc' => 'thumbnail_loc', 'contentLoc' => 'content_loc', 'playerLoc' => 'player_loc'] as $property => $field) {
+        $protocolCodes = $property === 'thumbnailLoc' ? $protocolCase[2] ?? $mediaCodes : $mediaCodes;
         $protocolMedia = [
             'thumbnailLoc' => 'https://cdn.example.com/thumb.jpg',
             'title' => 'Title',

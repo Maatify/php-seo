@@ -101,6 +101,11 @@ final class GoogleVideoSitemapValidator
         }
 
         foreach (['content_loc' => $video->contentLoc, 'player_loc' => $video->playerLoc, 'thumbnail_loc' => $video->thumbnailLoc] as $field => $location) {
+            if ($field !== 'thumbnail_loc' && $this->isDataUrl($location)) {
+                // A data URL has its own diagnostic below.
+                continue;
+            }
+
             if (SitemapValidationSupport::isAbsoluteUrl($location, true) && preg_match('#\A(?:https?|ftp)://#i', (string) $location) !== 1) {
                 $diagnostics[] = SitemapValidationSupport::diagnostic(
                     'google_video_protocol_unsupported',
