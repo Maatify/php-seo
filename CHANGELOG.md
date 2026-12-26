@@ -125,6 +125,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `GoogleCanonicalValidator` now reports a canonical that has a scheme but no `//`, such as `mailto:a@b.c` or `https:/example.com`, as `canonical_invalid_url`. It was reported as `canonical_relative_provider_best_practice`.
 - **Fixed:** The `invalid_og_url` and `invalid_og_image` messages now say that the URL should be valid, because an absolute URL with a raw space also gives them.
 - **Fixed:** `GoogleVideoSitemapValidator` now gives one warning, `google_video_data_url_unsupported`, for a content or player URL such as `data://h/a`. It also gave `google_video_protocol_unsupported`.
+- **Changed (breaking):** JSON-LD validation now reports `{"@value": null}` as `json_ld_invalid_property` in the properties that it checks, like a plain `null`, unless its `@type` is `@json`. It previously accepted it.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
