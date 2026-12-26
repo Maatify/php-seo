@@ -566,12 +566,13 @@ final class SeoMetaValidator
 
     /**
      * With an `@type`, the object that holds `@graph` is also a node with its own properties.
+     * With `@value`, it is not a valid object, so it gets the checks of a node.
      *
      * @param array<array-key, mixed> $value
      */
     private static function isJsonLdGraphDocument(array $value): bool
     {
-        return array_key_exists('@graph', $value) && !array_key_exists('@type', $value);
+        return array_key_exists('@graph', $value) && !array_key_exists('@type', $value) && !array_key_exists('@value', $value);
     }
 
     /**

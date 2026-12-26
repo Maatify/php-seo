@@ -317,6 +317,17 @@ foreach ([
     $result = SeoMetaValidator::validate(validMeta13P($schema));
     assertSameValue13P('another key beside @value at ' . $field, [['json_ld_invalid_property', $field]], array_map(static fn($issue): array => [$issue->code, $issue->field], $result->issues));
 }
+foreach ([
+    'jsonLd.award' => static fn(array $value): array => ['@type' => 'Product', 'award' => $value],
+    'jsonLd.name' => static fn(array $value): array => ['@type' => 'Product', 'name' => $value],
+    'jsonLd' => static fn(array $value): array => $value,
+    'jsonLd.0' => static fn(array $value): array => [$value],
+] as $field => $place) {
+    $result = SeoMetaValidator::validate(validMeta13P($place(['@value' => 'x', '@graph' => [['name' => 'No type']]])));
+    assertIssue13P('@graph beside @value at ' . $field, $result, 'json_ld_invalid_property', $field . '.@value');
+    assertIssue13P('the graph beside @value is still checked at ' . $field, $result, 'json_ld_missing_type', $field . '.@graph.0.@type');
+    assertIssue13P('an empty graph beside @value at ' . $field, SeoMetaValidator::validate(validMeta13P($place(['@value' => 'x', '@graph' => []]))), 'json_ld_invalid_property', $field . '.@value');
+}
 assertNoStructuralIssues13P('the keys that may stand beside @value', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'award' => [
     ['@value' => 'x', '@type' => 'https://schema.org/Text', '@index' => 'a', '@context' => ['foo' => null]],
     ['@value' => 'x', '@language' => 'en', '@direction' => 'ltr', '@index' => 'b'],
