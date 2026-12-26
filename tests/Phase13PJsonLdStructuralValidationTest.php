@@ -440,6 +440,26 @@ foreach (['jsonLd' => ['@type' => 'Product', 'isRelatedTo' => $cycle], 'jsonLd.0
     $result = SeoMetaValidator::validate(validMeta13P($schema));
     assertSameValue13P('an object that contains itself is reported once', [['json_ld_invalid_node', $field]], array_map(static fn($issue): array => [$issue->code, $issue->field], $result->issues));
 }
+$selfArray = ['@type' => 'Product'];
+$selfArray['isRelatedTo'] = &$selfArray;
+$insideList = ['@type' => 'ItemList', 'itemListElement' => []];
+$insideList['itemListElement'][] = &$insideList;
+$objectWithArray = (object) ['@type' => 'Product', 'offers' => ['@type' => 'Offer']];
+$objectWithArray->offers['itemOffered'] = &$objectWithArray->offers;
+$both = ['@type' => 'Product'];
+$both['isRelatedTo'] = &$both;
+$both['isSimilarTo'] = &$both;
+foreach (['array' => $selfArray, 'array inside a list' => $insideList, 'array of an object' => ['@type' => 'ItemList', 'about' => $objectWithArray], 'array that contains itself twice' => $both] as $label => $schema) {
+    foreach (['jsonLd' => $schema, 'jsonLd.0' => [$schema]] as $field => $jsonLd) {
+        $result = SeoMetaValidator::validate(validMeta13P($jsonLd));
+        assertSameValue13P("{$label}: one issue for a self reference at {$field}", [['json_ld_invalid_node', $field]], array_map(static fn($issue): array => [$issue->code, $issue->field], $result->issues));
+    }
+}
+$brand = ['@type' => 'Brand', 'logo' => ['name' => 'x']];
+$sharedByReference = ['@type' => 'Product', 'brand' => &$brand, 'isRelatedTo' => ['@type' => 'Product', 'brand' => &$brand]];
+$sharedResult = SeoMetaValidator::validate(validMeta13P($sharedByReference));
+assertSameValue13P('an array in two places by reference is not a cycle and is checked in both', ['jsonLd.brand.logo.@type', 'jsonLd.isRelatedTo.brand.logo.@type'], array_map(static fn($issue): ?string => $issue->field, $sharedResult->issues));
+assertSameValue13P('the array of the caller does not change', ['@type' => 'Brand', 'logo' => ['name' => 'x']], $brand);
 // Every object refers to every other one, so there are too many paths to follow each of them.
 $linked = array_map(static fn(int $number): object => (object) ['@type' => 'Product', 'name' => 'Product ' . $number], range(1, 50));
 foreach ($linked as $product) {

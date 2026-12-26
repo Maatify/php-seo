@@ -486,8 +486,8 @@ final class SeoMetaValidator
      * Replaces the PHP objects in a schema with the arrays that give the same JSON.
      *
      * @param array<array-key, mixed> $value
-     * @param array<int, array{object, array<array-key, mixed>|null}> $read The objects read so far by id, with their content, so each object is read once. Null content means that the read has not finished.
-     * @return array<array-key, mixed>|null Null when an object contains itself, because such a schema has no JSON form.
+     * @param array<int|string, array{object, array<array-key, mixed>|null}> $read The objects and PHP references read so far by id, with their content, so each one is read once. Null content means that the read has not finished.
+     * @return array<array-key, mixed>|null Null when an object or array contains itself, because such a schema has no JSON form.
      */
     private static function jsonLdArray(array $value, array &$read = []): ?array
     {
@@ -496,7 +496,19 @@ final class SeoMetaValidator
         foreach ($value as $key => $item) {
             $result[$key] = $item;
             if (is_array($item)) {
-                $content = self::jsonLdArray($item, $read);
+                // Only a PHP reference lets an array contain itself.
+                $reference = \ReflectionReference::fromArrayElement($value, $key);
+                if ($reference === null) {
+                    $content = self::jsonLdArray($item, $read);
+                } else {
+                    $id = 'reference ' . $reference->getId();
+                    if (!array_key_exists($id, $read)) {
+                        $read[$id] = [$reference, null];
+                        $read[$id] = [$reference, self::jsonLdArray($item, $read)];
+                    }
+
+                    $content = $read[$id][1];
+                }
             } elseif (is_object($item) && self::isJsonArrayOrObject($item)) {
                 $id = spl_object_id($item);
                 if (!array_key_exists($id, $read)) {
@@ -528,7 +540,7 @@ final class SeoMetaValidator
 
     private static function jsonLdCycleIssue(string $field): SeoValidationIssueDTO
     {
-        return self::issue('json_ld_invalid_node', 'error', 'A JSON-LD schema should not have a PHP object that contains itself, because json_encode() cannot write it.', $field);
+        return self::issue('json_ld_invalid_node', 'error', 'A JSON-LD schema should not have a PHP object or array that contains itself, because json_encode() cannot write it.', $field);
     }
 
     /**
