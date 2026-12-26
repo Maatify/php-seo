@@ -296,6 +296,11 @@ final class SeoMetaValidator
 
         if (!array_is_list($jsonLd)) {
             $jsonLd = self::jsonLdArray($jsonLd);
+            if ($jsonLd === null) {
+                $issues[] = self::jsonLdCycleIssue('jsonLd');
+                return;
+            }
+
             if (self::isJsonLdGraphDocument($jsonLd)) {
                 self::validateJsonLdGraph($issues, $jsonLd, 'jsonLd');
                 return;
@@ -317,6 +322,11 @@ final class SeoMetaValidator
             }
 
             $schema = self::jsonLdArray($schema);
+            if ($schema === null) {
+                $issues[] = self::jsonLdCycleIssue('jsonLd.' . $key);
+                continue;
+            }
+
             if (self::isJsonLdGraphDocument($schema)) {
                 self::validateJsonLdGraph($issues, $schema, 'jsonLd.' . $key);
                 continue;
@@ -472,33 +482,48 @@ final class SeoMetaValidator
      * Replaces the PHP objects in a schema with the arrays that give the same JSON.
      *
      * @param array<array-key, mixed> $value
-     * @param list<object> $parents
-     * @return array<array-key, mixed>
+     * @param array<int, array<array-key, mixed>|null> $read The objects read so far by id, so each object is read once. Null means that the read has not finished.
+     * @return array<array-key, mixed>|null Null when an object contains itself, because such a schema has no JSON form.
      */
-    private static function jsonLdArray(array $value, array $parents = []): array
+    private static function jsonLdArray(array $value, array &$read = []): ?array
     {
         // A new array, because a write to $value could reach a variable of the caller through a PHP reference.
         $result = [];
         foreach ($value as $key => $item) {
             $result[$key] = $item;
             if (is_array($item)) {
-                $result[$key] = self::jsonLdArray($item, $parents);
+                $content = self::jsonLdArray($item, $read);
+            } elseif (is_object($item) && self::isJsonArrayOrObject($item)) {
+                $id = spl_object_id($item);
+                if (!array_key_exists($id, $read)) {
+                    // An array with these keys would become a JSON list, so an empty or numbered object stays as given.
+                    $properties = self::jsonProperties($item);
+                    if (array_is_list($properties)) {
+                        continue;
+                    }
+
+                    $read[$id] = null;
+                    $read[$id] = self::jsonLdArray($properties, $read);
+                }
+
+                $content = $read[$id];
+            } else {
                 continue;
             }
 
-            // An object that contains itself has no JSON form.
-            if (!is_object($item) || !self::isJsonArrayOrObject($item) || in_array($item, $parents, true)) {
-                continue;
+            if ($content === null) {
+                return null;
             }
 
-            // An array with these keys would become a JSON list, so an empty or numbered object stays as given.
-            $properties = self::jsonProperties($item);
-            if (!array_is_list($properties)) {
-                $result[$key] = self::jsonLdArray($properties, [...$parents, $item]);
-            }
+            $result[$key] = $content;
         }
 
         return $result;
+    }
+
+    private static function jsonLdCycleIssue(string $field): SeoValidationIssueDTO
+    {
+        return self::issue('json_ld_invalid_node', 'error', 'A JSON-LD schema should not have a PHP object that contains itself, because json_encode() cannot write it.', $field);
     }
 
     /**
