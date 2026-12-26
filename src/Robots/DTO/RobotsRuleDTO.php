@@ -9,7 +9,7 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 final readonly class RobotsRuleDTO
 {
     /**
-     * @param string $userAgent
+     * @param string $userAgent crawler name or `*`, without `#`
      * @param list<string> $allow
      * @param list<string> $disallow An empty string is the RFC 9309 empty pattern, which restricts nothing.
      * @param int|float|null $crawlDelay
@@ -56,6 +56,9 @@ final readonly class RobotsRuleDTO
     {
         if (trim($userAgent) === '') {
             throw SeoInvalidArgumentException::emptyField($field);
+        }
+        if (str_contains($userAgent, '#')) {
+            throw SeoInvalidArgumentException::invalidValue($field, 'must not contain #, which starts a comment.');
         }
         self::assertSafeValue($userAgent, $field);
     }

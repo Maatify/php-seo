@@ -192,6 +192,22 @@ assertException(
     'Field [userAgent] must not be empty.',
 );
 
+// testHashInUserAgentThrowsException
+foreach (['Good#Bot', '#', 'Bot #note'] as $commentedUserAgent) {
+    assertException(
+        'testHashInUserAgentThrowsException',
+        static fn() => new RobotsRuleDTO(userAgent: $commentedUserAgent),
+        SeoInvalidArgumentException::class,
+        'Field [userAgent] is invalid: must not contain #, which starts a comment.',
+    );
+    assertException(
+        'testHashInAdditionalUserAgentThrowsException',
+        static fn() => new RobotsRuleDTO(userAgent: '*', additionalUserAgents: ['Bingbot', $commentedUserAgent]),
+        SeoInvalidArgumentException::class,
+        'Field [additionalUserAgents 1] is invalid: must not contain #, which starts a comment.',
+    );
+}
+
 // testEmptyAllowPathThrowsException
 assertException(
     'testEmptyAllowPathThrowsException',
