@@ -503,7 +503,7 @@ $post = (new DiscussionForumPostingJsonLdBuilder())
     ]);
 ```
 
-Google requires `author`, `datePublished`, and one of `text`, `image`, or `video` for the post and for each comment ([discussion forum](https://developers.google.com/search/docs/appearance/structured-data/discussion-forum)). The package does not check this.
+Google requires `author`, `datePublished`, and one of `text`, `image`, or `video` for the post and for each comment. A post that lives on another page, and has its `url`, can omit the content ([discussion forum](https://developers.google.com/search/docs/appearance/structured-data/discussion-forum)). The package does not check this.
 
 ### Using a raw associative array:
 

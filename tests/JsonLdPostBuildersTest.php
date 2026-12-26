@@ -119,4 +119,24 @@ jsonLdPostBuildersAssertSame('DiscussionForumPosting', [
 ], $post);
 jsonLdPostBuildersAssertValid('DiscussionForumPosting', $post);
 
+jsonLdPostBuildersAssertSame('media, statistics, and shared content of a comment', [
+    'text' => 'T',
+    'image' => ['https://example.com/a.jpg', ['url' => 'https://example.com/b.jpg', '@type' => 'ImageObject']],
+    'video' => 'https://example.com/v',
+    'interactionStatistic' => [['userInteractionCount' => 1, '@type' => 'InteractionCounter'], ['userInteractionCount' => 2, '@type' => 'InteractionCounter']],
+    'sharedContent' => ['@type' => 'WebPage', 'url' => 'https://example.org/'],
+    '@type' => 'Comment',
+], (new DiscussionForumPostingJsonLdBuilder())->setComment([
+    'text' => 'T',
+    'image' => ['https://example.com/a.jpg', ['url' => 'https://example.com/b.jpg']],
+    'video' => 'https://example.com/v',
+    'interactionStatistic' => [['userInteractionCount' => 1], ['userInteractionCount' => 2]],
+    'sharedContent' => 'https://example.org/',
+])->toArray()['comment']);
+jsonLdPostBuildersAssertSame('media of a question and an answer', [
+    'image' => ['url' => 'https://example.com/q.jpg', '@type' => 'ImageObject'],
+    'acceptedAnswer' => ['video' => ['name' => 'V', '@type' => 'VideoObject'], '@type' => 'Answer'],
+    '@type' => 'Question',
+], (new QAPageJsonLdBuilder())->setMainEntity(['image' => ['url' => 'https://example.com/q.jpg'], 'acceptedAnswer' => ['video' => ['name' => 'V']]])->toArray()['mainEntity']);
+
 echo "JSON-LD post builder tests passed.\n";

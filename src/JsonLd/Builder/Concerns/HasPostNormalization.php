@@ -12,7 +12,7 @@ trait HasPostNormalization
     use HasTypedValueNormalization;
 
     /**
-     * Text becomes a post with that text. Answers, comments, and authors inside a post get their types too.
+     * Text becomes a post with that text. Answers, comments, authors, media, statistics, and shared content inside a post get their types too.
      *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $value
      * @return array<string, mixed>|list<mixed>|JsonLdBuilderInterface
@@ -57,6 +57,20 @@ trait HasPostNormalization
         if (is_string($author) || is_array($author)) {
             /** @var string|array<string, mixed>|list<mixed> $author */
             $post['author'] = $this->normalizeTypedValues($author, 'Person');
+        }
+
+        foreach (['image' => 'ImageObject', 'video' => 'VideoObject', 'interactionStatistic' => 'InteractionCounter'] as $property => $type) {
+            $part = $post[$property] ?? null;
+            if (is_array($part)) {
+                /** @var array<string, mixed>|list<mixed> $part */
+                $post[$property] = $this->typeNodesAndKeepText($part, $type);
+            }
+        }
+
+        $sharedContent = $post['sharedContent'] ?? null;
+        if (is_string($sharedContent) || is_array($sharedContent)) {
+            /** @var string|array<string, mixed>|list<mixed> $sharedContent */
+            $post['sharedContent'] = $this->normalizeTypedValues($sharedContent, 'WebPage', 'url');
         }
 
         return $post;

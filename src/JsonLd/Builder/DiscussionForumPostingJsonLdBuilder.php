@@ -71,7 +71,7 @@ final class DiscussionForumPostingJsonLdBuilder extends AbstractJsonLdBuilder
     /**
      * Sets the replies in the order of the page. Text becomes a comment with that text.
      *
-     * This method adds the missing types of the comments, the comments inside them, and their authors.
+     * This method adds the missing types of the comments, the comments inside them, and their authors, media, statistics, and shared content.
      * It does not change a part that is a builder, so set the types inside that builder yourself.
      *
      * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $comment
