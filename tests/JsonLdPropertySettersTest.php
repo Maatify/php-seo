@@ -134,6 +134,12 @@ jsonLdPropertySettersAssertOutput(OrganizationJsonLdBuilder::class, [
     ['setHasMerchantReturnPolicy', ['name' => 'one'], ['name' => 'one', '@type' => 'MerchantReturnPolicy']],
     ['setHasMerchantReturnPolicy', ['@type' => 'Custom'], ['@type' => 'Custom']],
     ['setHasMerchantReturnPolicy', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'MerchantReturnPolicy'], ['name' => 'two', '@type' => 'MerchantReturnPolicy']]],
+    ['setHasShippingService', ['name' => 'one'], ['name' => 'one', '@type' => 'ShippingService']],
+    ['setHasShippingService', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setHasShippingService', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'ShippingService'], ['name' => 'two', '@type' => 'ShippingService']]],
+    ['setHasMemberProgram', ['name' => 'one'], ['name' => 'one', '@type' => 'MemberProgram']],
+    ['setHasMemberProgram', ['@type' => 'Custom'], ['@type' => 'Custom']],
+    ['setHasMemberProgram', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'MemberProgram'], ['name' => 'two', '@type' => 'MemberProgram']]],
 ]);
 
 jsonLdPropertySettersAssertOutput(JobPostingJsonLdBuilder::class, [

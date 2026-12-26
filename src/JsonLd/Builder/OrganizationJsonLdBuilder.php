@@ -231,6 +231,18 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('hasMerchantReturnPolicy', $this->normalizeTypedValues($hasMerchantReturnPolicy, 'MerchantReturnPolicy'));
     }
 
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasShippingService */
+    public function setHasShippingService(array|JsonLdBuilderInterface $hasShippingService): static
+    {
+        return $this->set('hasShippingService', $this->normalizeTypedValues($hasShippingService, 'ShippingService'));
+    }
+
+    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $hasMemberProgram */
+    public function setHasMemberProgram(array|JsonLdBuilderInterface $hasMemberProgram): static
+    {
+        return $this->set('hasMemberProgram', $this->normalizeTypedValues($hasMemberProgram, 'MemberProgram'));
+    }
+
     private static function normalizeType(string $type): string
     {
         return in_array($type, self::SUPPORTED_TYPES, true) ? $type : self::TYPE_ORGANIZATION;
