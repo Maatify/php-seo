@@ -456,6 +456,30 @@ $store = (new OrganizationJsonLdBuilder())
 
 Google lists the properties it reads in its [shipping policy](https://developers.google.com/search/docs/appearance/structured-data/shipping-policy) and [loyalty program](https://developers.google.com/search/docs/appearance/structured-data/loyalty-program) pages. The package does not check them.
 
+### Questions and answers from users:
+
+Use `QAPageJsonLdBuilder` for a page about one question that users can answer. It adds the missing types of the question, its answers, comments, and authors:
+
+```php
+use Maatify\Seo\JsonLd\Builder\QAPageJsonLdBuilder;
+
+$page = (new QAPageJsonLdBuilder())->setMainEntity([
+    'name' => 'How many ounces are there in a pound?',
+    'answerCount' => 2,
+    'acceptedAnswer' => [
+        'text' => '1 pound is equal to 16 ounces.',
+        'url' => 'https://example.com/question1#answer1',
+        'upvoteCount' => 12,
+        'author' => ['name' => 'Julius Fernandez', 'url' => 'https://example.com/profiles/julius'],
+    ],
+    'suggestedAnswer' => [
+        ['text' => 'I think it is 18.', 'url' => 'https://example.com/question1#answer2'],
+    ],
+]);
+```
+
+Google shows the rich result only when the question has an answer ([Q&A page](https://developers.google.com/search/docs/appearance/structured-data/qapage)). Do not use this type for the site's own FAQ, where users cannot add answers.
+
 ### Using a raw associative array:
 
 ```php
