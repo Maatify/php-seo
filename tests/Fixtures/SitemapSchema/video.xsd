@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The order and value rules of https://www.google.com/schemas/sitemap-video/1.1/sitemap-video.xsd, for the elements that this package writes. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.google.com/schemas/sitemap-video/1.1" xmlns="http://www.google.com/schemas/sitemap-video/1.1" elementFormDefault="qualified">
+  <xsd:element name="video">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="thumbnail_loc" type="xsd:anyURI"/>
+        <xsd:element name="title" type="tTitle"/>
+        <xsd:element name="description" type="tDescription"/>
+        <xsd:element name="content_loc" type="xsd:anyURI" minOccurs="0"/>
+        <xsd:element name="player_loc" type="xsd:anyURI" minOccurs="0"/>
+        <xsd:element name="duration" type="tDuration" minOccurs="0"/>
+        <xsd:element name="expiration_date" type="tDate" minOccurs="0"/>
+        <xsd:element name="rating" type="tRating" minOccurs="0"/>
+        <xsd:element name="view_count" type="xsd:nonNegativeInteger" minOccurs="0"/>
+        <xsd:element name="publication_date" type="tDate" minOccurs="0"/>
+        <xsd:element name="tag" type="xsd:string" minOccurs="0" maxOccurs="32"/>
+        <xsd:element name="family_friendly" type="tYesNo" minOccurs="0"/>
+        <xsd:element name="restriction" type="tRestriction" minOccurs="0"/>
+        <xsd:element name="requires_subscription" type="tYesNo" minOccurs="0"/>
+        <xsd:element name="uploader" type="tUploader" minOccurs="0"/>
+        <xsd:element name="platform" type="tPlatform" minOccurs="0"/>
+        <xsd:element name="live" type="tYesNo" minOccurs="0"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+  <xsd:simpleType name="tTitle">
+    <xsd:restriction base="xsd:string">
+      <xsd:maxLength value="100"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="tDescription">
+    <xsd:restriction base="xsd:string">
+      <xsd:maxLength value="2048"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="tDuration">
+    <xsd:restriction base="xsd:nonNegativeInteger">
+      <xsd:maxInclusive value="28800"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="tDate">
+    <xsd:union memberTypes="xsd:date xsd:dateTime"/>
+  </xsd:simpleType>
+  <xsd:simpleType name="tRating">
+    <xsd:restriction base="xsd:decimal">
+      <xsd:minInclusive value="0"/>
+      <xsd:maxInclusive value="5"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="tYesNo">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="yes"/>
+      <xsd:enumeration value="Yes"/>
+      <xsd:enumeration value="YES"/>
+      <xsd:enumeration value="no"/>
+      <xsd:enumeration value="No"/>
+      <xsd:enumeration value="NO"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="tCountryList">
+    <xsd:restriction base="xsd:string">
+      <xsd:pattern value="([A-Z]{2}( +[A-Z]{2})*)?"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="tPlatformList">
+    <xsd:restriction base="xsd:string">
+      <xsd:pattern value="((web|mobile|tv)( (web|mobile|tv))*)?"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="tRelationship">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="allow"/>
+      <xsd:enumeration value="deny"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:complexType name="tRestriction">
+    <xsd:simpleContent>
+      <xsd:extension base="tCountryList">
+        <xsd:attribute name="relationship" type="tRelationship" use="required"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="tPlatform">
+    <xsd:simpleContent>
+      <xsd:extension base="tPlatformList">
+        <xsd:attribute name="relationship" type="tRelationship" use="required"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="tUploader">
+    <xsd:simpleContent>
+      <xsd:extension base="xsd:string">
+        <xsd:attribute name="info" type="xsd:anyURI"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+</xsd:schema>
