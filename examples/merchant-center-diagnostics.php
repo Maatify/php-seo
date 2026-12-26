@@ -41,7 +41,7 @@ $sampleProviderPayload = [
         ]],
         'itemLevelIssues' => [[
             'code' => 'missing_value',
-            'severity' => 'ERROR',
+            'severity' => 'DISAPPROVED',
             'resolution' => 'MERCHANT_ACTION',
             'attribute' => 'title',
             'reportingContext' => 'SHOPPING_ADS',
