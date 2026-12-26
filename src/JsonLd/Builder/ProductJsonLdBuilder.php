@@ -114,6 +114,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
 
     /**
      * Google supports only `PeopleAudience`, with `suggestedGender`, `suggestedMinAge`, and `suggestedMaxAge` in years.
+     * In place of the two ages, it also accepts `suggestedAge` with `minValue` and `maxValue`.
      *
      * @param array<string, mixed>|JsonLdBuilderInterface $audience
      */
