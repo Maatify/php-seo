@@ -213,6 +213,8 @@ foreach ([
     ['http://m.example.com:8080/a', 'sc-domain:Example.com', true],
     ['https://notexample.com/a', 'sc-domain:example.com', false],
     ['https://example.com/a', 'sc-domain:m.example.com', false],
+    ['https://my_shop.example.com/a', 'sc-domain:my_shop.example.com', true],
+    ['https://xn--mgbh0fb.example/a', 'sc-domain:xn--mgbh0fb.example', true],
 ] as [$inspectionUrl, $propertyUrl, $isUnderProperty]) {
     $propertyTransport = phase22Service(phase22BaseResponse());
     $propertyMessage = '';
@@ -243,6 +245,15 @@ try {
     );
 } catch (SearchConsoleInvalidRequestException $exception) {
     $unicodeHostMessage = $exception->getMessage();
+}
+foreach (['sc-domain:مثال.example' => 'Punycode', 'sc-domain:-shop.example.com' => 'property is required', 'sc-domain:my shop.example.com' => 'property is required'] as $wrongProperty => $expectedMessage) {
+    $wrongPropertyMessage = '';
+    try {
+        (new SearchConsoleInspectionService($unicodeHostTransport, new SearchConsoleResponseMapper()))->inspect(new SearchConsoleInspectionRequestDTO('https://example.com/a', $wrongProperty));
+    } catch (SearchConsoleInvalidRequestException $exception) {
+        $wrongPropertyMessage = $exception->getMessage();
+    }
+    assertTrueValue22("rejected property {$wrongProperty}", str_contains($wrongPropertyMessage, $expectedMessage) && $unicodeHostTransport->calls === 0);
 }
 assertTrueValue22('a non-ASCII host must be Punycode', str_contains($unicodeHostMessage, 'Punycode') && $unicodeHostTransport->calls === 0);
 
