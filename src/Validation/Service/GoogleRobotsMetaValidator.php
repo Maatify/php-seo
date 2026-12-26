@@ -67,7 +67,8 @@ final class GoogleRobotsMetaValidator
 
         $hasNoIndex = isset($rules['noindex']) || isset($rules['none']);
         $hasNoFollow = isset($rules['nofollow']) || isset($rules['none']);
-        $hasSnippetConflict = isset($rules['nosnippet']) && array_diff(array_keys($limits['max-snippet'] ?? []), [0]) !== [];
+        // nosnippet forbids text snippets and video previews, which is the same as a limit of 0 for both.
+        $hasSnippetConflict = isset($rules['nosnippet']) && array_diff(array_keys(($limits['max-snippet'] ?? []) + ($limits['max-video-preview'] ?? [])), [0]) !== [];
         $hasRepeatedLimit = array_filter($limits, static fn(array $values): bool => count($values) > 1) !== [];
         if ($hasSnippetConflict || $hasRepeatedLimit || ($hasNoIndex && (isset($rules['index']) || isset($rules['all']))) || ($hasNoFollow && (isset($rules['follow']) || isset($rules['all'])))) {
             $diagnostics[] = self::diagnostic('robots_meta_conflicting_rules', 'warning', 'The rules conflict, and Google applies the more restrictive one.');
