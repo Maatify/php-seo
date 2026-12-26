@@ -120,6 +120,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** JSON-LD validation now reports a `@reverse` that is not a map, such as text or a list, as `json_ld_invalid_property`. It previously accepted it.
 - **Changed (breaking):** JSON-LD validation now reports a list as the `@type` of a `@value` object as `json_ld_invalid_type` at that `@type`, because JSON-LD allows only one datatype there. It accepted the list, or reported `json_ld_invalid_property` at the property.
 - **Changed (breaking):** JSON-LD validation now reports a PHP object in `@value`, such as `(object) ["a" => 1]`, like an array. An object that implements `JsonSerializable`, or a backed enum, is still accepted.
+- **Fixed:** JSON-LD validation no longer reports the same problem twice for a node with two types that share a property, such as `url` on `["Product", "Offer"]`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
