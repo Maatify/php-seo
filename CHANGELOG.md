@@ -95,6 +95,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** Page presets now leave a whitespace-only description out of the JSON-LD, as they already do in the HTML tags. `metaTags->description` still holds the value as given.
 - **Changed (breaking):** `MerchantCenterResponseMapper` now reads an omitted or `null` counter in the aggregate `stats` as `"0"`, because ProtoJSON may leave out zero values. It previously threw `MerchantCenterMalformedResponseException`.
 - **Changed (breaking):** `SearchConsoleInspectionService` now throws `SearchConsoleInvalidRequestException` for an `inspectionUrl` outside the `siteUrl` property, because Google requires the URL to be under the property. A `siteUrl` with a non-ASCII host is not checked. It previously sent the request.
+- **Changed (breaking):** `SearchConsoleInspectionService` now throws `SearchConsoleInvalidRequestException` for a `languageCode` that does not have the shape of a BCP 47 language tag, such as `en_US`. It previously sent the request.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

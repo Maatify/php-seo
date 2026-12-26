@@ -97,6 +97,11 @@ final readonly class SearchConsoleInspectionService
                 'must be non-empty when provided',
             );
         }
+
+        // The shape of a BCP 47 tag. Whether Google translates into that language is not checked.
+        if ($request->languageCode !== null && preg_match('/\A(?:[A-Za-z]{2,8}|[ix](?=-))(?:-[A-Za-z0-9]{1,8})*\z/i', $request->languageCode) !== 1) {
+            throw SearchConsoleInvalidRequestException::forField('languageCode', 'a BCP 47 language tag, such as en-US, is required');
+        }
     }
 
     private function isValidSiteProperty(string $siteUrl): bool
