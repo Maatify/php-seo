@@ -106,17 +106,59 @@ trait HasTypedValueNormalization
 
     /**
      * An empty value describes nothing, and a node with only an `@id` refers to a node that has its own type.
-     * An object with `@value`, `@list`, or `@set` is not a node, so it cannot have an entity type.
+     * An object with `@value`, `@list`, or `@set` is not a node, so it cannot have an entity type. The nodes inside
+     * `@list` and `@set` get the type instead, and text inside them stays as given.
      *
      * @param array<string, mixed>|JsonLdBuilderInterface $value
      * @return array<string, mixed>|JsonLdBuilderInterface
      */
     protected function defaultTypedValue(array|JsonLdBuilderInterface $value, string $type): array|JsonLdBuilderInterface
     {
+        if (is_array($value) && $this->isContainer($value)) {
+            return $this->mapContainer($value, function (array $item) use ($type): array {
+                /** @var array<string, mixed> $item */
+                return (array) $this->defaultTypedValue($item, $type);
+            });
+        }
+
         if (is_array($value) && $value !== [] && array_keys($value) !== ['@id'] && !isset($value['@type']) && array_intersect(['@value', '@list', '@set'], array_keys($value)) === []) {
             $value['@type'] = $type;
         }
 
         return $value;
+    }
+
+    /**
+     * Whether the value only holds the values of a property, in `@list` or `@set`.
+     *
+     * @param array<array-key, mixed> $value
+     */
+    protected function isContainer(array $value): bool
+    {
+        $keys = array_values(array_diff(array_keys($value), ['@index']));
+
+        return $keys === ['@list'] || $keys === ['@set'];
+    }
+
+    /**
+     * Changes each array inside a `@list` or `@set` container, whether it holds one value or a list. A list directly
+     * inside a list is not a node, so it stays as given.
+     *
+     * @param array<string, mixed> $container
+     * @param callable(array<array-key, mixed>): array<array-key, mixed> $change
+     * @return array<string, mixed>
+     */
+    protected function mapContainer(array $container, callable $change): array
+    {
+        $keyword = array_key_exists('@list', $container) ? '@list' : '@set';
+        $content = $container[$keyword];
+        if (is_array($content)) {
+            $content = $this->reindexList($content);
+            $container[$keyword] = array_is_list($content)
+                ? array_map(fn(mixed $item): mixed => is_array($item) && !array_is_list($this->reindexList($item)) ? $change($item) : $item, $content)
+                : $change($content);
+        }
+
+        return $container;
     }
 }

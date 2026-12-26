@@ -133,6 +133,10 @@ jsonLdPostBuildersAssertSame('media, statistics, and shared content of a comment
     'interactionStatistic' => [['userInteractionCount' => 1], ['userInteractionCount' => 2]],
     'sharedContent' => 'https://example.org/',
 ])->toArray()['comment']);
+jsonLdPostBuildersAssertSame('answers and comments in a container', [
+    'suggestedAnswer' => ['@set' => [['text' => 'b', 'author' => ['@type' => 'Person', 'name' => 'Joe'], 'comment' => ['@list' => [['text' => 'c', 'author' => ['@type' => 'Person', 'name' => 'Kara'], '@type' => 'Comment']]], '@type' => 'Answer']]],
+    '@type' => 'Question',
+], (new QAPageJsonLdBuilder())->setMainEntity(['suggestedAnswer' => ['@set' => [['text' => 'b', 'author' => 'Joe', 'comment' => ['@list' => [['text' => 'c', 'author' => 'Kara']]]]]]])->toArray()['mainEntity']);
 jsonLdPostBuildersAssertSame('media of a question and an answer', [
     'image' => ['url' => 'https://example.com/q.jpg', '@type' => 'ImageObject'],
     'acceptedAnswer' => ['video' => ['name' => 'V', '@type' => 'VideoObject'], '@type' => 'Answer'],
