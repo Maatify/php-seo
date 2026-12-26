@@ -77,11 +77,7 @@ trait HasTypedValueNormalization
             return ['@type' => $type, $stringKey => $value];
         }
 
-        if (!isset($value['@type'])) {
-            $value['@type'] = $type;
-        }
-
-        return $value;
+        return $this->defaultTypedValue($value, $type);
     }
 
     /**
@@ -106,12 +102,14 @@ trait HasTypedValueNormalization
     }
 
     /**
+     * An empty value describes nothing, and a node with only an `@id` refers to a node that has its own type.
+     *
      * @param array<string, mixed>|JsonLdBuilderInterface $value
      * @return array<string, mixed>|JsonLdBuilderInterface
      */
     protected function defaultTypedValue(array|JsonLdBuilderInterface $value, string $type): array|JsonLdBuilderInterface
     {
-        if (is_array($value) && !isset($value['@type'])) {
+        if (is_array($value) && $value !== [] && array_keys($value) !== ['@id'] && !isset($value['@type'])) {
             $value['@type'] = $type;
         }
 

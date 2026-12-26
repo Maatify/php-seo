@@ -91,6 +91,53 @@ jsonLdValueListAssertSame(
     (new ReviewJsonLdBuilder())->setItemReviewed(['A', ['@type' => 'Product', 'name' => 'B'], ['@id' => '#c'], (new OrganizationJsonLdBuilder())->setName('D')])->toArray()['itemReviewed'],
 );
 
+// No setter or add method adds a type to a reference or to an empty value, whichever builder owns it.
+$references = 0;
+foreach (glob(dirname(__DIR__) . '/src/JsonLd/Builder/*JsonLdBuilder.php') ?: [] as $file) {
+    $class = 'Maatify\\Seo\\JsonLd\\Builder\\' . basename($file, '.php');
+    if (!is_subclass_of($class, AbstractJsonLdBuilder::class)) {
+        continue;
+    }
+
+    foreach ((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+        // Only setters and add methods for nodes; the type `array` alone means a list of nodes.
+        $type = (string) ($method->getParameters()[0] ?? null)?->getType();
+        if ($method->getNumberOfRequiredParameters() !== 1 || !str_contains($type, 'array') || !str_contains((string) $method->getDocComment(), 'JsonLdBuilderInterface')) {
+            continue;
+        }
+
+        $isSetter = str_starts_with($method->getName(), 'set');
+        $list = [['@id' => '#a'], ['@id' => '#b']];
+        foreach ($isSetter ? ($type === 'array' ? [$list] : [['@id' => '#a'], $list]) : [['@id' => '#a']] as $value) {
+            $builder = new $class();
+            $method->invoke($builder, $value);
+            jsonLdValueListAssertSame("{$class}::{$method->getName()} keeps the reference as given", 1, preg_match('/\{"@id":"#a"\}/', $builder->toJson()));
+            ++$references;
+        }
+
+        if ($isSetter) {
+            $builder = new $class();
+            $method->invoke($builder, []);
+            foreach ($builder->toArray() as $property => $value) {
+                jsonLdValueListAssertSame("{$class}::{$method->getName()} does not type an empty {$property}", false, is_array($value) && array_keys($value) === ['@type']);
+            }
+        }
+    }
+}
+if ($references < 100) {
+    throw new RuntimeException("Expected to check at least 100 references, checked {$references}.");
+}
+jsonLdValueListAssertSame(
+    'a reference that gets rating bounds is a node and gets the type',
+    ['@id' => '#r', 'bestRating' => 5.0, '@type' => 'Rating'],
+    (new ReviewJsonLdBuilder())->setReviewRating(['@id' => '#r'], 5.0)->toArray()['reviewRating'],
+);
+jsonLdValueListAssertSame(
+    'a node with an @id and data gets the type',
+    ['@id' => '#a', 'name' => 'A', '@type' => 'Person'],
+    (new RecipeJsonLdBuilder())->setAuthor(['@id' => '#a', 'name' => 'A'])->toArray()['author'],
+);
+
 // Every add method must keep whatever the property holds, whichever builder owns it.
 $checkedAdders = 0;
 foreach (glob(dirname(__DIR__) . '/src/JsonLd/Builder/*JsonLdBuilder.php') ?: [] as $file) {
