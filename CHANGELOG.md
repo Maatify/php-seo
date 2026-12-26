@@ -106,6 +106,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** `GoogleRobotsMetaValidator` no longer reports `max-snippet:50` with `max-snippet:050` as a conflict. The same applies to `max-video-preview` and to `nosnippet` with `max-snippet:00`.
 - **Changed (breaking):** `GoogleRobotsMetaValidator` now reports `nosnippet` with a `max-video-preview` other than `0` as `robots_meta_conflicting_rules`, because `nosnippet` also forbids video previews.
 - **Fixed:** `GoogleRobotsMetaValidator` no longer reports `robots_meta_noindex_with_other_canonical` for two spellings of one URL, such as `https://EXAMPLE.com:443/a` and `https://example.com/a`.
+- **Changed (breaking):** `MetaRobotsBuilder::add()` now accepts several rules separated by commas, ignores the case of known rules, and ignores empty text. `index()->add("noindex, nofollow")` and `add("NONE")->index()` previously output conflicting rules. The comma inside an `unavailable_after` date is kept. The `robots` list of `SeoPagePresetFactory` follows the same rules.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

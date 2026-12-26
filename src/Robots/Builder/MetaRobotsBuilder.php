@@ -156,9 +156,31 @@ final class MetaRobotsBuilder
      * Add an arbitrary directive while preserving uniqueness and known exclusivity rules.
      *
      * `none` means `noindex, nofollow`, and `all` means `index, follow`, so each one replaces those four rules.
+     * Known names are not case-sensitive. A comma separates directives, but all text after `unavailable_after:`
+     * belongs to its date, because a date can contain a comma. Give that directive last or in its own call.
      */
     public function add(string $directive): static
     {
+        $date = [];
+        if (preg_match('/(?:^|,)\s*unavailable_after:/i', $directive, $match, PREG_OFFSET_CAPTURE) === 1) {
+            $date = [ltrim(substr($directive, $match[0][1]), ',')];
+            $directive = substr($directive, 0, $match[0][1]);
+        }
+        foreach ([...explode(',', $directive), ...$date] as $single) {
+            $this->addSingle(trim($single));
+        }
+
+        return $this;
+    }
+
+    private function addSingle(string $directive): static
+    {
+        if ($directive === '') {
+            return $this;
+        }
+
+        $directive = $this->withKnownNameInLowerCase($directive);
+
         return match ($directive) {
             self::DIRECTIVE_ALL, self::DIRECTIVE_NONE => $this->addExclusive($directive, [
                 self::DIRECTIVE_ALL,
@@ -174,6 +196,34 @@ final class MetaRobotsBuilder
             self::DIRECTIVE_NOFOLLOW => $this->noFollow(),
             default => $this->addUniqueReplacingMatchingPrefix($directive),
         };
+    }
+
+    /** Crawlers read rule names without regard to case. A custom directive stays as given. */
+    private function withKnownNameInLowerCase(string $directive): string
+    {
+        $lowerCase = strtolower($directive);
+        if (str_starts_with($lowerCase, self::PREFIX_UNAVAILABLE_AFTER)) {
+            return self::PREFIX_UNAVAILABLE_AFTER . substr($directive, strlen(self::PREFIX_UNAVAILABLE_AFTER));
+        }
+
+        $isKnown = in_array($lowerCase, [
+            self::DIRECTIVE_ALL,
+            self::DIRECTIVE_NONE,
+            self::DIRECTIVE_INDEX,
+            self::DIRECTIVE_NOINDEX,
+            self::DIRECTIVE_INDEXIFEMBEDDED,
+            self::DIRECTIVE_FOLLOW,
+            self::DIRECTIVE_NOFOLLOW,
+            self::DIRECTIVE_NOARCHIVE,
+            self::DIRECTIVE_NOSNIPPET,
+            self::DIRECTIVE_NOIMAGEINDEX,
+            self::DIRECTIVE_NOTRANSLATE,
+        ], true);
+        foreach ([self::PREFIX_MAX_SNIPPET, self::PREFIX_MAX_IMAGE_PREVIEW, self::PREFIX_MAX_VIDEO_PREVIEW] as $prefix) {
+            $isKnown = $isKnown || str_starts_with($lowerCase, $prefix);
+        }
+
+        return $isKnown ? $lowerCase : $directive;
     }
 
     /**
