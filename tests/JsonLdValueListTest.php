@@ -39,12 +39,31 @@ foreach (glob(dirname(__DIR__) . '/src/JsonLd/Builder/*JsonLdBuilder.php') ?: []
                 ++$checkedSetters;
             }
         }
+
+        $withGaps = new $class();
+        $method->invoke($withGaps, [2 => ['name' => 'A'], 5 => ['name' => 'B']]);
+        jsonLdValueListAssertSame("{$class}::{$method->getName()} ignores gaps in the keys of a list", $builder->toArray(), $withGaps->toArray());
+        $oneWithGap = new $class();
+        $method->invoke($oneWithGap, [3 => ['name' => 'A']]);
+        $one = new $class();
+        $method->invoke($one, [['name' => 'A']]);
+        jsonLdValueListAssertSame("{$class}::{$method->getName()} ignores the key of a single list item", $one->toArray(), $oneWithGap->toArray());
     }
 }
 if ($checkedSetters < 50) {
     throw new RuntimeException("Expected to check at least 50 list setters, checked {$checkedSetters}.");
 }
 
+jsonLdValueListAssertSame(
+    'set() keeps a filtered list a list',
+    ['https://example.com/b', 'https://example.com/c'],
+    (new OrganizationJsonLdBuilder())->set('sameAs', array_filter([null, 'https://example.com/b', 'https://example.com/c']))->toArray()['sameAs'],
+);
+jsonLdValueListAssertSame(
+    'an array with a string key stays one node',
+    [1 => 'a', 'name' => 'b'],
+    (new OrganizationJsonLdBuilder())->set('subjectOf', [1 => 'a', 'name' => 'b'])->toArray()['subjectOf'],
+);
 jsonLdValueListAssertSame(
     'each location gets the default type and an explicit type is kept',
     [['name' => 'Cairo', '@type' => 'Place'], ['@type' => 'City', 'name' => 'Giza'], ['@type' => 'Place', 'name' => 'Remote hub']],

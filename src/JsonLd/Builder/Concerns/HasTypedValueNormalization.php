@@ -18,6 +18,7 @@ trait HasTypedValueNormalization
      */
     protected function normalizeTypedValues(string|array|JsonLdBuilderInterface $value, string $type, string $stringKey = 'name'): array|JsonLdBuilderInterface
     {
+        $value = is_array($value) ? $this->reindexList($value) : $value;
         if (is_array($value) && $value !== [] && array_is_list($value)) {
             return array_map(function (mixed $item) use ($type, $stringKey): mixed {
                 if (is_string($item)) {
@@ -49,6 +50,7 @@ trait HasTypedValueNormalization
             return $value;
         }
 
+        $value = is_array($value) ? $this->reindexList($value) : $value;
         if (is_array($value) && $value !== [] && array_is_list($value)) {
             return array_map(function (mixed $item) use ($type): mixed {
                 if (!is_array($item)) {
@@ -60,6 +62,7 @@ trait HasTypedValueNormalization
             }, $value);
         }
 
+        /** @var array<string, mixed>|JsonLdBuilderInterface $value */
         return $this->normalizeTypedValues($value, $type);
     }
 

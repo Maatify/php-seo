@@ -65,6 +65,7 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
             return $this->set('distribution', $distribution);
         }
 
+        $distribution = $this->reindexList($distribution);
         if (!array_is_list($distribution)) {
             /** @var array<string, mixed> $distributionObject */
             $distributionObject = $distribution;

@@ -148,8 +148,9 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         }
 
         $nodes = $offers;
-        if (count($offers) === 1 && is_array($offers[0]) && array_is_list($offers[0])) {
-            $nodes = $offers[0];
+        $first = is_array($offers[0]) ? $this->reindexList($offers[0]) : null;
+        if (count($offers) === 1 && $first !== null && array_is_list($first)) {
+            $nodes = $first;
         }
 
         $this->set('offers', count($nodes) === 1 ? $nodes[0] : $nodes);
