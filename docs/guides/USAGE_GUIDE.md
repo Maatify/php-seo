@@ -2851,7 +2851,7 @@ $sampleProviderPayload = [
         'itemLevelIssues' => [[
             'code' => 'missing_value',
             'severity' => 'DISAPPROVED',
-            'resolution' => 'MERCHANT_ACTION',
+            'resolution' => 'merchant_action',
             'attribute' => 'title',
             'reportingContext' => 'SHOPPING_ADS',
             'description' => 'A title is missing.',
@@ -2925,8 +2925,8 @@ request:
   }],
   "itemLevelIssues": [{
     "code": "missing_value",
-    "severity": "ERROR",
-    "resolution": "MERCHANT_ACTION",
+    "severity": "DISAPPROVED",
+    "resolution": "merchant_action",
     "attribute": "title",
     "description": "A title is missing.",
     "detail": "Add a title to the product.",
