@@ -82,6 +82,23 @@ $builder = new CanonicalUrlBuilder();
 $builder->setPath('/relative/path');
 testPhase15ACanonicalUrlBuilderTestAssertSameValue('/relative/path', $builder->build(), 'No baseUrl with relative path should return path');
 
+foreach ([
+    'fragment' => ['https://example.com/a#top', 'b', 'https://example.com/a/b#top'],
+    'query' => ['https://example.com/a?x=1', 'b', 'https://example.com/a/b?x=1'],
+    'query and fragment' => ['https://example.com/a/?x=1/2#top/3', '/b/', 'https://example.com/a/b/?x=1/2#top/3'],
+    'path with its own query and fragment' => ['https://example.com/?x=1#top', 'b?y=2#end', 'https://example.com/b?y=2&x=1#end'],
+    'fragment with a question mark' => ['https://example.com#a?b', 'c', 'https://example.com/c#a?b'],
+    'question mark without a query' => ['https://example.com/a?', 'b', 'https://example.com/a/b'],
+    'no path' => ['https://example.com/a?x=1#top', '', 'https://example.com/a?x=1#top'],
+] as $suffixLabel => [$suffixBase, $suffixPath, $suffixExpected]) {
+    testPhase15ACanonicalUrlBuilderTestAssertSameValue($suffixExpected, (new CanonicalUrlBuilder($suffixBase))->setPath($suffixPath)->build(), "The path should come before the base URL suffix: {$suffixLabel}");
+}
+testPhase15ACanonicalUrlBuilderTestAssertSameValue(
+    'https://example.com/a/b?x=1&p=2#top',
+    (new CanonicalUrlBuilder('https://example.com/a?x=1#top'))->setPath('b')->addQueryParam('p', 2)->build(),
+    'Query parameters should follow the query of the base URL',
+);
+
 // 3. Query params
 $builder = new CanonicalUrlBuilder('https://example.com/page');
 $builder->setQueryParams(['sort' => 'asc', 'page' => 2]);

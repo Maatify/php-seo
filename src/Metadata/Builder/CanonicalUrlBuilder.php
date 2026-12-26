@@ -86,14 +86,7 @@ final class CanonicalUrlBuilder
         $url = $this->buildUrlWithoutQueryString();
         $queryString = http_build_query($this->normalizedQueryParams(), '', '&', PHP_QUERY_RFC3986);
 
-        if ($queryString === '') {
-            return $url;
-        }
-
-        $parts = explode('#', $url, 2);
-        $parts[0] .= (str_contains($parts[0], '?') ? '&' : '?') . $queryString;
-
-        return implode('#', $parts);
+        return self::withQuery($url, $queryString);
     }
 
     /** Returns an empty string when there is no URL to render. */
@@ -132,7 +125,24 @@ final class CanonicalUrlBuilder
             return $this->baseUrl;
         }
 
-        return rtrim($this->baseUrl, '/') . '/' . ltrim($this->path, '/');
+        // The path goes before the query and fragment of the base URL. A fragment of the path wins.
+        [$base, $fragment] = explode('#', $this->baseUrl, 2) + [1 => ''];
+        [$base, $query] = explode('?', $base, 2) + [1 => ''];
+        $url = self::withQuery(rtrim($base, '/') . '/' . ltrim($this->path, '/'), $query);
+
+        return $fragment === '' || str_contains($url, '#') ? $url : $url . '#' . $fragment;
+    }
+
+    private static function withQuery(string $url, string $query): string
+    {
+        if ($query === '') {
+            return $url;
+        }
+
+        $parts = explode('#', $url, 2);
+        $parts[0] .= (str_contains($parts[0], '?') ? '&' : '?') . $query;
+
+        return implode('#', $parts);
     }
 
     /**
