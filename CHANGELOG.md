@@ -85,6 +85,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** `SocialVideo` accepts `alt`, which `OpenGraphBuilder` writes as `og:video:alt`.
 - **Changed (breaking):** JSON-LD validation now checks the properties of an object that holds both `@type` and `@graph`. It previously checked only the graph, except inside a top-level list, where it did not report every wrong graph entry. An empty `@graph` in a typed object is no longer reported.
 - **Fixed:** JSON-LD validation no longer reports a node reference inside `@graph`, such as `{"@id": "https://example.com/#site"}`, as `json_ld_missing_type` or, when it is the only value, as `json_ld_invalid_node`.
+- **Changed (breaking):** JSON-LD validation now accepts `@list`, `@set`, and `@reverse`, which it reported as `json_ld_missing_type`, and checks the values inside them.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

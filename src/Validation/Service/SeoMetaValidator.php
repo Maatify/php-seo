@@ -390,6 +390,15 @@ final class SeoMetaValidator
                 continue;
             }
 
+            // The value of @reverse is a map of properties, not a node.
+            if ($key === '@reverse' && is_array($value) && !array_is_list($value)) {
+                foreach ($value as $property => $subject) {
+                    self::validateJsonLdNestedValue($issues, $subject, $field . '.@reverse.' . $property);
+                }
+
+                continue;
+            }
+
             self::validateJsonLdNestedValue($issues, $value, $field . '.' . $key);
         }
     }
@@ -415,6 +424,12 @@ final class SeoMetaValidator
 
         if (self::isJsonLdGraphDocument($value)) {
             self::validateJsonLdGraph($issues, $value, $field);
+            return;
+        }
+
+        $container = JsonLdSemanticValidator::containerKeyword($value);
+        if ($container !== null) {
+            self::validateJsonLdNestedValue($issues, $value[$container], $field . '.' . $container);
             return;
         }
 
