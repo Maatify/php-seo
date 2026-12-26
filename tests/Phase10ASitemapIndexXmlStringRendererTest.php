@@ -94,12 +94,7 @@ assertSameValue10A(
     $renderer->renderIndex([$dto, $arrayEntry]),
 );
 
-assertSameValue10A(
-    'empty sitemap index renders safely',
-    $xmlHeader
-    . '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>' . "\n",
-    $renderer->renderIndex([]),
-);
+assertThrowsSeoException10A('empty sitemap index is rejected', static fn() => $renderer->renderIndex([]));
 
 assertSameValue10A(
     'optional lastmod is omitted',

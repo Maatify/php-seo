@@ -204,7 +204,7 @@ $rawUrl = [
 ];
 $mixedXml = $urlRenderer->renderUrlSet([$extendedUrl, $rawUrl]);
 stack3AssertTrue('Web renderer retains raw associative URL compatibility', str_contains($mixedXml, '<loc>https://example.com/raw?q=seo&amp;lang=ar</loc>'));
-stack3AssertSame('empty Web URL set remains an empty urlset', $xmlHeader . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>' . "\n", $urlRenderer->renderUrlSet([]));
+stack3AssertThrows('Renderer rejects empty URL input', static fn() => $urlRenderer->renderUrlSet([]), 'Field [urls] must not be empty.');
 stack3AssertTrue('minimal standalone URL has no unused child namespaces', !str_contains($urlRenderer->renderUrlEntry(['loc' => 'https://example.com/minimal']), 'xmlns:xhtml'));
 stack3AssertSame(
     'fractional second is accepted by strict URL contract',
@@ -222,7 +222,7 @@ stack3AssertSame(
     $xmlHeader . '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://example.com/web.xml</loc><lastmod>2026-07-01</lastmod></sitemap><sitemap><loc>https://example.com/raw-index.xml</loc></sitemap></sitemapindex>' . "\n",
     $webIndexXml,
 );
-stack3AssertSame('empty Web index remains an empty sitemapindex', $xmlHeader . '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>' . "\n", $indexRenderer->renderIndex([]));
+stack3AssertThrows('Renderer rejects empty index input', static fn() => $indexRenderer->renderIndex([]), 'Field [sitemaps] must not be empty.');
 stack3AssertSame('index DTO serialization remains stable', ['loc' => 'https://example.com/web.xml', 'lastmod' => '2026-07-01'], $indexEntry->jsonSerialize());
 stack3AssertThrows('index DTO reports an invalid URL', static fn() => new SitemapIndexEntryDTO('not-a-url'), 'URL [not-a-url] is invalid.');
 stack3AssertTrue('index DTO accepts fractional seconds', stack3IsInstanceOf(new SitemapIndexEntryDTO('https://example.com/web.xml', '2026-07-01T10:00:00.123+00:00'), SitemapIndexEntryDTO::class));

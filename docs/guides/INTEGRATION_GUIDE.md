@@ -257,6 +257,10 @@ echo $xmlString;
 exit;
 ```
 
+`renderUrlSet()` and `renderIndex()` below throw `SeoInvalidArgumentException`
+for an empty list. When the site has no URLs for a Sitemap, answer its route
+with a `404`, and leave it out of the index.
+
 The Web URL renderer accepts either typed `SitemapUrlDTO` values or raw
 associative URL entries. Both forms use the same top-level contract for `loc`,
 `lastmod`, `changefreq`, and `priority`: `lastmod` accepts `YYYY-MM-DD`,

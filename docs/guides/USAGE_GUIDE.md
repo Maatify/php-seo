@@ -686,6 +686,8 @@ dependency itself. The code above uses the same local `toArray()` values as
 
 To easily render sitemap entries to XML strings without modifying core services, the library provides the `SitemapXmlStringRenderer`. It supports rendering basic URLs, alternate hreflang tags for multi-language indexing, Google image sitemap definitions, Google video sitemap definitions, and Google news sitemap definitions.
 
+`renderUrlSet([])` throws `SeoInvalidArgumentException`, because the Sitemap schema requires at least one URL and Search Console reports an empty Sitemap as an error. When a section of the site has no URLs, do not write its Sitemap, and leave it out of the index.
+
 ```php
 use Maatify\Seo\Sitemap\DTO\SitemapAlternateUrlDTO;
 use Maatify\Seo\Sitemap\DTO\SitemapImageDTO;
@@ -781,7 +783,7 @@ file and handles HTTP headers, sitemap discovery, and provider submission.
 
 ## 9. Sitemap Index XML String Example
 
-To render a sitemap index directly to an XML string, use the `SitemapIndexXmlStringRenderer`.
+To render a sitemap index directly to an XML string, use the `SitemapIndexXmlStringRenderer`. `renderIndex([])` throws `SeoInvalidArgumentException`, because an index needs at least one Sitemap.
 
 ```php
 use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
