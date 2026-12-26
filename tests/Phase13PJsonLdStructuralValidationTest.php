@@ -327,9 +327,12 @@ foreach (['@list', '@set'] as $keyword) {
 }
 assertNoStructuralIssues13P('a list object may hold list objects', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'color' => ['@list' => [['@list' => ['Red']], ['@list' => ['Blue']]]]])));
 assertIssue13P('a bare array inside a list object is not a list object', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'color' => ['@list' => [['Red']]]])), 'json_ld_invalid_property', 'jsonLd.color.@list.0');
-foreach (['jsonLd.color' => null, 'jsonLd.color.@list' => ['@list' => null], 'jsonLd.color.@list.1' => ['@list' => ['Red', null]], 'jsonLd.color.@set' => ['@set' => null]] as $field => $nullValue) {
+foreach (['jsonLd.color' => null, 'jsonLd.color.@list' => ['@list' => null], 'jsonLd.color.@list.1' => ['@list' => ['Red', null]], 'jsonLd.color.@set' => ['@set' => null], 'jsonLd.color.@value' => ['@value' => null], 'jsonLd.color.1.@value' => ['Red', ['@value' => null, '@language' => 'en']], 'jsonLd.color.@list.0.@value' => ['@list' => [['@value' => null, '@type' => 'https://schema.org/Text']]]] as $field => $nullValue) {
     assertIssue13P('null gives no value at ' . $field, SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'color' => $nullValue])), 'json_ld_invalid_property', $field);
 }
+assertNoStructuralIssues13P('null is a JSON literal', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'color' => ['@value' => null, '@type' => '@json']])));
+assertNoStructuralIssues13P('@value may hold false, zero, and an empty string', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'color' => [['@value' => false], ['@value' => 0], ['@value' => '']]])));
+assertSameValue13P('null in a property that takes nodes is reported once', 1, count(SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'offers' => ['@value' => null]]))->issues));
 assertNoStructuralIssues13P('@reverse holds properties', SeoMetaValidator::validate(validMeta13P([
     '@type' => 'WebSite',
     '@reverse' => ['isPartOf' => [['@type' => 'WebPage', 'name' => 'Home'], ['@id' => '#about']]],

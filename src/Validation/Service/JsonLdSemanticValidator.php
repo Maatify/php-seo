@@ -266,6 +266,8 @@ final class JsonLdSemanticValidator
             if (self::isValueObject($value)) {
                 if (!self::containsScalarType($allowedTypes)) {
                     self::invalidProperty($issues, $field, 'JSON-LD property value does not match its declared representation.');
+                } elseif ($value['@value'] === null && ($value['@type'] ?? null) !== '@json') {
+                    self::invalidProperty($issues, $field . '.@value', 'A JSON-LD @value of null gives the property no value, unless its @type is @json.');
                 }
 
                 return;
