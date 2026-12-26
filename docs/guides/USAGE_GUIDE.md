@@ -505,6 +505,22 @@ $post = (new DiscussionForumPostingJsonLdBuilder())
 
 Google requires `author`, `datePublished`, and one of `text`, `image`, or `video` for the post and for each comment. A post that lives on another page, and has its `url`, can omit the content ([discussion forum](https://developers.google.com/search/docs/appearance/structured-data/discussion-forum)). The package does not check this.
 
+### Paid articles:
+
+When an article needs a subscription or a registration, tell Google which parts are paid, so that it does not take the difference for cloaking ([paywalled content](https://developers.google.com/search/docs/appearance/structured-data/paywalled-content)). Each `cssSelector` is a class name in the HTML of the page:
+
+```php
+use Maatify\Seo\JsonLd\Builder\ArticleJsonLdBuilder;
+
+$article = ArticleJsonLdBuilder::newsArticle()
+    ->setHeadline('A report for subscribers')
+    ->setIsAccessibleForFree(false)
+    ->setHasPart([
+        ['isAccessibleForFree' => false, 'cssSelector' => '.section1'],
+        ['isAccessibleForFree' => false, 'cssSelector' => '.section2'],
+    ]);
+```
+
 ### Using a raw associative array:
 
 ```php
