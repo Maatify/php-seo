@@ -44,7 +44,7 @@ final class SeoPagePresetFactory
         $canonical = self::canonical($options);
         $builder = (new ProductJsonLdBuilder())->setName(self::requireString($product, 'name', 'product.name'));
 
-        if ($description !== null && $description !== '') {
+        if ($description !== null && trim($description) !== '') {
             $builder->setDescription($description);
         }
 
@@ -106,7 +106,7 @@ final class SeoPagePresetFactory
         $canonical = self::canonical($options);
         $builder = (new ItemListJsonLdBuilder())->setName($title);
 
-        if ($description !== null && $description !== '') {
+        if ($description !== null && trim($description) !== '') {
             $builder->setDescription($description);
         }
 
@@ -156,7 +156,7 @@ final class SeoPagePresetFactory
             ->setAuthor($author)
             ->setDatePublished($datePublished);
 
-        if ($description !== null && $description !== '') {
+        if ($description !== null && trim($description) !== '') {
             $builder->setDescription($description);
         }
 
@@ -205,7 +205,7 @@ final class SeoPagePresetFactory
             $builder->setUrl($canonical);
         }
 
-        if ($description !== null && $description !== '') {
+        if ($description !== null && trim($description) !== '') {
             $builder->setDescription($description);
         }
 
@@ -356,7 +356,7 @@ final class SeoPagePresetFactory
             ->setTitle($title)
             ->setTwitterCard(self::stringOption($options, 'twitterCard') ?? 'summary_large_image');
 
-        if ($description !== null && $description !== '') {
+        if ($description !== null && trim($description) !== '') {
             $social->setDescription($description);
         }
 
@@ -409,7 +409,7 @@ final class SeoPagePresetFactory
     {
         $builder = (new WebPageJsonLdBuilder())->setName($title);
 
-        if ($description !== null && $description !== '') {
+        if ($description !== null && trim($description) !== '') {
             $builder->setDescription($description);
         }
 
