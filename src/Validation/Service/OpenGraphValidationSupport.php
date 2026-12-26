@@ -95,7 +95,7 @@ final class OpenGraphValidationSupport
             $diagnostics[] = new SeoCompanionDiagnosticDTO(
                 code: 'invalid_og_url',
                 severity: 'warning',
-                message: 'og:url should be an absolute HTTP or HTTPS URL.',
+                message: 'og:url should be a valid absolute HTTP or HTTPS URL.',
                 field: 'og:url',
                 origin: 'protocol',
                 profile: 'ogp',
@@ -108,7 +108,7 @@ final class OpenGraphValidationSupport
             $diagnostics[] = new SeoCompanionDiagnosticDTO(
                 code: 'invalid_og_image',
                 severity: 'warning',
-                message: 'og:image should be an absolute HTTP or HTTPS URL.',
+                message: 'og:image should be a valid absolute HTTP or HTTPS URL.',
                 field: 'og:image',
                 origin: 'protocol',
                 profile: 'ogp',

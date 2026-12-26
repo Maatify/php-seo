@@ -1312,9 +1312,10 @@ An `openGraph` or `og` array or object, or any of `openGraphTitle`,
 starts the Open Graph checks. They then report the missing title, description,
 image, type, and URL.
 
-A relative `og:url` or `og:image`, or one that is not HTTP or HTTPS, gives
-`invalid_og_url` or `invalid_og_image` / warning, because the Open Graph protocol
-defines a URL as one that uses `http://` or `https://`.
+A relative `og:url` or `og:image`, one that is not HTTP or HTTPS, or one that is
+not valid, such as one with a raw space, gives `invalid_og_url` or
+`invalid_og_image` / warning. The Open Graph protocol defines a URL as a valid URL
+that uses `http://` or `https://`.
 
 Each robots.txt validator stops after 1,000 line diagnostics and adds
 `robots_google_diagnostics_limit_reached` or

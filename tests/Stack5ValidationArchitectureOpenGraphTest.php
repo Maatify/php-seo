@@ -448,6 +448,12 @@ foreach ([
 }
 $flatRelative = SeoMetaValidator::validateWithCompanion(stack5ValidMeta(['openGraphUrl' => 'page', 'open_graph_image' => ['a.jpg', 'b.jpg']]));
 stack5AssertSame('flat relative values are reported once for each field', [1, 1], [stack5CountCode($flatRelative, 'invalid_og_url'), stack5CountCode($flatRelative, 'invalid_og_image')]);
+$notValid = SeoMetaValidator::validateWithCompanion(stack5ValidMeta(['openGraph' => ['url' => 'https://example.com/a b', 'image' => 'https://exa mple.com/a.jpg']]));
+$notValidMessages = [];
+foreach ($notValid->diagnostics as $diagnostic) {
+    $notValidMessages[$diagnostic->code] = $diagnostic->message;
+}
+stack5AssertSame('an absolute but invalid URL gets a message that says so', ['og:url should be a valid absolute HTTP or HTTPS URL.', 'og:image should be a valid absolute HTTP or HTTPS URL.'], [$notValidMessages['invalid_og_url'] ?? null, $notValidMessages['invalid_og_image'] ?? null]);
 $absolute = SeoMetaValidator::validateWithCompanion(stack5ValidMeta(['openGraph' => ['url' => 'https://example.com/مقال', 'image' => ['http://example.com/a.jpg', '']]]));
 stack5AssertFalse('absolute URLs are accepted', stack5HasCode($absolute, 'invalid_og_url') || stack5HasCode($absolute, 'invalid_og_image'));
 
