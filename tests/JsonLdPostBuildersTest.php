@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Maatify\Seo\JsonLd\Builder\DiscussionForumPostingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\QAPageJsonLdBuilder;
 use Maatify\Seo\Validation\Service\SeoMetaValidator;
@@ -71,5 +72,51 @@ jsonLdPostBuildersAssertValid('QAPage', $page);
 $question = (new OrganizationJsonLdBuilder())->set('@type', 'Question')->setName('Q');
 jsonLdPostBuildersAssertSame('QAPage question from a builder', ['@type' => 'Question', 'name' => 'Q'], (new QAPageJsonLdBuilder())->setMainEntity($question)->toArray()['mainEntity']);
 jsonLdPostBuildersAssertSame('QAPage keeps an explicit type and other values', ['@type' => 'Custom', 'acceptedAnswer' => 5, 'author' => null], (new QAPageJsonLdBuilder())->setMainEntity(['@type' => 'Custom', 'acceptedAnswer' => 5, 'author' => null])->toArray()['mainEntity']);
+
+$post = (new DiscussionForumPostingJsonLdBuilder())
+    ->setHeadline('Which framework?')
+    ->setText('A new project')
+    ->setUrl('https://example.com/forum/42')
+    ->setMainEntityOfPage('https://example.com/forum/42')
+    ->setAuthor('Mary')
+    ->setDatePublished('2026-03-01T08:34:34+02:00')
+    ->setDateModified('2026-03-02T08:34:34+02:00')
+    ->setImage(['https://example.com/a.jpg', ['url' => 'https://example.com/b.jpg']])
+    ->setVideo(['name' => 'Clip'])
+    ->setComment('First')
+    ->addComment(['text' => 'Second', 'author' => 'Joe', 'comment' => [['text' => 'Nested', 'author' => 'Kara']]])
+    ->addComment((new OrganizationJsonLdBuilder())->set('@type', 'Comment')->set('text', 'Third'))
+    ->setCommentCount(4)
+    ->setInteractionStatistic(['interactionType' => 'https://schema.org/LikeAction', 'userInteractionCount' => 0])
+    ->setIsPartOf('https://example.com/forum')
+    ->setSharedContent('https://example.org/article')
+    ->setCreativeWorkStatus('Deleted')
+    ->setDigitalSourceType('TrainedAlgorithmicMediaDigitalSource')
+    ->toArray();
+jsonLdPostBuildersAssertSame('DiscussionForumPosting', [
+    '@context' => 'https://schema.org',
+    '@type' => 'DiscussionForumPosting',
+    'headline' => 'Which framework?',
+    'text' => 'A new project',
+    'url' => 'https://example.com/forum/42',
+    'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => 'https://example.com/forum/42'],
+    'author' => ['@type' => 'Person', 'name' => 'Mary'],
+    'datePublished' => '2026-03-01T08:34:34+02:00',
+    'dateModified' => '2026-03-02T08:34:34+02:00',
+    'image' => ['https://example.com/a.jpg', ['url' => 'https://example.com/b.jpg', '@type' => 'ImageObject']],
+    'video' => ['name' => 'Clip', '@type' => 'VideoObject'],
+    'comment' => [
+        ['@type' => 'Comment', 'text' => 'First'],
+        ['text' => 'Second', 'author' => ['@type' => 'Person', 'name' => 'Joe'], 'comment' => [['text' => 'Nested', 'author' => ['@type' => 'Person', 'name' => 'Kara'], '@type' => 'Comment']], '@type' => 'Comment'],
+        ['@type' => 'Comment', 'text' => 'Third'],
+    ],
+    'commentCount' => 4,
+    'interactionStatistic' => ['interactionType' => 'https://schema.org/LikeAction', 'userInteractionCount' => 0, '@type' => 'InteractionCounter'],
+    'isPartOf' => ['@type' => 'WebPage', 'url' => 'https://example.com/forum'],
+    'sharedContent' => ['@type' => 'WebPage', 'url' => 'https://example.org/article'],
+    'creativeWorkStatus' => 'Deleted',
+    'digitalSourceType' => 'TrainedAlgorithmicMediaDigitalSource',
+], $post);
+jsonLdPostBuildersAssertValid('DiscussionForumPosting', $post);
 
 echo "JSON-LD post builder tests passed.\n";

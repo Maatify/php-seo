@@ -135,6 +135,7 @@ All notable changes to this project will be documented in this file.
 - **Added:** Redirect records accept the temporary statuses `302` and `307`, next to `301` and `410`. `RedirectManagerService::recordTemporaryRedirect()` and `RedirectDecisionDTO::temporary()` are new, and `resolve()` returns the stored status. No database change is needed.
 - **Added:** `OrganizationJsonLdBuilder::setHasShippingService()` and `setHasMemberProgram()`, for the shipping policy and the loyalty program of a store.
 - **Added:** `QAPageJsonLdBuilder`, for a page about one question that users can answer. It adds the missing types of the question, its answers, comments, and authors.
+- **Added:** `DiscussionForumPostingJsonLdBuilder`, for a forum post and its replies. It adds the missing types of the comments and authors, including replies inside replies.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
