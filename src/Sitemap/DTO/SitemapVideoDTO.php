@@ -100,7 +100,7 @@ final readonly class SitemapVideoDTO implements \JsonSerializable
 
         $normalizedPublicationDate = self::nullableNonEmptyString($publicationDate);
         if ($normalizedPublicationDate !== null && !self::isValidPublicationDate($normalizedPublicationDate)) {
-            throw SeoInvalidArgumentException::emptyField('publicationDate');
+            throw SeoInvalidArgumentException::invalidValue('publicationDate', 'must be YYYY-MM-DD or a full date and time with a time zone.');
         }
 
         $normalizedExpirationDate = self::nullableNonEmptyString($expirationDate);

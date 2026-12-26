@@ -42,19 +42,19 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
         }
         SitemapUrlMapper::toSitemapUrl($this->loc);
         if ($this->lastmod !== null && !self::isValidLastmod($this->lastmod)) {
-            throw SeoInvalidArgumentException::emptyField('lastmod');
+            throw SeoInvalidArgumentException::invalidValue('lastmod', 'must be YYYY-MM-DD or a full date and time with a time zone.');
         }
         if ($this->changefreq !== null && !in_array($this->changefreq, self::allowedChangefreqValues(), true)) {
-            throw SeoInvalidArgumentException::emptyField('changefreq');
+            throw SeoInvalidArgumentException::invalidValue('changefreq', 'must be always, hourly, daily, weekly, monthly, yearly, or never.');
         }
         if ($this->priority !== null && (!is_finite($this->priority) || $this->priority < 0.0 || $this->priority > 1.0)) {
-            throw SeoInvalidArgumentException::emptyField('priority');
+            throw SeoInvalidArgumentException::invalidValue('priority', 'must be from 0.0 to 1.0.');
         }
 
         $validAlternates = [];
         foreach ($alternates as $alternate) {
             if (!$alternate instanceof SitemapAlternateUrlDTO) {
-                throw SeoInvalidArgumentException::emptyField('alternates');
+                throw SeoInvalidArgumentException::invalidValue('alternates', 'must contain only SitemapAlternateUrlDTO objects.');
             }
 
             $validAlternates[] = $alternate;
@@ -65,7 +65,7 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
         $validImages = [];
         foreach ($images as $image) {
             if (!$image instanceof SitemapImageDTO) {
-                throw SeoInvalidArgumentException::emptyField('images');
+                throw SeoInvalidArgumentException::invalidValue('images', 'must contain only SitemapImageDTO objects.');
             }
 
             $validImages[] = $image;
@@ -76,7 +76,7 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
         $validVideos = [];
         foreach ($videos as $video) {
             if (!$video instanceof SitemapVideoDTO) {
-                throw SeoInvalidArgumentException::emptyField('videos');
+                throw SeoInvalidArgumentException::invalidValue('videos', 'must contain only SitemapVideoDTO objects.');
             }
 
             $validVideos[] = $video;
@@ -87,7 +87,7 @@ final readonly class SitemapUrlDTO implements \JsonSerializable
         $validNews = [];
         foreach ($news as $newsEntry) {
             if (!$newsEntry instanceof SitemapNewsDTO) {
-                throw SeoInvalidArgumentException::emptyField('news');
+                throw SeoInvalidArgumentException::invalidValue('news', 'must contain only SitemapNewsDTO objects.');
             }
 
             $validNews[] = $newsEntry;

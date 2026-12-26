@@ -50,7 +50,7 @@ final readonly class SitemapGeneratorService
         $validUrls = [];
         foreach ($urls as $url) {
             if (!$url instanceof SitemapUrlDTO) {
-                throw SeoInvalidArgumentException::emptyField('urls');
+                throw SeoInvalidArgumentException::invalidValue('urls', 'must contain only SitemapUrlDTO objects.');
             }
 
             $validUrls[] = $url;
@@ -72,7 +72,7 @@ final readonly class SitemapGeneratorService
         $validEntries = [];
         foreach ($entries as $entry) {
             if (!$entry instanceof SitemapIndexEntryDTO) {
-                throw SeoInvalidArgumentException::emptyField('entries');
+                throw SeoInvalidArgumentException::invalidValue('entries', 'must contain only SitemapIndexEntryDTO objects.');
             }
 
             $validEntries[] = $entry;

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Maatify\Seo\Exception\SeoErrorCode;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\Sitemap\DTO\SitemapAlternateUrlDTO;
+use Maatify\Seo\Sitemap\DTO\SitemapGenerationResultDTO;
 use Maatify\Seo\Sitemap\DTO\SitemapImageDTO;
 use Maatify\Seo\Sitemap\DTO\SitemapIndexEntryDTO;
 use Maatify\Seo\Sitemap\DTO\SitemapNewsDTO;
@@ -210,7 +212,7 @@ stack3AssertSame(
     SitemapUrlDTO::isValidLastmod('2026-07-01T10:00:00.123+00:00'),
 );
 stack3AssertThrows('Web renderer rejects list-shaped raw URL entry', static fn() => $urlRenderer->renderUrlEntry(['https://example.com/not-an-entry']));
-stack3AssertThrows('Generator rejects raw-array URL entry', static fn() => (new SitemapGeneratorService())->generateUrlSitemap([['loc' => 'https://example.com/raw']]), 'Field [urls] must not be empty.');
+stack3AssertThrows('Generator rejects raw-array URL entry', static fn() => (new SitemapGeneratorService())->generateUrlSitemap([['loc' => 'https://example.com/raw']]), 'Field [urls] is invalid: must contain only SitemapUrlDTO objects.');
 stack3AssertThrows('Generator rejects empty URL input', static fn() => (new SitemapGeneratorService())->generateUrlSitemap([]), 'Field [urls] must not be empty.');
 
 $indexEntry = new SitemapIndexEntryDTO('https://example.com/web.xml', '2026-07-01');
@@ -228,7 +230,7 @@ stack3AssertTrue('index DTO accepts fractional seconds', stack3IsInstanceOf(new 
 $generatorIndexResult = (new SitemapGeneratorService())->generateSitemapIndex([$indexEntry]);
 stack3AssertSame('Generator index XML equals renderer index XML for the same DTO', $indexRenderer->renderIndex([$indexEntry]), $generatorIndexResult->xml);
 stack3AssertSame('Generator index result preserves result shape and URL entry count', ['xml' => $generatorIndexResult->xml, 'entry_count' => 1, 'type' => 'sitemapindex'], $generatorIndexResult->jsonSerialize());
-stack3AssertThrows('Generator rejects raw-array index entry', static fn() => (new SitemapGeneratorService())->generateSitemapIndex([['loc' => 'https://example.com/raw-index.xml']]), 'Field [entries] must not be empty.');
+stack3AssertThrows('Generator rejects raw-array index entry', static fn() => (new SitemapGeneratorService())->generateSitemapIndex([['loc' => 'https://example.com/raw-index.xml']]), 'Field [entries] is invalid: must contain only SitemapIndexEntryDTO objects.');
 stack3AssertThrows('Generator rejects empty index input', static fn() => (new SitemapGeneratorService())->generateSitemapIndex([]), 'Field [entries] must not be empty.');
 
 $invalidTextUrls = static fn(string $text): array => [
@@ -263,6 +265,51 @@ foreach ($invalidTextUrls($validText) as $element => $url) {
     }
     $document->registerXPathNamespace('x', ['image' => 'http://www.google.com/schemas/sitemap-image/1.1', 'video' => 'http://www.google.com/schemas/sitemap-video/1.1', 'news' => 'http://www.google.com/schemas/sitemap-news/0.9'][strtok($element, ':')]);
     stack3AssertSame("valid text round-trips in {$element}", $validText, (string) ($document->xpath('//x:' . explode(':', $element)[1])[0] ?? ''));
+}
+
+// A value that is not empty must not be reported as empty.
+$page = 'https://example.com/';
+$urlEntry = static fn(array $fields) => static fn() => (new SitemapXmlStringRenderer())->renderUrlEntry(['loc' => $page] + $fields);
+$indexEntry = static fn(array $fields) => static fn() => (new SitemapIndexXmlStringRenderer())->renderEntry(['loc' => $page] + $fields);
+$videoFields = ['thumbnailLoc' => $page . 'v.jpg', 'title' => 'Title', 'description' => 'Text', 'contentLoc' => $page . 'v.mp4'];
+$dateReason = 'must be YYYY-MM-DD or a full date and time with a time zone.';
+$invalidValueCases = [
+    ['lastmod', $dateReason, static fn() => new SitemapUrlDTO($page, '2026-13-45')],
+    ['changefreq', 'must be always, hourly, daily, weekly, monthly, yearly, or never.', static fn() => new SitemapUrlDTO($page, changefreq: 'often')],
+    ['priority', 'must be from 0.0 to 1.0.', static fn() => new SitemapUrlDTO($page, priority: 7.0)],
+    ['images', 'must contain only SitemapImageDTO objects.', static fn() => new SitemapUrlDTO($page, images: ['x'])],
+    ['lastmod', $dateReason, static fn() => new SitemapIndexEntryDTO($page, '2026-13-45')],
+    ['hreflang', 'must be a language code such as en, en-US, or x-default.', static fn() => new SitemapAlternateUrlDTO('english!', $page)],
+    ['publicationDate', $dateReason, static fn() => new SitemapVideoDTO($page, 'Title', 'Text', $page, publicationDate: 'today')],
+    ['type', 'must be urlset or sitemapindex.', static fn() => new SitemapGenerationResultDTO('<x/>', 1, 'other')],
+    ['lastmod', $dateReason, $urlEntry(['lastmod' => '2026-13-45'])],
+    ['lastmod', 'must be a string.', $urlEntry(['lastmod' => ['2026-01-01']])],
+    ['changefreq', 'must be always, hourly, daily, weekly, monthly, yearly, or never.', $urlEntry(['changefreq' => 'often'])],
+    ['priority', 'must be from 0.0 to 1.0.', $urlEntry(['priority' => 7])],
+    ['priority', 'must be a number.', $urlEntry(['priority' => 'high'])],
+    ['priority', 'must be a number.', $urlEntry(['priority' => true])],
+    ['hreflang', 'must be a language code such as en, en-US, or x-default.', $urlEntry(['alternates' => [['hreflang' => 'english!', 'url' => $page]]])],
+    ['images', 'must be a list of associative arrays.', $urlEntry(['images' => 'x'])],
+    ['images', 'must be a list of associative arrays.', $urlEntry(['images' => ['x']])],
+    ['loc', 'must be a string.', $urlEntry(['images' => [['loc' => ['x']]]])],
+    ['duration', 'must be a whole number.', $urlEntry(['videos' => [['duration' => '1.5'] + $videoFields]])],
+    ['duration', 'must be a whole number.', $urlEntry(['videos' => [['duration' => 1.5] + $videoFields]])],
+    ['url', 'must be an array or a SitemapUrlDTO.', static fn() => (new SitemapXmlStringRenderer())->renderUrlEntry('x')],
+    ['lastmod', $dateReason, $indexEntry(['lastmod' => '2026-13-45'])],
+    ['lastmod', 'must be a string.', $indexEntry(['lastmod' => ['2026-01-01']])],
+    ['sitemap', 'must be an associative array.', static fn() => (new SitemapIndexXmlStringRenderer())->renderEntry([$page])],
+];
+foreach ($invalidValueCases as $caseIndex => [$invalidField, $invalidReason, $invalidCall]) {
+    $invalidFailure = null;
+    try {
+        $invalidCall();
+    } catch (SeoInvalidArgumentException $exception) {
+        $invalidFailure = [$exception->getMessage(), $exception->getCode()];
+    }
+    stack3AssertSame("invalid value case {$caseIndex}", ["Field [{$invalidField}] is invalid: {$invalidReason}", SeoErrorCode::INVALID_VALUE], $invalidFailure);
+}
+foreach ([[], ['loc' => null], ['loc' => ' ']] as $emptyLocEntry) {
+    stack3AssertThrows('a missing or blank loc is still empty', static fn() => (new SitemapXmlStringRenderer())->renderUrlEntry($emptyLocEntry), 'Field [loc] must not be empty.');
 }
 
 echo "Stack 3 sitemap core unification tests passed.\n";

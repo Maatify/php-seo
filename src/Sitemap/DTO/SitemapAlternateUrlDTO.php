@@ -18,7 +18,7 @@ final readonly class SitemapAlternateUrlDTO implements \JsonSerializable
             throw SeoInvalidArgumentException::emptyField('hreflang');
         }
         if (!self::isValidHreflang($this->hreflang)) {
-            throw SeoInvalidArgumentException::emptyField('hreflang');
+            throw SeoInvalidArgumentException::invalidValue('hreflang', 'must be a language code such as en, en-US, or x-default.');
         }
         if (trim($this->url) === '') {
             throw SeoInvalidArgumentException::emptyField('url');

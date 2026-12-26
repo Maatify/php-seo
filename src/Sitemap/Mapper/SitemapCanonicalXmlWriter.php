@@ -146,21 +146,11 @@ final class SitemapCanonicalXmlWriter
      */
     private function normalizeIndexEntry(mixed $sitemap): array
     {
-        if (!is_array($sitemap)) {
-            throw SeoInvalidArgumentException::emptyField('sitemap');
+        if (!is_array($sitemap) || array_is_list($sitemap)) {
+            throw SeoInvalidArgumentException::invalidValue('sitemap', 'must be an associative array.');
         }
 
-        if (array_is_list($sitemap)) {
-            throw SeoInvalidArgumentException::emptyField('sitemap');
-        }
-
-        $loc = $sitemap['loc'] ?? null;
-        if (!is_scalar($loc) || trim((string) $loc) === '') {
-            throw SeoInvalidArgumentException::emptyField('loc');
-        }
-
-        $normalizedLoc = trim((string) $loc);
-        $normalizedLoc = SitemapUrlMapper::toSitemapUrl($normalizedLoc);
+        $normalizedLoc = SitemapUrlMapper::toSitemapUrl(trim($this->requiredArrayString($sitemap, 'loc')));
 
         return [
             'loc' => $normalizedLoc,
@@ -197,7 +187,7 @@ final class SitemapCanonicalXmlWriter
         }
 
         if (!is_scalar($sitemap[$field])) {
-            throw SeoInvalidArgumentException::emptyField($field);
+            throw SeoInvalidArgumentException::invalidValue($field, 'must be a string.');
         }
 
         $value = trim((string) $sitemap[$field]);
@@ -206,7 +196,7 @@ final class SitemapCanonicalXmlWriter
         }
 
         if (!SitemapUrlDTO::isValidLastmod($value)) {
-            throw SeoInvalidArgumentException::emptyField($field);
+            throw SeoInvalidArgumentException::invalidValue($field, 'must be YYYY-MM-DD or a full date and time with a time zone.');
         }
 
         return $value;
@@ -231,30 +221,24 @@ final class SitemapCanonicalXmlWriter
         }
 
         if (!is_array($url)) {
-            throw SeoInvalidArgumentException::emptyField('url');
+            throw SeoInvalidArgumentException::invalidValue('url', 'must be an array or a SitemapUrlDTO.');
         }
 
-        $loc = $url['loc'] ?? null;
-        if (!is_scalar($loc) || trim((string) $loc) === '') {
-            throw SeoInvalidArgumentException::emptyField('loc');
-        }
-
-        $normalizedLoc = trim((string) $loc);
-        $normalizedLoc = SitemapUrlMapper::toSitemapUrl($normalizedLoc);
+        $normalizedLoc = SitemapUrlMapper::toSitemapUrl(trim($this->requiredArrayString($url, 'loc')));
 
         $lastmod = $this->nullableArrayString($url, 'lastmod');
         if ($lastmod !== null && !SitemapUrlDTO::isValidLastmod($lastmod)) {
-            throw SeoInvalidArgumentException::emptyField('lastmod');
+            throw SeoInvalidArgumentException::invalidValue('lastmod', 'must be YYYY-MM-DD or a full date and time with a time zone.');
         }
 
         $changefreq = $this->nullableArrayString($url, 'changefreq');
         if ($changefreq !== null && !in_array($changefreq, SitemapUrlDTO::allowedChangefreqValues(), true)) {
-            throw SeoInvalidArgumentException::emptyField('changefreq');
+            throw SeoInvalidArgumentException::invalidValue('changefreq', 'must be always, hourly, daily, weekly, monthly, yearly, or never.');
         }
 
         $priority = $this->nullableArrayFloat($url, 'priority');
         if ($priority !== null && (!is_finite($priority) || $priority < 0.0 || $priority > 1.0)) {
-            throw SeoInvalidArgumentException::emptyField('priority');
+            throw SeoInvalidArgumentException::invalidValue('priority', 'must be from 0.0 to 1.0.');
         }
 
         return [
@@ -337,25 +321,19 @@ final class SitemapCanonicalXmlWriter
         }
 
         if (!is_array($url['alternates']) || !$this->isListArray($url['alternates'])) {
-            throw SeoInvalidArgumentException::emptyField('alternates');
+            throw SeoInvalidArgumentException::invalidValue('alternates', 'must be a list of associative arrays.');
         }
 
         $normalized = [];
         foreach ($url['alternates'] as $alternate) {
             if (!is_array($alternate) || $this->isListArray($alternate)) {
-                throw SeoInvalidArgumentException::emptyField('alternates');
+                throw SeoInvalidArgumentException::invalidValue('alternates', 'must be a list of associative arrays.');
             }
 
-            $hreflang = $alternate['hreflang'] ?? null;
-            $alternateUrl = $alternate['url'] ?? null;
-            if (!is_scalar($hreflang) || trim((string) $hreflang) === '') {
-                throw SeoInvalidArgumentException::emptyField('hreflang');
-            }
-            if (!is_scalar($alternateUrl) || trim((string) $alternateUrl) === '') {
-                throw SeoInvalidArgumentException::emptyField('url');
-            }
-
-            $normalized[] = $this->normalizeAlternateValues((string) $hreflang, (string) $alternateUrl);
+            $normalized[] = $this->normalizeAlternateValues(
+                $this->requiredArrayString($alternate, 'hreflang'),
+                $this->requiredArrayString($alternate, 'url'),
+            );
         }
 
         return $normalized;
@@ -372,22 +350,17 @@ final class SitemapCanonicalXmlWriter
         }
 
         if (!is_array($url['images']) || !$this->isListArray($url['images'])) {
-            throw SeoInvalidArgumentException::emptyField('images');
+            throw SeoInvalidArgumentException::invalidValue('images', 'must be a list of associative arrays.');
         }
 
         $normalized = [];
         foreach ($url['images'] as $image) {
             if (!is_array($image) || $this->isListArray($image)) {
-                throw SeoInvalidArgumentException::emptyField('images');
-            }
-
-            $loc = $image['loc'] ?? null;
-            if (!is_scalar($loc) || trim((string) $loc) === '') {
-                throw SeoInvalidArgumentException::emptyField('loc');
+                throw SeoInvalidArgumentException::invalidValue('images', 'must be a list of associative arrays.');
             }
 
             $normalized[] = $this->normalizeImageValues(
-                (string) $loc,
+                $this->requiredArrayString($image, 'loc'),
                 $this->nullableArrayString($image, 'title'),
                 $this->nullableArrayString($image, 'caption'),
                 $this->nullableArrayString($image, 'geoLocation'),
@@ -409,32 +382,19 @@ final class SitemapCanonicalXmlWriter
         }
 
         if (!is_array($url['videos']) || !$this->isListArray($url['videos'])) {
-            throw SeoInvalidArgumentException::emptyField('videos');
+            throw SeoInvalidArgumentException::invalidValue('videos', 'must be a list of associative arrays.');
         }
 
         $normalized = [];
         foreach ($url['videos'] as $video) {
             if (!is_array($video) || $this->isListArray($video)) {
-                throw SeoInvalidArgumentException::emptyField('videos');
-            }
-
-            $thumbnailLoc = $video['thumbnailLoc'] ?? null;
-            $title = $video['title'] ?? null;
-            $description = $video['description'] ?? null;
-            if (!is_scalar($thumbnailLoc) || trim((string) $thumbnailLoc) === '') {
-                throw SeoInvalidArgumentException::emptyField('thumbnailLoc');
-            }
-            if (!is_scalar($title) || trim((string) $title) === '') {
-                throw SeoInvalidArgumentException::emptyField('title');
-            }
-            if (!is_scalar($description) || trim((string) $description) === '') {
-                throw SeoInvalidArgumentException::emptyField('description');
+                throw SeoInvalidArgumentException::invalidValue('videos', 'must be a list of associative arrays.');
             }
 
             $normalized[] = new SitemapVideoDTO(
-                (string) $thumbnailLoc,
-                (string) $title,
-                (string) $description,
+                $this->requiredArrayString($video, 'thumbnailLoc'),
+                $this->requiredArrayString($video, 'title'),
+                $this->requiredArrayString($video, 'description'),
                 $this->nullableArrayString($video, 'contentLoc'),
                 $this->nullableArrayString($video, 'playerLoc'),
                 $this->nullableArrayInt($video, 'duration'),
@@ -469,37 +429,20 @@ final class SitemapCanonicalXmlWriter
         }
 
         if (!is_array($url['news']) || !$this->isListArray($url['news'])) {
-            throw SeoInvalidArgumentException::emptyField('news');
+            throw SeoInvalidArgumentException::invalidValue('news', 'must be a list of associative arrays.');
         }
 
         $normalized = [];
         foreach ($url['news'] as $newsEntry) {
             if (!is_array($newsEntry) || $this->isListArray($newsEntry)) {
-                throw SeoInvalidArgumentException::emptyField('news');
-            }
-
-            $publicationName = $newsEntry['publicationName'] ?? null;
-            $publicationLanguage = $newsEntry['publicationLanguage'] ?? null;
-            $publicationDate = $newsEntry['publicationDate'] ?? null;
-            $title = $newsEntry['title'] ?? null;
-            if (!is_scalar($publicationName) || trim((string) $publicationName) === '') {
-                throw SeoInvalidArgumentException::emptyField('publicationName');
-            }
-            if (!is_scalar($publicationLanguage) || trim((string) $publicationLanguage) === '') {
-                throw SeoInvalidArgumentException::emptyField('publicationLanguage');
-            }
-            if (!is_scalar($publicationDate) || trim((string) $publicationDate) === '') {
-                throw SeoInvalidArgumentException::emptyField('publicationDate');
-            }
-            if (!is_scalar($title) || trim((string) $title) === '') {
-                throw SeoInvalidArgumentException::emptyField('title');
+                throw SeoInvalidArgumentException::invalidValue('news', 'must be a list of associative arrays.');
             }
 
             $normalized[] = $this->normalizeNewsValues(
-                (string) $publicationName,
-                (string) $publicationLanguage,
-                (string) $publicationDate,
-                (string) $title,
+                $this->requiredArrayString($newsEntry, 'publicationName'),
+                $this->requiredArrayString($newsEntry, 'publicationLanguage'),
+                $this->requiredArrayString($newsEntry, 'publicationDate'),
+                $this->requiredArrayString($newsEntry, 'title'),
                 $this->nullableArrayString($newsEntry, 'access'),
                 $this->nullableArrayString($newsEntry, 'genres'),
                 $this->nullableArrayString($newsEntry, 'keywords'),
@@ -524,7 +467,7 @@ final class SitemapCanonicalXmlWriter
             throw SeoInvalidArgumentException::emptyField('url');
         }
         if (!HreflangTagNormalizer::isStrictDomainCompatible($hreflang)) {
-            throw SeoInvalidArgumentException::emptyField('hreflang');
+            throw SeoInvalidArgumentException::invalidValue('hreflang', 'must be a language code such as en, en-US, or x-default.');
         }
         $url = SitemapUrlMapper::toSitemapUrl($url);
 
@@ -615,6 +558,22 @@ final class SitemapCanonicalXmlWriter
     }
 
     /**
+     * @param array<mixed> $values
+     */
+    private function requiredArrayString(array $values, string $field): string
+    {
+        $value = $values[$field] ?? null;
+        if ($value !== null && !is_scalar($value)) {
+            throw SeoInvalidArgumentException::invalidValue($field, 'must be a string.');
+        }
+        if (trim((string) $value) === '') {
+            throw SeoInvalidArgumentException::emptyField($field);
+        }
+
+        return (string) $value;
+    }
+
+    /**
      * @param array<mixed> $url
      */
     private function nullableArrayString(array $url, string $field): ?string
@@ -624,7 +583,7 @@ final class SitemapCanonicalXmlWriter
         }
 
         if (!is_scalar($url[$field])) {
-            throw SeoInvalidArgumentException::emptyField($field);
+            throw SeoInvalidArgumentException::invalidValue($field, 'must be a string.');
         }
 
         return $this->nullableNonEmptyString((string) $url[$field]);
@@ -640,11 +599,11 @@ final class SitemapCanonicalXmlWriter
         }
 
         if (!is_int($url[$field]) && !is_float($url[$field]) && !is_string($url[$field])) {
-            throw SeoInvalidArgumentException::emptyField($field);
+            throw SeoInvalidArgumentException::invalidValue($field, 'must be a number.');
         }
 
         if (!is_numeric($url[$field])) {
-            throw SeoInvalidArgumentException::emptyField($field);
+            throw SeoInvalidArgumentException::invalidValue($field, 'must be a number.');
         }
 
         return (float) $url[$field];
@@ -660,11 +619,11 @@ final class SitemapCanonicalXmlWriter
         }
 
         if (!is_int($url[$field]) && !is_string($url[$field])) {
-            throw SeoInvalidArgumentException::emptyField($field);
+            throw SeoInvalidArgumentException::invalidValue($field, 'must be a whole number.');
         }
 
         if (filter_var($url[$field], FILTER_VALIDATE_INT) === false) {
-            throw SeoInvalidArgumentException::emptyField($field);
+            throw SeoInvalidArgumentException::invalidValue($field, 'must be a whole number.');
         }
 
         return (int) $url[$field];
