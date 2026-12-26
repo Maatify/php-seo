@@ -182,15 +182,21 @@ final class MerchantCenterResponseMapper
         $stats = $this->requiredObject($status, 'stats', $statusPath . '.stats');
 
         return new MerchantCenterAggregateStatisticsDTO(
-            activeCount: $this->requiredString($stats, 'activeCount', $statusPath . '.stats.activeCount'),
-            pendingCount: $this->requiredString($stats, 'pendingCount', $statusPath . '.stats.pendingCount'),
-            disapprovedCount: $this->requiredString(
-                $stats,
-                'disapprovedCount',
-                $statusPath . '.stats.disapprovedCount',
-            ),
-            expiringCount: $this->requiredString($stats, 'expiringCount', $statusPath . '.stats.expiringCount'),
+            activeCount: $this->counter($stats, 'activeCount', $statusPath),
+            pendingCount: $this->counter($stats, 'pendingCount', $statusPath),
+            disapprovedCount: $this->counter($stats, 'disapprovedCount', $statusPath),
+            expiringCount: $this->counter($stats, 'expiringCount', $statusPath),
         );
+    }
+
+    /**
+     * ProtoJSON may leave out a field that holds its default value, which is zero for a counter.
+     *
+     * @param array<string, mixed> $stats
+     */
+    private function counter(array $stats, string $field, string $statusPath): string
+    {
+        return $this->optionalString($stats, $field, $statusPath . '.stats.' . $field) ?? '0';
     }
 
     /**
