@@ -116,6 +116,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `PdoRedirectRepository` and `PdoSeoOverrideRepository` now throw `SeoConfigurationException` when the PDO connection does not use `PDO::ERRMODE_EXCEPTION`, the default since PHP 8.0. With another mode, a failed write could previously look like a success.
 - **Added:** `ProductJsonLdBuilder` has `setAudience()`, `setHasCertification()`, `setHasAdultConsideration()`, and `setSubjectOf()` for the matching merchant listing properties of Google.
 - **Added:** `ProductJsonLdBuilder::setCategory()` also accepts a `CategoryCode` object, or a list of texts and objects, as Google documents for a merchant listing.
+- **Added:** `ItemListJsonLdBuilder::addItemUrl()` adds a `ListItem` with `position` and `url` only, the form that Google documents for a carousel on a summary page.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
