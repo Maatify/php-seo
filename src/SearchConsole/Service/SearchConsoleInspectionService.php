@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\Seo\SearchConsole\Service;
 
 use Maatify\Seo\Common\Service\HttpUrlEncoder;
+use Maatify\Seo\Common\Service\HttpUrlNormalizer;
 use Maatify\Seo\Common\Service\HttpUrlValidator;
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\SearchConsole\Contract\SearchConsoleTransportInterface;
@@ -26,6 +27,9 @@ final readonly class SearchConsoleInspectionService
         $request = $this->trimmedRequest($request);
         $this->validateRequest($request);
         $request = $this->encodedRequest($request);
+        if (!$this->isUnderProperty($request->inspectionUrl, $request->siteUrl)) {
+            throw SearchConsoleInvalidRequestException::forField('inspectionUrl', 'a URL under the siteUrl property is required');
+        }
 
         $response = $this->transport->inspect($request);
         if ($response->httpStatus < 200 || $response->httpStatus >= 300) {
@@ -103,6 +107,22 @@ final readonly class SearchConsoleInspectionService
         }
 
         return str_ends_with($siteUrl, '/') && HttpUrlValidator::isValid($siteUrl);
+    }
+
+    /**
+     * A URL-prefix property covers one scheme, host, and port. A domain property covers every scheme and subdomain.
+     */
+    private function isUnderProperty(string $inspectionUrl, string $siteUrl): bool
+    {
+        if (str_starts_with(strtolower($siteUrl), 'sc-domain:')) {
+            $domain = strtolower(substr($siteUrl, strlen('sc-domain:')));
+
+            return str_ends_with('.' . strtolower(HttpUrlValidator::host($inspectionUrl)), '.' . $domain);
+        }
+
+        // A non-ASCII host cannot be compared with the Punycode form of the inspected URL.
+        return preg_match('/[^\x00-\x7F]/', HttpUrlValidator::host($siteUrl)) === 1
+            || str_starts_with(HttpUrlNormalizer::normalize($inspectionUrl), HttpUrlNormalizer::normalize($siteUrl));
     }
 
     private function isValidHostname(string $hostname): bool

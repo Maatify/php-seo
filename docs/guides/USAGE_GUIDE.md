@@ -2586,6 +2586,9 @@ The service percent-encodes non-ASCII characters in `inspectionUrl`, whose host
 must be ASCII (Punycode). It sends `siteUrl` as given, because it must match the
 property as Search Console defines it. Google does not document which form of a
 non-ASCII `siteUrl` its API accepts, and the package has not tested it.
+Google requires `inspectionUrl` to be under the property, so the service rejects
+a URL outside it: a URL-prefix property covers one protocol, host, port, and
+path prefix, and a domain property covers all its subdomains and protocols.
 The Host transport returns `httpStatus` plus a decoded body. The service
 validates the request, invokes the transport once, and maps the body. Invalid
 requests, malformed required response shape, and non-2xx transport responses

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Validation\Service;
 
+use Maatify\Seo\Common\Service\HttpUrlNormalizer;
 use Maatify\Seo\Validation\DTO\SeoCompanionDiagnosticDTO;
 use Maatify\Seo\Validation\DTO\SeoCompanionValidationResultDTO;
 use Maatify\Seo\Validation\DTO\SeoDiagnosticTargetDTO;
@@ -149,34 +150,9 @@ final class SitemapValidationSupport
             return false;
         }
 
-        $locationPath = self::normalizedPath($location->path);
+        $locationPath = HttpUrlNormalizer::path($location->path);
 
-        return str_starts_with(self::normalizedPath($candidate['path']), substr($locationPath, 0, (int) strrpos($locationPath, '/') + 1));
-    }
-
-    /** Applies the RFC 3986 section 6.2.2 percent-encoding and dot-segment rules, so equal paths compare as equal. */
-    private static function normalizedPath(string $path): string
-    {
-        $path = (string) preg_replace_callback(
-            '/%[0-9A-Fa-f]{2}|[^\x00-\x7F]+/',
-            static fn(array $matches): string => rawurlencode(rawurldecode($matches[0])),
-            $path,
-        );
-
-        $segments = [];
-        $inputSegments = explode('/', str_starts_with($path, '/') ? substr($path, 1) : $path);
-        foreach ($inputSegments as $segment) {
-            if ($segment === '..') {
-                array_pop($segments);
-            } elseif ($segment !== '.') {
-                $segments[] = $segment;
-            }
-        }
-        if (in_array(end($inputSegments), ['.', '..'], true)) {
-            $segments[] = '';
-        }
-
-        return '/' . implode('/', $segments);
+        return str_starts_with(HttpUrlNormalizer::path($candidate['path']), substr($locationPath, 0, (int) strrpos($locationPath, '/') + 1));
     }
 
     public static function crossSubmissionState(?SeoValidationContextDTO $context, int $entryIndex): string

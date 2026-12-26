@@ -166,14 +166,14 @@ assertSameValue22(
 
 foreach ([
     'https://example.com/',
-    'https://example.com/blog/',
+    'https://example.com/articles/',
     'sc-domain:example.com',
-    'sc-domain:sub.example.com',
+    'sc-domain:articles.example.com',
 ] as $validSiteUrl) {
     $validSiteTransport = phase22Service(phase22BaseResponse());
     $validSiteResult = (new SearchConsoleInspectionService($validSiteTransport, new SearchConsoleResponseMapper()))->inspect(
         new SearchConsoleInspectionRequestDTO(
-            inspectionUrl: 'https://example.com/articles/search-console',
+            inspectionUrl: $validSiteUrl === 'sc-domain:articles.example.com' ? 'https://articles.example.com/search-console' : 'https://example.com/articles/search-console',
             siteUrl: $validSiteUrl,
         ),
     );
@@ -196,6 +196,33 @@ foreach ([
         $urlTransport->receivedRequest?->siteUrl,
         $urlTransport->receivedRequest?->languageCode,
     ]);
+}
+
+foreach ([
+    ['https://example.com/a', 'http://example.com/', false],
+    ['https://www.example.com/a', 'https://example.com/', false],
+    ['https://example.com:8443/a', 'https://example.com/', false],
+    ['https://example.com/a', 'https://example.com/blog/', false],
+    ['https://example.com/blog/../a', 'https://example.com/blog/', false],
+    ['https://example.com/blog', 'https://example.com/blog/', false],
+    ['https://EXAMPLE.com:443/blog/a', 'https://example.com/blog/', true],
+    ['https://example.com?q=1', 'https://example.com/', true],
+    ['https://example.com/%d9%85/a', 'https://example.com/م/', true],
+    ['https://example.com/~user/a', 'https://example.com/%7Euser/', true],
+    ['https://xn--mgbh0fb.example/a', 'https://مثال.example/', true],
+    ['http://m.example.com:8080/a', 'sc-domain:Example.com', true],
+    ['https://notexample.com/a', 'sc-domain:example.com', false],
+    ['https://example.com/a', 'sc-domain:m.example.com', false],
+] as [$inspectionUrl, $propertyUrl, $isUnderProperty]) {
+    $propertyTransport = phase22Service(phase22BaseResponse());
+    $propertyMessage = '';
+    try {
+        (new SearchConsoleInspectionService($propertyTransport, new SearchConsoleResponseMapper()))->inspect(new SearchConsoleInspectionRequestDTO($inspectionUrl, $propertyUrl));
+    } catch (SearchConsoleInvalidRequestException $exception) {
+        $propertyMessage = $exception->getMessage();
+    }
+    assertSameValue22("{$inspectionUrl} under {$propertyUrl}", $isUnderProperty ? 1 : 0, $propertyTransport->calls);
+    assertSameValue22("{$inspectionUrl} message for {$propertyUrl}", !$isUnderProperty, str_contains($propertyMessage, 'under the siteUrl property'));
 }
 
 $unicodeHostMessage = '';
