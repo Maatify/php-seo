@@ -311,6 +311,8 @@ foreach (['@list', '@set'] as $keyword) {
     assertIssue13P($keyword . ' values get their node checks', $invalidContainer, 'json_ld_missing_type', 'jsonLd.offers.' . $keyword . '.1.@type');
     assertIssue13P($keyword . ' with other keys is not a container', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'isRelatedTo' => [$keyword => [], 'name' => 'x']])), 'json_ld_missing_type', 'jsonLd.isRelatedTo.@type');
 }
+assertNoStructuralIssues13P('a list object may hold list objects', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'color' => ['@list' => [['@list' => ['Red']], ['@list' => ['Blue']]]]])));
+assertIssue13P('a bare array inside a list object is not a list object', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'color' => ['@list' => [['Red']]]])), 'json_ld_invalid_property', 'jsonLd.color.@list.0');
 assertNoStructuralIssues13P('@reverse holds properties', SeoMetaValidator::validate(validMeta13P([
     '@type' => 'WebSite',
     '@reverse' => ['isPartOf' => [['@type' => 'WebPage', 'name' => 'Home'], ['@id' => '#about']]],
