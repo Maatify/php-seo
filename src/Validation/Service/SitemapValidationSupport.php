@@ -128,7 +128,7 @@ final class SitemapValidationSupport
 
     public static function isNewsLanguage(string $value): bool
     {
-        return preg_match('/\A[A-Za-z]{2,3}\z/', $value) === 1 || in_array($value, ['zh-cn', 'zh-tw'], true);
+        return preg_match('/\A[a-z]{2,3}\z/', $value) === 1 || in_array($value, ['zh-cn', 'zh-tw'], true);
     }
 
     /** @param array{scheme: string, host: string, port: int|null, path: string} $candidate */

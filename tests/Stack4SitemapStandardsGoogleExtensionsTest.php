@@ -1119,7 +1119,7 @@ foreach (['en', 'eng', 'zh-cn', 'zh-tw'] as $publicationLanguage) {
         'google_news_language_invalid',
     );
 }
-foreach (['english', 'e', 'zh-CN'] as $publicationLanguage) {
+foreach (['english', 'e', 'zh-CN', 'EN', 'En'] as $publicationLanguage) {
     stack4AssertHasCode(
         'invalid News language: ' . $publicationLanguage,
         $newsValidator->validate(stack4UrlDocument([stack4Url(options: ['news' => [new SitemapNewsValidationInputDTO('Example Daily', $publicationLanguage, '2026-07-01', 'A story')]])])),
