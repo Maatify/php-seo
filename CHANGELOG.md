@@ -143,6 +143,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** The builders now add the default `@type` to the nodes inside `@set` and `@list`, for example in `setJobLocation(['@set' => [['name' => 'Cairo']]])`. These nodes previously had no type, and the validator reported them. In `setPositiveNotes()` and `setNegativeNotes()`, statements without a type inside them become one `ItemList`, as in a plain list.
 - **Fixed:** `FAQPageJsonLdBuilder` now writes a list in `acceptedAnswer` as a list of answers. It previously wrote the whole list as one `Answer` with numeric keys.
 - **Fixed (breaking):** A JSON-LD builder that contains itself, for example two builders that refer to each other, now throws `JsonLdBuildException` from `toArray()` and `toJson()`. The same applies to an array in a builder that contains itself through a PHP reference. They previously used all the memory and stopped the process. `toArray()` now also throws for an array or nested builders with more than 512 levels, which `json_encode()` does not write by default.
+- **Fixed (breaking):** `MerchantCenterDiagnosticsService` now rejects an account name that is not `accounts/{account}`, and a product name that is not `accounts/{account}/products/{product}`, before it calls the transport. These are the formats that Google publishes.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

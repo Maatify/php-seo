@@ -2814,6 +2814,11 @@ $aggregateResult = $service->listAggregateProductDiagnostics(
 );
 ```
 
+The service accepts only `accounts/{account}` as `parent` and
+`accounts/{account}/products/{product}` as `name`, the formats that Google
+publishes. Another value throws `MerchantCenterInvalidRequestException` before
+the transport is called.
+
 The transport puts the product name in the URL as it is. If a part of the
 product ID, such as the offer ID, contains `/`, `%`, or `~`, Google requires the
 last segment in unpadded base64url. Google recommends this form for every

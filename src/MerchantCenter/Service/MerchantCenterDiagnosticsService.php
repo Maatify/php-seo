@@ -74,6 +74,13 @@ final readonly class MerchantCenterDiagnosticsService
                 'a product resource name is required',
             );
         }
+
+        if (preg_match('~\Aaccounts/[^/]+/products/[^/]+\z~', $request->name) !== 1) {
+            throw MerchantCenterInvalidRequestException::forField(
+                'name',
+                'the format accounts/{account}/products/{product} is required; a product ID with a slash must be base64url encoded',
+            );
+        }
     }
 
     private function validateAggregateRequest(MerchantCenterAggregateRequestDTO $request): void
@@ -83,6 +90,10 @@ final readonly class MerchantCenterDiagnosticsService
                 'parent',
                 'an account resource name is required',
             );
+        }
+
+        if (preg_match('~\Aaccounts/[^/]+\z~', $request->parent) !== 1) {
+            throw MerchantCenterInvalidRequestException::forField('parent', 'the format accounts/{account} is required');
         }
 
         if ($request->pageSize !== null && $request->pageSize < 1) {
