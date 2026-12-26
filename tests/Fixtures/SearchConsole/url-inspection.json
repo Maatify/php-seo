@@ -1,0 +1,154 @@
+{
+  "provenance": {
+    "provider": "Google Search Console",
+    "capability": "URL Inspection API v1, urlInspection.index.inspect",
+    "source_kind": "REAL_PROVIDER_CAPTURE",
+    "environment": "production, a Domain property, read-only scope webmasters.readonly",
+    "capture_date": "2026-12-26",
+    "verified_revision": "01b134048baf6094e4648294a39e5126d400b1d7",
+    "outcome": "MATCH",
+    "contains_real_secrets": false,
+    "sanitization": [
+      "URLs, the inspection link and the product name are placeholders.",
+      "Crawl times are normalized.",
+      "Field names, structure, value types, missing fields, enum values and issue messages follow the responses."
+    ],
+    "limitations": [
+      "The requests were sent from Google APIs Explorer, so they do not prove a Host transport.",
+      "The responses were read from the screen of APIs Explorer and written here by hand. No raw file was kept.",
+      "Some long values were only partly visible. Enum values are completed from the values that Google documents: indexingState in the two indexed cases; robotsTxtState, indexingState and pageFetchState in url_unknown_to_google; pageFetchState in indexed_page_with_rich_results. In indexed_page_with_rich_results, coverageState and the ends of the canonical URLs are completed from the indexed_page case.",
+      "No response had a sitemap field, also for the two indexed pages.",
+      "The cases do not prove that Google always sends a field."
+    ]
+  },
+  "cases": {
+    "indexed_page": {
+      "httpStatus": 200,
+      "request": {
+        "inspectionUrl": "https://www.example.com/ar/category",
+        "siteUrl": "sc-domain:example.com"
+      },
+      "body": {
+        "inspectionResult": {
+          "inspectionResultLink": "https://search.google.com/search-console/inspect?resource_id=sc-domain:example.com",
+          "indexStatusResult": {
+            "verdict": "PASS",
+            "coverageState": "Submitted and indexed",
+            "robotsTxtState": "ALLOWED",
+            "indexingState": "INDEXING_ALLOWED",
+            "lastCrawlTime": "2026-12-20T00:00:00Z",
+            "pageFetchState": "SUCCESSFUL",
+            "googleCanonical": "https://www.example.com/ar/category",
+            "userCanonical": "https://www.example.com/ar/category",
+            "referringUrls": [
+              "https://www.example.com/",
+              "https://www.example.com/ar/category/item-1",
+              "https://www.example.com/ar/section",
+              "https://www.example.com/page?id=1&lang=ar"
+            ],
+            "crawledAs": "MOBILE"
+          },
+          "mobileUsabilityResult": {
+            "verdict": "VERDICT_UNSPECIFIED"
+          }
+        }
+      }
+    },
+    "url_unknown_to_google": {
+      "httpStatus": 200,
+      "request": {
+        "inspectionUrl": "https://www.example.com/ar/not-a-real-page",
+        "siteUrl": "sc-domain:example.com"
+      },
+      "body": {
+        "inspectionResult": {
+          "inspectionResultLink": "https://search.google.com/search-console/inspect?resource_id=sc-domain:example.com",
+          "indexStatusResult": {
+            "verdict": "NEUTRAL",
+            "coverageState": "URL is unknown to Google",
+            "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
+            "indexingState": "INDEXING_STATE_UNSPECIFIED",
+            "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED"
+          },
+          "mobileUsabilityResult": {
+            "verdict": "VERDICT_UNSPECIFIED"
+          }
+        }
+      }
+    },
+    "indexed_page_with_rich_results": {
+      "httpStatus": 200,
+      "request": {
+        "inspectionUrl": "https://www.example.com/ar/category/item-1",
+        "siteUrl": "sc-domain:example.com"
+      },
+      "body": {
+        "inspectionResult": {
+          "inspectionResultLink": "https://search.google.com/search-console/inspect?resource_id=sc-domain:example.com",
+          "indexStatusResult": {
+            "verdict": "PASS",
+            "coverageState": "Submitted and indexed",
+            "robotsTxtState": "ALLOWED",
+            "indexingState": "INDEXING_ALLOWED",
+            "lastCrawlTime": "2026-12-20T00:00:00Z",
+            "pageFetchState": "SUCCESSFUL",
+            "googleCanonical": "https://www.example.com/ar/category/item-1",
+            "userCanonical": "https://www.example.com/ar/category/item-1",
+            "referringUrls": [
+              "https://www.example.com/ar/category"
+            ],
+            "crawledAs": "MOBILE"
+          },
+          "mobileUsabilityResult": {
+            "verdict": "VERDICT_UNSPECIFIED"
+          },
+          "richResultsResult": {
+            "verdict": "PASS",
+            "detectedItems": [
+              {
+                "richResultType": "Product snippets",
+                "items": [
+                  {
+                    "name": "منتج تجريبي - 1 | مثال",
+                    "issues": [
+                      {
+                        "issueMessage": "Missing field \"aggregateRating\"",
+                        "severity": "WARNING"
+                      },
+                      {
+                        "issueMessage": "Missing field \"review\"",
+                        "severity": "WARNING"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "richResultType": "Merchant listings",
+                "items": [
+                  {
+                    "name": "منتج تجريبي - 1 | مثال",
+                    "issues": [
+                      {
+                        "issueMessage": "No global identifier provided (e.g., gtin, brand)",
+                        "severity": "WARNING"
+                      },
+                      {
+                        "issueMessage": "Missing field \"hasMerchantReturnPolicy\"",
+                        "severity": "WARNING"
+                      },
+                      {
+                        "issueMessage": "Missing field \"shippingDetails\"",
+                        "severity": "WARNING"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
