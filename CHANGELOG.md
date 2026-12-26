@@ -124,6 +124,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** `ReviewJsonLdBuilder::setReviewRating()` no longer adds `bestRating` or `worstRating` to an object with `@value`, `@list`, or `@set`. JSON-LD does not allow them there.
 - **Changed (breaking):** `GoogleCanonicalValidator` now reports a canonical that has a scheme but no `//`, such as `mailto:a@b.c` or `https:/example.com`, as `canonical_invalid_url`. It was reported as `canonical_relative_provider_best_practice`.
 - **Fixed:** The `invalid_og_url` and `invalid_og_image` messages now say that the URL should be valid, because an absolute URL with a raw space also gives them.
+- **Fixed:** `GoogleVideoSitemapValidator` now gives one warning, `google_video_data_url_unsupported`, for a content or player URL such as `data://h/a`. It also gave `google_video_protocol_unsupported`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
