@@ -60,6 +60,8 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int|string, mixed>|JsonLdBuilderInterface ...$variants */
     public function setHasVariant(array|JsonLdBuilderInterface ...$variants): static
     {
+        // Unpacking an array with string keys gives those keys to the arguments.
+        $variants = array_values($variants);
         if ($variants === []) {
             return $this;
         }

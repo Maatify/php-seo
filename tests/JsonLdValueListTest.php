@@ -5,8 +5,11 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 use Maatify\Seo\JsonLd\Builder\AbstractJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\AggregateOfferJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\JobPostingJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ReviewJsonLdBuilder;
 
@@ -217,5 +220,11 @@ jsonLdValueListAssertSame(
     ['https://example.com/a', 'https://example.com/b', 'https://example.com/c'],
     (new OrganizationJsonLdBuilder())->setSameAs([2 => 'https://example.com/a', 5 => 'https://example.com/b'])->addSameAs('https://example.com/c')->toArray()['sameAs'],
 );
+
+$offers = ['a' => ['@type' => 'Offer', 'price' => 1], 'b' => ['@type' => 'Offer', 'price' => 2]];
+$variants = ['a' => ['@type' => 'Product', 'name' => 'A'], 'b' => ['@type' => 'Product', 'name' => 'B']];
+jsonLdValueListAssertSame('unpacked string keys do not reach Product offers', array_values($offers), (new ProductJsonLdBuilder())->setOffers(...$offers)->toArray()['offers']);
+jsonLdValueListAssertSame('unpacked string keys do not reach AggregateOffer offers', array_values($offers), (new AggregateOfferJsonLdBuilder())->setOffers(...$offers)->toArray()['offers']);
+jsonLdValueListAssertSame('unpacked string keys do not reach ProductGroup variants', array_values($variants), (new ProductGroupJsonLdBuilder())->setHasVariant(...$variants)->toArray()['hasVariant']);
 
 echo "JSON-LD value list tests passed ({$checkedSetters} setters).\n";

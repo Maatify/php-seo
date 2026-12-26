@@ -139,6 +139,8 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int|string, mixed>|JsonLdBuilderInterface ...$offers */
     public function setOffers(array|JsonLdBuilderInterface ...$offers): static
     {
+        // Unpacking an array with string keys gives those keys to the arguments.
+        $offers = array_values($offers);
         if ($offers === []) {
             return $this;
         }
