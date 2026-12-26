@@ -339,6 +339,15 @@ stack2AssertSame('Google accepts comments and tabs around a Sitemap URL', [], $g
 stack2AssertSame('Google accepts a byte order mark', [], $googleLineCodes("\xEF\xBB\xBFUser-agent: *\nDisallow: /a\nCrawl-delay: 2\n \t\n# note: text\n"));
 stack2AssertSame('Google reports unknown lines', ['2 robots_google_line_unknown', '3 robots_google_line_unknown', '4 robots_google_line_unknown'], $googleLineCodes("User-agent: *\nDissalow: /a\n<html>\nDisallow /b # no colon\n"));
 stack2AssertSame('Google reports rules before the first user-agent', ['1 robots_google_rule_before_user_agent', '2 robots_google_rule_before_user_agent'], $googleLineCodes("Disallow: /a\nAllow: /b\nUser-agent: *\nDisallow: /c\n"));
+foreach ([
+    'robots_google_diagnostics_limit_reached' => [$googleValidator, "x\n"],
+    'robots_rfc9309_diagnostics_limit_reached' => [$rfcValidator, "Allow: x\n"],
+] as $limitCode => [$limitedValidator, $wrongLine]) {
+    $many = $limitedValidator->validate(new RobotsTxtValidationInputDTO("User-agent: *\n" . str_repeat($wrongLine, 5000)))->diagnostics;
+    stack2AssertSame("{$limitCode} ends a long list", [1001, $limitCode, 'info', 'robots_document'], [count($many), $many[1000]->code, $many[1000]->severity, $many[1000]->target->scope]);
+    $all = $limitedValidator->validate(new RobotsTxtValidationInputDTO("User-agent: *\n" . str_repeat($wrongLine, 1000)))->diagnostics;
+    stack2AssertSame("{$limitCode} is absent when every line was checked", [1000, false], [count($all), in_array($limitCode, array_column($all, 'code'), true)]);
+}
 stack2AssertSame('RFC 9309 checks a first line after a byte order mark', 1, count($rfcValidator->validate(new RobotsTxtValidationInputDTO("\xEF\xBB\xBFUser-agent: bot/2\n"))->diagnostics));
 
 $googleLocalhostSitemap = $googleValidator->validate(new RobotsTxtValidationInputDTO(

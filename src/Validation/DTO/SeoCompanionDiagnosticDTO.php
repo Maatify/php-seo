@@ -203,6 +203,8 @@ final readonly class SeoCompanionDiagnosticDTO implements \JsonSerializable
         $hreflangLink = ['hreflang_link'];
 
         return [
+            'robots_google_diagnostics_limit_reached' => self::ordinary('info', 'provider', 'google', ['document'], $robotsDocument),
+            'robots_rfc9309_diagnostics_limit_reached' => self::ordinary('info', 'protocol', 'rfc9309', ['document'], $robotsDocument),
             'robots_google_document_size_exceeds_parse_limit' => self::ordinary('warning', 'provider', 'google', ['document'], $robotsDocument),
             'robots_google_document_invalid_utf8' => self::ordinary('warning', 'provider', 'google', ['document'], $robotsDocument),
             'robots_google_present_path_leading_slash' => self::ordinary('warning', 'provider', 'google', ['path'], $robotsRule),

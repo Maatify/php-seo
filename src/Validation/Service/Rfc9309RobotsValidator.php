@@ -19,6 +19,19 @@ final class Rfc9309RobotsValidator
         $diagnostics = [];
 
         foreach (RobotsTxtParser::parse($input->content) as $record) {
+            if (count($diagnostics) >= RobotsTxtParser::MAX_LINE_DIAGNOSTICS) {
+                $diagnostics[] = new SeoCompanionDiagnosticDTO(
+                    code: 'robots_rfc9309_diagnostics_limit_reached',
+                    severity: 'info',
+                    message: 'The document has too many problems to list all of them. The lines from here on were not checked.',
+                    field: 'document',
+                    origin: 'protocol',
+                    profile: 'rfc9309',
+                    target: new SeoDiagnosticTargetDTO('robots_document'),
+                );
+                break;
+            }
+
             if ($record['name'] === 'user-agent') {
                 if (self::hasForbiddenControl($record['value'])) {
                     $diagnostics[] = self::diagnostic(
