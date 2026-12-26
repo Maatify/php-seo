@@ -223,6 +223,12 @@ final class JsonLdSemanticValidator
                 case 'hasVariant':
                     self::validateProperty($issues, $value, $field . '.hasVariant', ['Product']);
                     break;
+                case 'aggregateRating':
+                    self::validateProperty($issues, $value, $field . '.aggregateRating', ['AggregateRating']);
+                    break;
+                case 'review':
+                    self::validateProperty($issues, $value, $field . '.review', ['Review']);
+                    break;
             }
         }
     }

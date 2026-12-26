@@ -371,6 +371,29 @@ assertNoIssues13PAggregateProductGroup(
     SeoMetaValidator::validate(validMeta13PAggregateProductGroup($exactProductGroup)),
 );
 
+$ratedProductGroup = [
+    '@type' => 'ProductGroup',
+    'aggregateRating' => ['@type' => 'AggregateRating', 'ratingValue' => 4.5, 'reviewCount' => 12],
+    'review' => [['@type' => 'Review', 'reviewBody' => 'Good'], ['@type' => 'CriticReview'], ['@id' => '#review']],
+];
+assertNoIssues13PAggregateProductGroup(
+    'ProductGroup accepts a rating and reviews, including a Review subtype and a reference',
+    SeoMetaValidator::validate(validMeta13PAggregateProductGroup($ratedProductGroup)),
+);
+foreach ([
+    ['aggregateRating', ['@type' => 'Person'], 'json_ld_invalid_relationship', 'jsonLd.aggregateRating'],
+    ['aggregateRating', 4.5, 'json_ld_invalid_property', 'jsonLd.aggregateRating'],
+    ['review', [['@type' => 'Review'], ['@type' => 'Person']], 'json_ld_invalid_relationship', 'jsonLd.review.1'],
+    ['review', 'Good', 'json_ld_invalid_property', 'jsonLd.review'],
+] as [$property, $value, $code, $path]) {
+    assertIssue13PAggregateProductGroup(
+        "ProductGroup {$path} reports {$code}",
+        SeoMetaValidator::validate(validMeta13PAggregateProductGroup([$property => $value] + $ratedProductGroup)),
+        $code,
+        $path,
+    );
+}
+
 $exactProductRelationship = (new ProductJsonLdBuilder())
     ->setSku('TS-RED-L')
     ->setColor('Red')
