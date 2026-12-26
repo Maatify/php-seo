@@ -45,7 +45,21 @@ final class GoogleRobotsTxtValidator
         }
 
         $hasUserAgent = false;
+        $maxDiagnostics = count($diagnostics) + RobotsTxtParser::MAX_LINE_DIAGNOSTICS;
         foreach (RobotsTxtParser::parse($input->content) as $record) {
+            if (count($diagnostics) >= $maxDiagnostics) {
+                $diagnostics[] = new SeoCompanionDiagnosticDTO(
+                    code: 'robots_google_diagnostics_limit_reached',
+                    severity: 'info',
+                    message: "The document has too many problems to list all of them. Line {$record['line']} and the lines after it were not checked.",
+                    field: 'document',
+                    origin: 'provider',
+                    profile: 'google',
+                    target: new SeoDiagnosticTargetDTO('robots_document'),
+                );
+                break;
+            }
+
             // Crawl-delay is a real field that Google does not use, so it is not a mistake to report.
             if (!in_array($record['name'], ['user-agent', 'allow', 'disallow', 'sitemap', 'crawl-delay'], true)) {
                 $diagnostics[] = new SeoCompanionDiagnosticDTO(

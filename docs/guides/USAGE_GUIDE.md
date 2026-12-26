@@ -1316,6 +1316,12 @@ A relative `og:url` or `og:image`, or one that is not HTTP or HTTPS, gives
 `invalid_og_url` or `invalid_og_image` / warning, because the Open Graph protocol
 defines a URL as one that uses `http://` or `https://`.
 
+Each robots.txt validator stops after 1,000 line diagnostics and adds
+`robots_google_diagnostics_limit_reached` or
+`robots_rfc9309_diagnostics_limit_reached` / info when lines were left unchecked.
+Its message names the first unchecked line. The result is then incomplete: the
+other lines can hold errors, even when the list has only warnings.
+
 An Open Graph image without alt text gives `missing_og_image_alt` / info. Give the
 alt text as `['url' => …, 'alt' => …]`, `og:image:alt`, or `openGraphImageAlt`.
 The last two describe one image, so several images need the first form.
