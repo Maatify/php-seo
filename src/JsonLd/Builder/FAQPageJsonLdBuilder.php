@@ -63,9 +63,9 @@ final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
         }
 
         if (isset($question['acceptedAnswer']) && is_array($question['acceptedAnswer'])) {
-            /** @var array<string, mixed> $answer */
+            /** @var array<string, mixed>|list<mixed> $answer */
             $answer = $question['acceptedAnswer'];
-            $question['acceptedAnswer'] = $this->defaultTypedValue($answer, 'Answer');
+            $question['acceptedAnswer'] = $this->normalizeTypedValues($answer, 'Answer', 'text');
         }
 
         /** @var array<string, mixed> $question */
