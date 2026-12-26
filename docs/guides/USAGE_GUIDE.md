@@ -424,6 +424,38 @@ echo $renderer->render($productBuilder->toArray());
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Maatify Demo Product","description":"A demo product showcasing the JSON-LD Builder.","sku":"DEMO-PROD-01","brand":{"@type":"Brand","name":"Maatify"},"image":"https://example.com/images/product.jpg","category":"Software","url":"https://example.com/products/demo-product","offers":{"@type":"Offer","priceCurrency":"USD","price":"29.99","availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition"},"aggregateRating":{"@type":"AggregateRating","ratingValue":4.9,"reviewCount":150}}</script>
 ```
 
+### Shipping and loyalty policies of a store:
+
+`OrganizationJsonLdBuilder` holds the policies that apply to the whole store: `setHasMerchantReturnPolicy()`, `setHasShippingService()`, and `setHasMemberProgram()`. Each accepts one policy or a list, and adds the type of the policy when it is missing. Write the `@type` of every object inside the policy:
+
+```php
+use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
+
+$store = (new OrganizationJsonLdBuilder())
+    ->setName('Example Store')
+    ->setHasShippingService([
+        'name' => 'Standard shipping',
+        'shippingConditions' => [
+            '@type' => 'ShippingConditions',
+            'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'EG'],
+            'shippingRate' => ['@type' => 'MonetaryAmount', 'value' => '50', 'currency' => 'EGP'],
+        ],
+    ])
+    ->setHasMemberProgram([
+        'name' => 'Example Plus',
+        'description' => 'Points on every order.',
+        'hasTiers' => [
+            '@type' => 'MemberProgramTier',
+            '@id' => '#plus',
+            'name' => 'Plus',
+            'hasTierBenefit' => 'https://schema.org/TierBenefitLoyaltyPoints',
+            'membershipPointsEarned' => 5,
+        ],
+    ]);
+```
+
+Google lists the properties it reads in its [shipping policy](https://developers.google.com/search/docs/appearance/structured-data/shipping-policy) and [loyalty program](https://developers.google.com/search/docs/appearance/structured-data/loyalty-program) pages. The package does not check them.
+
 ### Using a raw associative array:
 
 ```php
