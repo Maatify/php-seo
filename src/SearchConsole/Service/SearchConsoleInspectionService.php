@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\SearchConsole\Service;
 
+use Maatify\Seo\Common\Service\HttpUrlEncoder;
+use Maatify\Seo\Common\Service\HttpUrlValidator;
+use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\SearchConsole\Contract\SearchConsoleTransportInterface;
 use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionRequestDTO;
 use Maatify\Seo\SearchConsole\DTO\SearchConsoleInspectionResultDTO;
@@ -22,6 +25,7 @@ final readonly class SearchConsoleInspectionService
     {
         $request = $this->trimmedRequest($request);
         $this->validateRequest($request);
+        $request = $this->encodedRequest($request);
 
         $response = $this->transport->inspect($request);
         if ($response->httpStatus < 200 || $response->httpStatus >= 300) {
@@ -43,9 +47,29 @@ final readonly class SearchConsoleInspectionService
         return get_object_vars($trimmed) === get_object_vars($request) ? $request : $trimmed;
     }
 
+    /**
+     * Google's URL guidance asks for percent-encoded non-ASCII characters.
+     * `siteUrl` stays as given, because it must match the property as Search Console defines it.
+     */
+    private function encodedRequest(SearchConsoleInspectionRequestDTO $request): SearchConsoleInspectionRequestDTO
+    {
+        try {
+            $inspectionUrl = HttpUrlEncoder::toAscii($request->inspectionUrl);
+        } catch (SeoInvalidArgumentException) {
+            throw SearchConsoleInvalidRequestException::forField(
+                'inspectionUrl',
+                'a non-ASCII host must be given in its Punycode (xn--) form',
+            );
+        }
+
+        return $inspectionUrl === $request->inspectionUrl
+            ? $request
+            : new SearchConsoleInspectionRequestDTO($inspectionUrl, $request->siteUrl, $request->languageCode);
+    }
+
     private function validateRequest(SearchConsoleInspectionRequestDTO $request): void
     {
-        if ($request->inspectionUrl === '' || !$this->isAbsoluteHttpUrl($request->inspectionUrl)) {
+        if ($request->inspectionUrl === '' || !HttpUrlValidator::isValid($request->inspectionUrl)) {
             throw SearchConsoleInvalidRequestException::forField(
                 'inspectionUrl',
                 'an absolute HTTP or HTTPS URL is required',
@@ -78,7 +102,7 @@ final readonly class SearchConsoleInspectionService
             return $this->isValidHostname($domain);
         }
 
-        return str_ends_with($siteUrl, '/') && $this->isAbsoluteHttpUrl($siteUrl);
+        return str_ends_with($siteUrl, '/') && HttpUrlValidator::isValid($siteUrl);
     }
 
     private function isValidHostname(string $hostname): bool
@@ -99,19 +123,5 @@ final readonly class SearchConsoleInspectionService
         }
 
         return filter_var('https://' . $hostname, FILTER_VALIDATE_URL) !== false;
-    }
-
-    private function isAbsoluteHttpUrl(string $url): bool
-    {
-        if (filter_var($url, FILTER_VALIDATE_URL) === false) {
-            return false;
-        }
-
-        $parts = parse_url($url);
-        if (!is_array($parts) || !isset($parts['scheme'], $parts['host'])) {
-            return false;
-        }
-
-        return in_array(strtolower((string) $parts['scheme']), ['http', 'https'], true);
     }
 }
