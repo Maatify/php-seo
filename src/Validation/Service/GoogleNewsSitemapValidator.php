@@ -107,7 +107,7 @@ final class GoogleNewsSitemapValidator
             $diagnostics[] = SitemapValidationSupport::diagnostic(
                 'google_news_language_invalid',
                 'warning',
-                'The Google News language is outside the fixed language contract.',
+                'The Google News language must be two or three lowercase letters, zh-cn, or zh-tw.',
                 'language',
                 'sitemap_news',
                 $entryIndex,
