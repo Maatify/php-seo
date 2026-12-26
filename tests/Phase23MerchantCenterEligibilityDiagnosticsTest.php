@@ -343,11 +343,19 @@ try {
 assertTrueValue23($nonTwoHundredProductCaught, 'non-2xx product response throws transport exception');
 
 [$invalidProductTransport, $invalidProductService] = phase23ProductService(phase23ProductResponse());
-try {
-    $invalidProductService->getProductDiagnostics(new MerchantCenterProductRequestDTO('   '));
-    assertTrueValue23(false, 'blank product name throws');
-} catch (MerchantCenterInvalidRequestException) {
+foreach (['   ', '123', 'en~US~sku123', 'accounts/123', 'accounts/123/products/', 'accounts//products/a', 'accounts/123/products/en~US~sku/123', '/accounts/123/products/a', 'https://merchantapi.googleapis.com/products/v1/accounts/123/products/a'] as $invalidProductName) {
+    $invalidProductCaught = false;
+    try {
+        $invalidProductService->getProductDiagnostics(new MerchantCenterProductRequestDTO($invalidProductName));
+    } catch (MerchantCenterInvalidRequestException $exception) {
+        $invalidProductCaught = str_contains($exception->getMessage(), '[name]');
+    }
+    assertTrueValue23($invalidProductCaught, "product name '{$invalidProductName}' throws");
     assertSameValue23(0, $invalidProductTransport->productCalls, 'invalid product request does not call transport');
+}
+foreach (['accounts/123/products/en~US~sku123', 'accounts/123/products/local~en~US~sku 1', 'accounts/123/products/ZW5-VVN-c2t1LzEyMw'] as $validProductName) {
+    $invalidProductService->getProductDiagnostics(new MerchantCenterProductRequestDTO($validProductName));
+    assertSameValue23($validProductName, $invalidProductTransport->receivedProductRequest?->name, 'a product name in the format of Google is sent as given');
 }
 
 $productTransportFailure = new MerchantCenterTransportException('transport unavailable');
@@ -509,6 +517,10 @@ assertTrueValue23($nonTwoHundredAggregateCaught, 'non-2xx aggregate response thr
 
 foreach ([
     new MerchantCenterAggregateRequestDTO(''),
+    new MerchantCenterAggregateRequestDTO('123'),
+    new MerchantCenterAggregateRequestDTO('accounts/'),
+    new MerchantCenterAggregateRequestDTO('accounts/123/'),
+    new MerchantCenterAggregateRequestDTO('accounts/123/products/a'),
     new MerchantCenterAggregateRequestDTO('accounts/123', pageSize: 0),
     new MerchantCenterAggregateRequestDTO('accounts/123', pageToken: ''),
     new MerchantCenterAggregateRequestDTO('accounts/123', filter: ''),
