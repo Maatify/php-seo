@@ -85,6 +85,11 @@ jsonLdValueListAssertSame(
     ['ratingValue' => 4, 'bestRating' => 10, '@type' => 'Rating'],
     (new ReviewJsonLdBuilder())->setReviewRating(['ratingValue' => 4, 'bestRating' => 10])->toArray()['reviewRating'],
 );
+jsonLdValueListAssertSame(
+    'a string in a list of reviewed items becomes a Thing, and nodes stay as given',
+    [['@type' => 'Thing', 'name' => 'A'], ['@type' => 'Product', 'name' => 'B'], ['@id' => '#c'], ['@type' => 'Organization', 'name' => 'D']],
+    (new ReviewJsonLdBuilder())->setItemReviewed(['A', ['@type' => 'Product', 'name' => 'B'], ['@id' => '#c'], (new OrganizationJsonLdBuilder())->setName('D')])->toArray()['itemReviewed'],
+);
 
 // Every add method must keep whatever the property holds, whichever builder owns it.
 $checkedAdders = 0;
