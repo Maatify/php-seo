@@ -292,6 +292,27 @@ foreach ([
 }
 assertIssue13P('value object is not an entity', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'offers' => ['@value' => 'x']])), 'json_ld_invalid_property', 'jsonLd.offers');
 
+foreach (['@list', '@set'] as $keyword) {
+    assertNoStructuralIssues13P($keyword . ' holds property values', SeoMetaValidator::validate(validMeta13P([
+        '@type' => 'Product',
+        'color' => [$keyword => ['Red', 'Blue']],
+        'image' => [$keyword => []],
+        'offers' => [$keyword => [['@type' => 'Offer', 'price' => 10], ['@id' => '#offer']], '@index' => 'main'],
+    ])));
+    $invalidContainer = SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'offers' => [$keyword => [['@type' => 'Person'], ['name' => 'No type']]]]));
+    assertIssue13P($keyword . ' values get their property checks', $invalidContainer, 'json_ld_invalid_relationship', 'jsonLd.offers.' . $keyword . '.0');
+    assertIssue13P($keyword . ' values get their node checks', $invalidContainer, 'json_ld_missing_type', 'jsonLd.offers.' . $keyword . '.1.@type');
+    assertIssue13P($keyword . ' with other keys is not a container', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'isRelatedTo' => [$keyword => [], 'name' => 'x']])), 'json_ld_missing_type', 'jsonLd.isRelatedTo.@type');
+}
+assertNoStructuralIssues13P('@reverse holds properties', SeoMetaValidator::validate(validMeta13P([
+    '@type' => 'WebSite',
+    '@reverse' => ['isPartOf' => [['@type' => 'WebPage', 'name' => 'Home'], ['@id' => '#about']]],
+])));
+assertIssue13P('@reverse values get their node checks', SeoMetaValidator::validate(validMeta13P([
+    '@type' => 'WebSite',
+    '@reverse' => ['isPartOf' => ['name' => 'No type']],
+])), 'json_ld_missing_type', 'jsonLd.@reverse.isPartOf.@type');
+
 assertNoStructuralIssues13P('graph document inside a list', SeoMetaValidator::validate(validMeta13P([
     ['@context' => 'https://schema.org', '@graph' => [['@type' => 'Product', 'name' => 'Listed graph']]],
 ])));

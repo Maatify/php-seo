@@ -267,6 +267,15 @@ final class JsonLdSemanticValidator
                 return;
             }
 
+            $container = self::containerKeyword($value);
+            if ($container !== null) {
+                if ($value[$container] !== []) {
+                    self::validateProperty($issues, $value[$container], $field . '.' . $container, $allowedTypes);
+                }
+
+                return;
+            }
+
             if (self::isValueObject($value)) {
                 if (!self::containsScalarType($allowedTypes)) {
                     self::invalidProperty($issues, $field, 'JSON-LD property value does not match its declared representation.');
@@ -310,6 +319,23 @@ final class JsonLdSemanticValidator
         return array_key_exists('@value', $value)
             && array_diff(array_keys($value), ['@value', '@type', '@language', '@direction', '@index', '@context']) === []
             && (!array_key_exists('@type', $value) || (is_string($value['@type']) && trim($value['@type']) !== ''));
+    }
+
+    /**
+     * Returns `@list` or `@set` when the value is only a container for the values of a property.
+     *
+     * @internal
+     * @param array<array-key, mixed> $value
+     */
+    public static function containerKeyword(array $value): ?string
+    {
+        foreach (['@list', '@set'] as $keyword) {
+            if (array_key_exists($keyword, $value) && array_diff(array_keys($value), [$keyword, '@index']) === []) {
+                return $keyword;
+            }
+        }
+
+        return null;
     }
 
     /** @param array<array-key, mixed> $node */
