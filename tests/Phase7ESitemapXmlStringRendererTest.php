@@ -194,12 +194,9 @@ testPhase7ESitemapXmlStringRendererTestAssertTrueValue(
     })(),
 );
 
-testPhase7ESitemapXmlStringRendererTestAssertSameValue(
-    'empty URL set renders safely',
-    $xmlHeader
-    . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>' . "\n",
-    $renderer->renderUrlSet([]),
-);
+testPhase7ESitemapXmlStringRendererTestAssertThrowsSeoException('empty URL set is rejected', static function () use ($renderer): void {
+    $renderer->renderUrlSet([]);
+});
 
 testPhase7ESitemapXmlStringRendererTestAssertThrowsSeoException('invalid URL entry throws existing module exception style', static function () use ($renderer): void {
     $renderer->renderUrlEntry(['lastmod' => '2026-07-01']);
