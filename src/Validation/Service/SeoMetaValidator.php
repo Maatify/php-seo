@@ -178,8 +178,7 @@ final class SeoMetaValidator
     private static function validateOpenGraph(array &$issues, array|object $meta): void
     {
         $og = self::value($meta, ['openGraph', 'og']);
-        $hasOg = is_array($og) || is_object($og) || self::value($meta, ['openGraphTitle', 'open_graph_title']) !== null || self::value($meta, ['openGraphDescription', 'open_graph_description']) !== null || self::value($meta, ['openGraphImage', 'open_graph_image']) !== null;
-        if (!$hasOg) {
+        if (!OpenGraphValidationSupport::isActive($meta)) {
             return;
         }
         if (is_array($og) || is_object($og)) {

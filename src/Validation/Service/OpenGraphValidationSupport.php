@@ -137,8 +137,13 @@ final class OpenGraphValidationSupport
         return self::LEGACY_CLASSIFICATIONS[$code] ?? null;
     }
 
-    /** @param array<string, mixed>|object $meta */
-    private static function isActive(array|object $meta): bool
+    /**
+     * Any Open Graph field means that the page provides Open Graph data.
+     *
+     * @internal
+     * @param array<string, mixed>|object $meta
+     */
+    public static function isActive(array|object $meta): bool
     {
         $og = self::value($meta, ['openGraph', 'og']);
 
@@ -146,7 +151,9 @@ final class OpenGraphValidationSupport
             || is_object($og)
             || self::value($meta, ['openGraphTitle', 'open_graph_title']) !== null
             || self::value($meta, ['openGraphDescription', 'open_graph_description']) !== null
-            || self::value($meta, ['openGraphImage', 'open_graph_image']) !== null;
+            || self::value($meta, ['openGraphImage', 'open_graph_image']) !== null
+            || self::value($meta, ['openGraphType', 'open_graph_type']) !== null
+            || self::value($meta, ['openGraphUrl', 'open_graph_url']) !== null;
     }
 
     /**

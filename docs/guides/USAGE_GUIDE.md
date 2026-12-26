@@ -1304,6 +1304,9 @@ from this compact view:
 | Relative canonical candidate | `canonical_relative_provider_best_practice` / warning |
 | Open Graph with title only | warnings for missing `og:description`, `og:image`, `og:type`, and `og:url` |
 
+Any Open Graph field, such as `openGraphUrl` alone, starts the Open Graph checks,
+which then report the missing title, description, image, type, and URL.
+
 A relative `og:url` or `og:image`, or one that is not HTTP or HTTPS, gives
 `invalid_og_url` or `invalid_og_image` / warning, because the Open Graph protocol
 defines a URL as one that uses `http://` or `https://`.
