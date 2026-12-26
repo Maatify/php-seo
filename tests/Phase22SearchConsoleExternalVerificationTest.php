@@ -213,6 +213,10 @@ foreach ([
     ['http://m.example.com:8080/a', 'sc-domain:Example.com', true],
     ['https://notexample.com/a', 'sc-domain:example.com', false],
     ['https://example.com/a', 'sc-domain:m.example.com', false],
+    ['https://example.com./a', 'https://example.com/', false],
+    ['https://example.com/a', 'https://example.com./', false],
+    ['https://example.com./a', 'https://example.com./', true],
+    ['https://example.com./a', 'sc-domain:example.com', false],
     ['https://my_shop.example.com/a', 'sc-domain:my_shop.example.com', true],
     ['https://xn--mgbh0fb.example/a', 'sc-domain:xn--mgbh0fb.example', true],
 ] as [$inspectionUrl, $propertyUrl, $isUnderProperty]) {

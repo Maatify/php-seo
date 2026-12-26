@@ -2613,7 +2613,11 @@ a URL outside it: a URL-prefix property covers one protocol, host, port, and
 path prefix, and a domain property covers all its subdomains and protocols. A
 URL-prefix `siteUrl` with a non-ASCII host is not checked, because the package
 cannot compare that host with the Punycode form of `inspectionUrl`. A non-ASCII
-`sc-domain:` property is rejected; give its Punycode form.
+`sc-domain:` property is rejected; give its Punycode form. Google does not say
+whether a host with a final dot, such as `example.com.`, belongs to the property
+of `example.com`. The service follows the
+[URL Standard](https://url.spec.whatwg.org/#concept-domain), where they are two
+different hosts, and rejects it.
 `languageCode` must have the shape of a BCP 47 tag, such as `en-US`; the service
 does not check that Google supports the language.
 The Host transport returns `httpStatus` plus a decoded body. The service
