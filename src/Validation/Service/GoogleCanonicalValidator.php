@@ -19,7 +19,8 @@ final class GoogleCanonicalValidator
         unset($context);
 
         $diagnostics = [];
-        if ($canonical !== '' && preg_match('/\A[A-Za-z][A-Za-z0-9+.-]*:\/\//', $canonical) !== 1) {
+        // A relative reference has no scheme (RFC 3986, section 4.2).
+        if ($canonical !== '' && preg_match('/\A[A-Za-z][A-Za-z0-9+.-]*:/', $canonical) !== 1) {
             $diagnostics[] = self::diagnostic(
                 'canonical_relative_provider_best_practice',
                 'Google recommends an absolute canonical URL instead of a relative canonical path.',
