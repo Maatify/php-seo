@@ -103,6 +103,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** Validation no longer reports `missing_og_image` for a list of Open Graph images with gaps in its integer keys, for example after `array_filter()`, and checks the alt text of its images.
 - **Changed (breaking):** Companion validation now reports a relative or non-HTTP Open Graph `url` or `image` as `invalid_og_url` or `invalid_og_image` (warning, profile `ogp`). It previously accepted any text.
 - **Changed (breaking):** Validation now treats `openGraphType` and `openGraphUrl`, alone or together, as Open Graph data, like `openGraphTitle`, so it reports the missing title, description, image, type, and URL. It previously reported nothing. `FluentSeoBuilder` output is affected when it sets one or both of these fields but no Open Graph title, description, or image. `MetaGeneratorService` output is not affected, because it always sets the title.
+- **Fixed:** `GoogleRobotsMetaValidator` no longer reports `max-snippet:50` with `max-snippet:050` as a conflict. The same applies to `max-video-preview` and to `nosnippet` with `max-snippet:00`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
