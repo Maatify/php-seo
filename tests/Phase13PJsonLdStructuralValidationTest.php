@@ -297,6 +297,10 @@ foreach ([['@json'], ['Text', 'URL'], [], '', ' ', 42, null] as $valueType) {
 foreach ([['@value' => (object) ['a' => 1]], ['@value' => new stdClass()], ['@value' => ['a']], ['@value' => ['a' => 1]], ['@value' => []], ['@value' => ['a'], '@type' => 'https://schema.org/Text']] as $value) {
     assertIssue13P('a value object holds one scalar', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'name' => $value])), 'json_ld_invalid_property', 'jsonLd.name.@value');
 }
+enum JsonLdBackedValue13P: string
+{
+    case Text = 'x';
+}
 $jsonScalar = new class implements JsonSerializable {
     public function jsonSerialize(): string
     {
@@ -305,7 +309,7 @@ $jsonScalar = new class implements JsonSerializable {
 };
 assertNoStructuralIssues13P('scalar, null, and JSON literal values', SeoMetaValidator::validate(validMeta13P([
     '@type' => 'Thing',
-    'additionalType' => [['@value' => 'a'], ['@value' => 1.5], ['@value' => false], ['@value' => null], ['@value' => ['a' => [1]], '@type' => '@json'], ['@value' => (object) ['a' => 1], '@type' => '@json'], ['@value' => $jsonScalar]],
+    'additionalType' => [['@value' => 'a'], ['@value' => 1.5], ['@value' => false], ['@value' => null], ['@value' => ['a' => [1]], '@type' => '@json'], ['@value' => (object) ['a' => 1], '@type' => '@json'], ['@value' => $jsonScalar], ['@value' => JsonLdBackedValue13P::Text]],
 ])));
 assertIssue13P('value object is not an entity', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'offers' => ['@value' => 'x']])), 'json_ld_invalid_property', 'jsonLd.offers');
 
