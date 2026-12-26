@@ -480,6 +480,31 @@ $page = (new QAPageJsonLdBuilder())->setMainEntity([
 
 Google shows the rich result only when the question has an answer ([Q&A page](https://developers.google.com/search/docs/appearance/structured-data/qapage)). For the site's own FAQ, where users cannot add answers, use `FAQPageJsonLdBuilder`.
 
+### Forum discussions:
+
+Use `DiscussionForumPostingJsonLdBuilder` for the first post of a discussion. The replies go in `comment`, and a reply can hold its own replies:
+
+```php
+use Maatify\Seo\JsonLd\Builder\DiscussionForumPostingJsonLdBuilder;
+
+$post = (new DiscussionForumPostingJsonLdBuilder())
+    ->setHeadline('Which framework do you use?')
+    ->setText('I am starting a new project.')
+    ->setUrl('https://example.com/forum/42')
+    ->setAuthor(['name' => 'Mary Stone', 'url' => 'https://example.com/profiles/mary'])
+    ->setDatePublished('2026-03-01T08:34:34+02:00')
+    ->addComment([
+        'text' => 'None, plain PHP.',
+        'author' => 'Joe Cobb',
+        'datePublished' => '2026-03-01T09:46:02+02:00',
+        'comment' => [
+            ['text' => 'Same here.', 'author' => 'Kara Weber', 'datePublished' => '2026-03-01T09:50:25+02:00'],
+        ],
+    ]);
+```
+
+Google requires `author`, `datePublished`, and one of `text`, `image`, or `video` for the post and for each comment. A post that lives on another page, and has its `url`, can omit the content ([discussion forum](https://developers.google.com/search/docs/appearance/structured-data/discussion-forum)). The package does not check this.
+
 ### Using a raw associative array:
 
 ```php

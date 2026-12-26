@@ -134,7 +134,8 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `SitemapXmlStringRenderer::renderUrlSet()` and `SitemapIndexXmlStringRenderer::renderIndex()` now throw `SeoInvalidArgumentException` for an empty list, like `SitemapGeneratorService`. They previously wrote an empty document, which the Sitemap schema does not allow. Skip a Sitemap that has no URLs.
 - **Added:** Redirect records accept the temporary statuses `302` and `307`, next to `301` and `410`. `RedirectManagerService::recordTemporaryRedirect()` and `RedirectDecisionDTO::temporary()` are new, and `resolve()` returns the stored status. No database change is needed.
 - **Added:** `OrganizationJsonLdBuilder::setHasShippingService()` and `setHasMemberProgram()`, for the shipping policy and the loyalty program of a store.
-- **Added:** `QAPageJsonLdBuilder`, for a page about one question that users can answer. It adds the missing types of the question, its answers, comments, and authors.
+- **Added:** `QAPageJsonLdBuilder`, for a page about one question that users can answer. It adds the missing types of the question, its answers and comments, and of their authors and media.
+- **Added:** `DiscussionForumPostingJsonLdBuilder`, for a forum post and its replies. It adds the missing types of the replies, including replies inside replies, and of their authors, media, statistics, and shared content.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
