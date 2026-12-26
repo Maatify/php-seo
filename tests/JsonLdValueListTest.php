@@ -112,6 +112,8 @@ foreach (['@set', '@list'] as $keyword) {
     $question = [$keyword => [['name' => 'q', 'acceptedAnswer' => ['text' => 't']]]];
     $typedQuestion = [$keyword => [['name' => 'q', 'acceptedAnswer' => ['text' => 't', '@type' => 'Answer'], '@type' => 'Question']]];
     jsonLdValueListAssertSame("questions in {$keyword}", [$typedQuestion], (new FAQPageJsonLdBuilder())->setMainEntity([$question])->toArray()['mainEntity']);
+    $manyAnswers = [$keyword => [['@type' => 'Question', 'name' => 'q', 'acceptedAnswer' => [['@type' => 'Answer', 'text' => 'a'], ['@type' => 'Answer', 'text' => 'b']]]]];
+    jsonLdValueListAssertSame("a question with a list of answers in {$keyword}", [$manyAnswers, $manyAnswers], (new FAQPageJsonLdBuilder())->setMainEntity([$manyAnswers])->addQuestionArray($manyAnswers)->toArray()['mainEntity']);
     jsonLdValueListAssertSame("an added question in {$keyword}", [$typedQuestion, $typedQuestion], (new FAQPageJsonLdBuilder())->addQuestionArray($question)->addQuestionArray($question)->toArray()['mainEntity']);
 }
 jsonLdValueListAssertSame(
