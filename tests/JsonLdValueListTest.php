@@ -12,6 +12,7 @@ use Maatify\Seo\JsonLd\Builder\ProductGroupJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\RecipeJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ReviewJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\WebPageJsonLdBuilder;
 
 function jsonLdValueListAssertSame(string $label, mixed $expected, mixed $actual): void
 {
@@ -67,6 +68,10 @@ jsonLdValueListAssertSame(
     [1 => 'a', 'name' => 'b'],
     (new OrganizationJsonLdBuilder())->set('subjectOf', [1 => 'a', 'name' => 'b'])->toArray()['subjectOf'],
 );
+foreach ([['@value' => 'x'], ['@value' => 'x', '@language' => 'en'], ['@list' => ['a']], ['@set' => []]] as $value) {
+    jsonLdValueListAssertSame('an object that is not a node gets no type', $value, (new WebPageJsonLdBuilder())->setIsPartOf($value)->toArray()['isPartOf']);
+    jsonLdValueListAssertSame('an object in a list that is not a node gets no type', [$value, ['name' => 'A', '@type' => 'WebSite']], (new WebPageJsonLdBuilder())->setIsPartOf([$value, ['name' => 'A']])->toArray()['isPartOf']);
+}
 jsonLdValueListAssertSame(
     'each location gets the default type and an explicit type is kept',
     [['name' => 'Cairo', '@type' => 'Place'], ['@type' => 'City', 'name' => 'Giza'], ['@type' => 'Place', 'name' => 'Remote hub']],
