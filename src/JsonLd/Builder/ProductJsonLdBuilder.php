@@ -117,7 +117,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * Google requires `issuedBy` and `name`.
+     * Google requires `issuedBy` and `name`, and reads at most 10 certifications.
      *
      * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $certification
      */
@@ -133,17 +133,19 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     }
 
     /**
-     * Links a 3D model, the only `subjectOf` value that Google documents for a product. Another type needs its own `@type`.
+     * Links a 3D model, the only `subjectOf` value that Google documents for a product, at most one per product.
+     * Another type needs its own `@type`.
      *
-     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $subjectOf text is the URL of a `.gltf` or `.glb` file
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $subjectOf text, also inside a list, is the URL of a `.gltf` or `.glb` file
      */
     public function setSubjectOf(string|array|JsonLdBuilderInterface $subjectOf): static
     {
-        if (is_string($subjectOf)) {
-            $subjectOf = ['encoding' => ['@type' => 'MediaObject', 'contentUrl' => $subjectOf]];
-        }
+        $subjectOf = is_array($subjectOf) ? $this->reindexList($subjectOf) : $subjectOf;
+        $toNode = static fn(mixed $item): mixed => is_string($item) ? ['encoding' => ['@type' => 'MediaObject', 'contentUrl' => $item]] : $item;
+        /** @var array<string, mixed>|list<mixed>|JsonLdBuilderInterface $value */
+        $value = is_array($subjectOf) && array_is_list($subjectOf) ? array_map($toNode, $subjectOf) : $toNode($subjectOf);
 
-        return $this->set('subjectOf', $this->normalizeTypedValues($subjectOf, '3DModel'));
+        return $this->set('subjectOf', $this->normalizeTypedValues($value, '3DModel'));
     }
 
     public function setUrl(string $url): static

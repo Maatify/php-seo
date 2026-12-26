@@ -238,6 +238,7 @@ jsonLdPropertySettersAssertOutput(ProductJsonLdBuilder::class, [
     ['setHasCertification', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'Certification'], ['name' => 'two', '@type' => 'Certification']]],
     ['setHasAdultConsideration', 'https://schema.org/SexualContentConsideration', 'https://schema.org/SexualContentConsideration'],
     ['setSubjectOf', 'https://example.com/sofa.gltf', ['encoding' => ['@type' => 'MediaObject', 'contentUrl' => 'https://example.com/sofa.gltf'], '@type' => '3DModel']],
+    ['setSubjectOf', [2 => 'https://example.com/sofa.glb', 5 => ['name' => 'one']], [['encoding' => ['@type' => 'MediaObject', 'contentUrl' => 'https://example.com/sofa.glb'], '@type' => '3DModel'], ['name' => 'one', '@type' => '3DModel']]],
     ['setSubjectOf', ['name' => 'one'], ['name' => 'one', '@type' => '3DModel']],
     ['setSubjectOf', ['@type' => 'CreativeWork', 'name' => 'one'], ['@type' => 'CreativeWork', 'name' => 'one']],
 ]);
