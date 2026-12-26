@@ -13,7 +13,7 @@ trait JsonLdBuilderTrait
 
     public function set(string $key, mixed $value): static
     {
-        $this->schema[$key] = $value;
+        $this->schema[$key] = is_array($value) ? $this->reindexList($value) : $value;
 
         return $this;
     }
@@ -45,6 +45,20 @@ trait JsonLdBuilderTrait
         }
 
         return $schema;
+    }
+
+    /**
+     * Removes the gaps from the keys of a list, for example after array_filter(). A gap would turn it into a JSON object.
+     *
+     * A string key means that the array is one node.
+     *
+     * @template T
+     * @param array<array-key, T> $value
+     * @return array<array-key, T>
+     */
+    protected function reindexList(array $value): array
+    {
+        return array_filter(array_keys($value), is_string(...)) === [] ? array_values($value) : $value;
     }
 
     protected function resolveNode(mixed $node): mixed

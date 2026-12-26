@@ -25,6 +25,7 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function setItemReviewed(string|array|JsonLdBuilderInterface $itemReviewed): static
     {
+        $itemReviewed = is_array($itemReviewed) ? $this->reindexList($itemReviewed) : $itemReviewed;
         $toNode = static fn(mixed $item): mixed => is_string($item) ? ['@type' => 'Thing', 'name' => $item] : $item;
 
         return $this->set('itemReviewed', is_array($itemReviewed) && array_is_list($itemReviewed) ? array_map($toNode, $itemReviewed) : $toNode($itemReviewed));
@@ -34,6 +35,7 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
     public function setReviewRating(int|float|string|array|JsonLdBuilderInterface $rating, ?float $bestRating = null, ?float $worstRating = null): static
     {
         $toNode = static fn(mixed $value): mixed => is_int($value) || is_float($value) ? ['@type' => 'Rating', 'ratingValue' => $value] : $value;
+        $rating = is_array($rating) ? $this->reindexList($rating) : $rating;
         $isList = is_array($rating) && array_is_list($rating);
         /** @var string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $value */
         $value = $isList ? array_map($toNode, $rating) : $toNode($rating);

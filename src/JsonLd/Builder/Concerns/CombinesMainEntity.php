@@ -18,7 +18,7 @@ trait CombinesMainEntity
             return parent::set($key, $value);
         }
 
-        $this->ownMainEntity = $value;
+        $this->ownMainEntity = is_array($value) ? $this->reindexList($value) : $value;
 
         return $this->refreshMainEntity();
     }

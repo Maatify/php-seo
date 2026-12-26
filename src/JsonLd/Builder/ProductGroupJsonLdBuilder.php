@@ -60,6 +60,8 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int|string, mixed>|JsonLdBuilderInterface ...$variants */
     public function setHasVariant(array|JsonLdBuilderInterface ...$variants): static
     {
+        // Unpacking an array with string keys gives those keys to the arguments.
+        $variants = array_values($variants);
         if ($variants === []) {
             return $this;
         }
@@ -69,8 +71,9 @@ final class ProductGroupJsonLdBuilder extends AbstractJsonLdBuilder
         }
 
         $nodes = $variants;
-        if (count($variants) === 1 && is_array($variants[0]) && array_is_list($variants[0])) {
-            $nodes = $variants[0];
+        $first = is_array($variants[0]) ? $this->reindexList($variants[0]) : null;
+        if (count($variants) === 1 && $first !== null && array_is_list($first)) {
+            $nodes = $first;
         }
 
         return $this->set('hasVariant', count($nodes) === 1 ? $nodes[0] : $nodes);
