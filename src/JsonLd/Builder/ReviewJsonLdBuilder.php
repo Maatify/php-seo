@@ -89,15 +89,52 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('publisher', $this->normalizeTypedValues($publisher, 'Organization'));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $positiveNotes */
+    /**
+     * A list is written as one `ItemList` with a `ListItem` for each statement, as Google expects.
+     * A list that already holds an `ItemList` is kept.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $positiveNotes
+     */
     public function setPositiveNotes(array|JsonLdBuilderInterface $positiveNotes): static
     {
-        return $this->set('positiveNotes', $this->normalizeTypedValues($positiveNotes, 'ItemList'));
+        return $this->set('positiveNotes', $this->normalizeNotes($positiveNotes));
     }
 
-    /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $negativeNotes */
+    /**
+     * Takes the same values as `setPositiveNotes()`.
+     *
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $negativeNotes
+     */
     public function setNegativeNotes(array|JsonLdBuilderInterface $negativeNotes): static
     {
-        return $this->set('negativeNotes', $this->normalizeTypedValues($negativeNotes, 'ItemList'));
+        return $this->set('negativeNotes', $this->normalizeNotes($negativeNotes));
+    }
+
+    /**
+     * @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $notes
+     * @return array<string, mixed>|list<mixed>|JsonLdBuilderInterface
+     */
+    private function normalizeNotes(array|JsonLdBuilderInterface $notes): array|JsonLdBuilderInterface
+    {
+        $statements = is_array($notes) ? $this->reindexList($notes) : [];
+        if ($statements === [] || !array_is_list($statements)) {
+            return $this->normalizeTypedValues($notes, 'ItemList');
+        }
+
+        $items = [];
+        foreach ($statements as $statement) {
+            $node = $statement instanceof JsonLdBuilderInterface ? $statement->toArray() : $statement;
+            if (is_array($node) && ($node['@type'] ?? null) === 'ItemList') {
+                return $this->normalizeTypedValues($notes, 'ItemList');
+            }
+
+            /** @var string|array<string, mixed>|JsonLdBuilderInterface $statement */
+            $items[] = $this->normalizeTypedValue($statement, 'ListItem', 'name');
+        }
+
+        $itemList = (new ItemListJsonLdBuilder())->setItems($items)->toArray();
+        unset($itemList['@context']);
+
+        return $itemList;
     }
 }

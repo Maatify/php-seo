@@ -170,10 +170,14 @@ jsonLdPropertySettersAssertOutput(RecipeJsonLdBuilder::class, [
 jsonLdPropertySettersAssertOutput(ReviewJsonLdBuilder::class, [
     ['setPositiveNotes', ['name' => 'one'], ['name' => 'one', '@type' => 'ItemList']],
     ['setPositiveNotes', ['@type' => 'Custom'], ['@type' => 'Custom']],
-    ['setPositiveNotes', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'ItemList'], ['name' => 'two', '@type' => 'ItemList']]],
+    ['setPositiveNotes', ['Good', 'Cheap'], ['@type' => 'ItemList', 'itemListElement' => [['@type' => 'ListItem', 'name' => 'Good', 'position' => 1], ['@type' => 'ListItem', 'name' => 'Cheap', 'position' => 2]]]],
+    ['setPositiveNotes', [['name' => 'one'], ['@type' => 'Thing', 'name' => 'two']], ['@type' => 'ItemList', 'itemListElement' => [['name' => 'one', '@type' => 'ListItem', 'position' => 1], ['@type' => 'ListItem', 'position' => 2, 'item' => ['@type' => 'Thing', 'name' => 'two']]]]],
+    ['setPositiveNotes', [['@type' => 'ItemList', 'name' => 'one'], ['name' => 'two']], [['@type' => 'ItemList', 'name' => 'one'], ['name' => 'two', '@type' => 'ItemList']]],
     ['setNegativeNotes', ['name' => 'one'], ['name' => 'one', '@type' => 'ItemList']],
     ['setNegativeNotes', ['@type' => 'Custom'], ['@type' => 'Custom']],
-    ['setNegativeNotes', [['name' => 'one'], ['name' => 'two']], [['name' => 'one', '@type' => 'ItemList'], ['name' => 'two', '@type' => 'ItemList']]],
+    ['setNegativeNotes', ['Good', 'Cheap'], ['@type' => 'ItemList', 'itemListElement' => [['@type' => 'ListItem', 'name' => 'Good', 'position' => 1], ['@type' => 'ListItem', 'name' => 'Cheap', 'position' => 2]]]],
+    ['setNegativeNotes', [['name' => 'one'], ['@type' => 'Thing', 'name' => 'two']], ['@type' => 'ItemList', 'itemListElement' => [['name' => 'one', '@type' => 'ListItem', 'position' => 1], ['@type' => 'ListItem', 'position' => 2, 'item' => ['@type' => 'Thing', 'name' => 'two']]]]],
+    ['setNegativeNotes', [['@type' => 'ItemList', 'name' => 'one'], ['name' => 'two']], [['@type' => 'ItemList', 'name' => 'one'], ['name' => 'two', '@type' => 'ItemList']]],
 ]);
 
 jsonLdPropertySettersAssertOutput(WebSiteJsonLdBuilder::class, [

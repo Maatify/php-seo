@@ -90,6 +90,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** JSON-LD validation now checks inherited properties: those of `Product` on `ProductGroup`, and those of `Offer` on `AggregateOffer`. A node with both a type and its parent, such as `["Product", "ProductGroup"]`, no longer gets the same problem twice.
 - **Changed (breaking):** JSON-LD builders now ignore gaps in the integer keys of a list, for example after `array_filter()`. Such a list was written as one object with numeric keys. This applies to the typed setters and to `set()`. An array with any string key is still one node.
 - **Changed (breaking):** JSON-LD builders no longer add a default `@type` to an object with `@value`, `@list`, or `@set`. JSON-LD does not allow an entity type there.
+- **Changed (breaking):** `ReviewJsonLdBuilder::setPositiveNotes()` and `setNegativeNotes()` now write a list, such as `["Good", "Cheap"]`, as one `ItemList` with a `ListItem` for each statement, as Google expects. They wrote a separate `ItemList` for each statement. A list that already holds an `ItemList` is kept.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
