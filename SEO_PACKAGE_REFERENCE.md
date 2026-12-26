@@ -53,7 +53,7 @@ Each capability is a directory under `src/`, divided by responsibility: for exam
 | SearchConsole | Search Console URL Inspection mapping | — |
 | MerchantCenter | Merchant Center diagnostics mapping | — |
 
-Four responsibilities are package-wide and sit directly under `src/`: `Common/` for the HTTP URL rule, encoding, and comparison and the Google API error reader that several capabilities share, `Contract/` for Host integration ports, `Exception/` for the SEO exception families and error codes, and `Factory/` for the framework-neutral service bindings. Any capability may use `Common/`, `Contract/`, and `Exception/`.
+Four responsibilities are package-wide and sit directly under `src/`: `Common/` for the HTTP URL rule, encoding, and comparison, the PDO error mode check, and the Google API error reader that several capabilities share, `Contract/` for Host integration ports, `Exception/` for the SEO exception families and error codes, and `Factory/` for the framework-neutral service bindings. Any capability may use `Common/`, `Contract/`, and `Exception/`.
 
 **SeoBindings** supplies reusable service maps for shared, admin, web, or combined bindings. The host supplies a configured PDO instance and may supply HostUrlGeneratorInterface; a host container can adapt the maps to its own resolution mechanism. This does not couple the package to a specific container.
 
@@ -61,7 +61,7 @@ Services, builders, and renderers return values for the host to use. The host de
 
 ## Persistence contract
 
-The host supplies a configured **PDO**. The package ships concrete **PdoRedirectRepository** and **PdoSeoOverrideRepository** implementations in **Maatify\Seo\Redirect\Repository\Pdo** and **Maatify\Seo\SeoOverride\Repository\Pdo**, together with package-owned SQL assets:
+The host supplies a configured **PDO**. It must use `PDO::ERRMODE_EXCEPTION`, the default since PHP 8.0; the repositories throw SeoConfigurationException otherwise. The package ships concrete **PdoRedirectRepository** and **PdoSeoOverrideRepository** implementations in **Maatify\Seo\Redirect\Repository\Pdo** and **Maatify\Seo\SeoOverride\Repository\Pdo**, together with package-owned SQL assets:
 
 | Schema asset | Package-owned table |
 | --- | --- |

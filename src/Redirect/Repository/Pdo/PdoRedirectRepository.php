@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\Redirect\Repository\Pdo;
 
+use Maatify\Seo\Common\Service\PdoErrorMode;
 use Maatify\Seo\Exception\SeoCodeAlreadyExistsException;
 use Maatify\Seo\Redirect\Command\CreateRedirectCommand;
 use Maatify\Seo\Redirect\Command\UpdateRedirectCommand;
@@ -13,7 +14,11 @@ use PDO;
 
 final readonly class PdoRedirectRepository implements RedirectRepositoryInterface
 {
-    public function __construct(private PDO $pdo) {}
+    /** @throws \Maatify\Seo\Exception\SeoConfigurationException when the connection does not use PDO::ERRMODE_EXCEPTION */
+    public function __construct(private PDO $pdo)
+    {
+        PdoErrorMode::requireExceptions($pdo);
+    }
 
     public function create(CreateRedirectCommand $command): int
     {
