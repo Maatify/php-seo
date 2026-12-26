@@ -345,6 +345,7 @@ foreach ([
 ] as $limitCode => [$limitedValidator, $wrongLine]) {
     $many = $limitedValidator->validate(new RobotsTxtValidationInputDTO("User-agent: *\n" . str_repeat($wrongLine, 5000)))->diagnostics;
     stack2AssertSame("{$limitCode} ends a long list", [1001, $limitCode, 'info', 'robots_document'], [count($many), $many[1000]->code, $many[1000]->severity, $many[1000]->target->scope]);
+    stack2AssertSame("{$limitCode} names the first unchecked line", true, str_contains($many[1000]->message, 'Line 1002 and'));
     $all = $limitedValidator->validate(new RobotsTxtValidationInputDTO("User-agent: *\n" . str_repeat($wrongLine, 1000)))->diagnostics;
     stack2AssertSame("{$limitCode} is absent when every line was checked", [1000, false], [count($all), in_array($limitCode, array_column($all, 'code'), true)]);
 }

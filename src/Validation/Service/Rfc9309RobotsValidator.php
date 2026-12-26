@@ -23,7 +23,7 @@ final class Rfc9309RobotsValidator
                 $diagnostics[] = new SeoCompanionDiagnosticDTO(
                     code: 'robots_rfc9309_diagnostics_limit_reached',
                     severity: 'info',
-                    message: 'The document has too many problems to list all of them. The lines from here on were not checked.',
+                    message: "The document has too many problems to list all of them. Line {$record['line']} and the lines after it were not checked.",
                     field: 'document',
                     origin: 'protocol',
                     profile: 'rfc9309',
