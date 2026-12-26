@@ -297,6 +297,14 @@ foreach ([['@json'], ['Text', 'URL'], [], '', ' ', 42, null] as $valueType) {
 foreach ([['@value' => (object) ['a' => 1]], ['@value' => new stdClass()], ['@value' => ['a']], ['@value' => ['a' => 1]], ['@value' => []], ['@value' => ['a'], '@type' => 'https://schema.org/Text']] as $value) {
     assertIssue13P('a value object holds one scalar', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'name' => $value])), 'json_ld_invalid_property', 'jsonLd.name.@value');
 }
+foreach ([['@language' => 'ar'], ['@direction' => 'rtl'], ['@language' => 'ar', '@direction' => 'rtl'], ['@language' => null]] as $textKeys) {
+    foreach (['name', 'additionalType'] as $property) {
+        $result = SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', $property => ['@value' => 'x', '@type' => 'https://schema.org/Text'] + $textKeys]));
+        assertSameValue13P('a datatype has no language or direction', [['json_ld_invalid_type', 'jsonLd.' . $property . '.@type']], array_map(static fn($issue): array => [$issue->code, $issue->field], $result->issues));
+    }
+}
+$twoProblems = SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'name' => ['@value' => ['a'], '@type' => 'https://schema.org/Text', '@language' => 'ar']]));
+assertSameValue13P('a datatype with a language keeps the check of @value', ['jsonLd.name.@type', 'jsonLd.name.@value'], array_map(static fn($issue): ?string => $issue->field, $twoProblems->issues));
 enum JsonLdBackedValue13P: string
 {
     case Text = 'x';

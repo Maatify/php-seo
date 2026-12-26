@@ -451,7 +451,14 @@ final class SeoMetaValidator
             $type = $value['@type'] ?? null;
             if (array_key_exists('@type', $value) && (!is_string($type) || trim($type) === '')) {
                 $issues[] = self::issue('json_ld_invalid_type', 'error', 'The @type of a JSON-LD @value object should be one non-empty string.', $field . '.@type');
-            } elseif ($type !== '@json' && self::isJsonArrayOrObject($value['@value'])) {
+                return;
+            }
+
+            if (array_key_exists('@type', $value) && (array_key_exists('@language', $value) || array_key_exists('@direction', $value))) {
+                $issues[] = self::issue('json_ld_invalid_type', 'error', 'A JSON-LD @value object should not have an @type together with @language or @direction.', $field . '.@type');
+            }
+
+            if ($type !== '@json' && self::isJsonArrayOrObject($value['@value'])) {
                 $issues[] = self::issue('json_ld_invalid_property', 'error', 'A JSON-LD @value should be a string, number, boolean, or null, unless its @type is @json.', $field . '.@value');
             }
 
