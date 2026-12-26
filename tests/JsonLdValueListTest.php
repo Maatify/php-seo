@@ -72,6 +72,27 @@ foreach ([['@value' => 'x'], ['@value' => 'x', '@language' => 'en'], ['@list' =>
     jsonLdValueListAssertSame('an object that is not a node gets no type', $value, (new WebPageJsonLdBuilder())->setIsPartOf($value)->toArray()['isPartOf']);
     jsonLdValueListAssertSame('an object in a list that is not a node gets no type', [$value, ['name' => 'A', '@type' => 'WebSite']], (new WebPageJsonLdBuilder())->setIsPartOf([$value, ['name' => 'A']])->toArray()['isPartOf']);
 }
+foreach (['@set', '@list'] as $keyword) {
+    foreach ([
+        'nodes, text, and other values' => [
+            [$keyword => [['name' => 'A'], ['@type' => 'City', 'name' => 'B'], ['@id' => '#c'], ['@value' => 'x'], 'text', null, (new OrganizationJsonLdBuilder())->setName('D')]],
+            [$keyword => [['name' => 'A', '@type' => 'Place'], ['@type' => 'City', 'name' => 'B'], ['@id' => '#c'], ['@value' => 'x'], 'text', null, ['@type' => 'Organization', 'name' => 'D']]],
+        ],
+        'one node, with @index' => [[$keyword => ['name' => 'A'], '@index' => 'i'], [$keyword => ['name' => 'A', '@type' => 'Place'], '@index' => 'i']],
+        'a filtered list' => [[$keyword => [2 => ['name' => 'A']]], [$keyword => [['name' => 'A', '@type' => 'Place']]]],
+        'a container in a container' => [[$keyword => [['@list' => [['name' => 'A']]]]], [$keyword => [['@list' => [['name' => 'A', '@type' => 'Place']]]]]],
+        'an empty container' => [[$keyword => []], [$keyword => []]],
+        'another key beside the keyword' => [[$keyword => [['name' => 'A']], 'name' => 'x'], [$keyword => [['name' => 'A']], 'name' => 'x']],
+    ] as $case => [$given, $expected]) {
+        jsonLdValueListAssertSame("{$keyword}: {$case}", $expected, (new JobPostingJsonLdBuilder())->setJobLocation($given)->toArray()['jobLocation']);
+        jsonLdValueListAssertSame("{$keyword} in a list: {$case}", [$expected], (new JobPostingJsonLdBuilder())->setJobLocation([$given])->toArray()['jobLocation']);
+    }
+}
+jsonLdValueListAssertSame(
+    'a container in a property that keeps text',
+    ['@set' => ['text', ['value' => '1', '@type' => 'PropertyValue']]],
+    (new JobPostingJsonLdBuilder())->setIdentifier(['@set' => ['text', ['value' => '1']]])->toArray()['identifier'],
+);
 jsonLdValueListAssertSame(
     'each location gets the default type and an explicit type is kept',
     [['name' => 'Cairo', '@type' => 'Place'], ['@type' => 'City', 'name' => 'Giza'], ['@type' => 'Place', 'name' => 'Remote hub']],

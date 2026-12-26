@@ -45,6 +45,13 @@ trait HasPostNormalization
      */
     private function normalizePostParts(array $post): array
     {
+        if ($this->isContainer($post)) {
+            return $this->mapContainer($post, function (array $item): array {
+                /** @var array<string, mixed> $item */
+                return $this->normalizePostParts($item);
+            });
+        }
+
         foreach (['acceptedAnswer' => 'Answer', 'suggestedAnswer' => 'Answer', 'comment' => 'Comment'] as $property => $type) {
             $part = $post[$property] ?? null;
             if (is_string($part) || is_array($part) || $part instanceof JsonLdBuilderInterface) {
