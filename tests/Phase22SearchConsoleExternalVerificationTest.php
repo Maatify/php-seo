@@ -181,6 +181,34 @@ foreach ([
     assertSameValue22('valid site property reaches transport', 1, $validSiteTransport->calls);
 }
 
+foreach ([
+    'non-ASCII path' => ['https://example.com/مقال?q=é#x', 'https://example.com/%D9%85%D9%82%D8%A7%D9%84?q=%C3%A9#x', 'https://example.com/'],
+    'encoded path' => ['https://example.com/%D9%85', 'https://example.com/%D9%85', 'https://example.com/'],
+    'underscore in the host' => ['https://my_shop.example.com/a', 'https://my_shop.example.com/a', 'https://my_shop.example.com/'],
+    'property with a non-ASCII path' => ['https://example.com/مقال/a', 'https://example.com/%D9%85%D9%82%D8%A7%D9%84/a', 'https://example.com/مقال/'],
+] as $urlLabel => [$inspectionUrl, $sentInspectionUrl, $urlSite]) {
+    $urlTransport = phase22Service(phase22BaseResponse());
+    (new SearchConsoleInspectionService($urlTransport, new SearchConsoleResponseMapper()))->inspect(
+        new SearchConsoleInspectionRequestDTO($inspectionUrl, $urlSite, 'ar'),
+    );
+    assertSameValue22("sent URLs: {$urlLabel}", [$sentInspectionUrl, $urlSite, 'ar'], [
+        $urlTransport->receivedRequest?->inspectionUrl,
+        $urlTransport->receivedRequest?->siteUrl,
+        $urlTransport->receivedRequest?->languageCode,
+    ]);
+}
+
+$unicodeHostMessage = '';
+$unicodeHostTransport = phase22Service(phase22BaseResponse());
+try {
+    (new SearchConsoleInspectionService($unicodeHostTransport, new SearchConsoleResponseMapper()))->inspect(
+        new SearchConsoleInspectionRequestDTO('https://مثال.example/a', 'https://example.com/'),
+    );
+} catch (SearchConsoleInvalidRequestException $exception) {
+    $unicodeHostMessage = $exception->getMessage();
+}
+assertTrueValue22('a non-ASCII host must be Punycode', str_contains($unicodeHostMessage, 'Punycode') && $unicodeHostTransport->calls === 0);
+
 $errorBody = phase22BaseResponse();
 $errorBody['inspectionResult']['richResultsResult']['verdict'] = 'ERROR';
 $errorBody['inspectionResult']['richResultsResult']['detectedItems'][0]['items'][0]['issues'] = [

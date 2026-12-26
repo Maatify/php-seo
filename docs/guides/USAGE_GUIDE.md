@@ -2552,8 +2552,12 @@ The mapper returns this selected serialization for that exact fixture request:
 }
 ```
 
-The request DTO carries `inspectionUrl`, `siteUrl`, and optional `languageCode`;
-the Host transport returns `httpStatus` plus a decoded body. The service
+The request DTO carries `inspectionUrl`, `siteUrl`, and optional `languageCode`.
+The service percent-encodes non-ASCII characters in `inspectionUrl`, whose host
+must be ASCII (Punycode). It sends `siteUrl` as given, because it must match the
+property as Search Console defines it. Google does not document which form of a
+non-ASCII `siteUrl` its API accepts, and the package has not tested it.
+The Host transport returns `httpStatus` plus a decoded body. The service
 validates the request, invokes the transport once, and maps the body. Invalid
 requests, malformed required response shape, and non-2xx transport responses
 have distinct package exception types. The Host chooses retry/backoff policy,
