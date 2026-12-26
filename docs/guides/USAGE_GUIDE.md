@@ -975,6 +975,7 @@ The validator natively covers:
   deterministic issue fields.
 * **JSON-LD scoped validation:** Performs scoped structural and property-range semantic
   validation only for `Product`, `Offer`, `AggregateOffer`, and `ProductGroup`.
+  `ProductGroup` also gets the checks of `Product`, and `AggregateOffer` those of `Offer`.
   JSON-LD can be supplied through the existing `jsonLd`, `json_ld`, `schema`, or
   `schemas` aliases.
 
