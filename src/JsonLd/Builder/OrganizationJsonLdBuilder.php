@@ -14,6 +14,7 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
     private const TYPE_LOCAL_BUSINESS = 'LocalBusiness';
     private const TYPE_CORPORATION = 'Corporation';
     private const TYPE_STORE = 'Store';
+    private const TYPE_ONLINE_STORE = 'OnlineStore';
 
     /** @var array<int, string> */
     private const SUPPORTED_TYPES = [
@@ -21,6 +22,7 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         self::TYPE_LOCAL_BUSINESS,
         self::TYPE_CORPORATION,
         self::TYPE_STORE,
+        self::TYPE_ONLINE_STORE,
     ];
 
     public function __construct(string $type = self::TYPE_ORGANIZATION)
@@ -51,6 +53,11 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
         return new self(self::TYPE_STORE);
     }
 
+    public static function onlineStore(): self
+    {
+        return new self(self::TYPE_ONLINE_STORE);
+    }
+
     public function setType(string $type): static
     {
         return $this->set('@type', self::normalizeType($type));
@@ -74,6 +81,11 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
     public function asStore(): static
     {
         return $this->setType(self::TYPE_STORE);
+    }
+
+    public function asOnlineStore(): static
+    {
+        return $this->setType(self::TYPE_ONLINE_STORE);
     }
 
     public function setName(string $name): static

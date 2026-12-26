@@ -431,7 +431,7 @@ echo $renderer->render($productBuilder->toArray());
 ```php
 use Maatify\Seo\JsonLd\Builder\OrganizationJsonLdBuilder;
 
-$store = (new OrganizationJsonLdBuilder())
+$store = OrganizationJsonLdBuilder::onlineStore()
     ->setName('Example Store')
     ->setHasShippingService([
         'name' => 'Standard shipping',
