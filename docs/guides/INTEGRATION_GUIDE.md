@@ -527,22 +527,19 @@ When a Host instead wants the service orchestration path, it passes a
 `RenderSeoPageCommand` to `SeoPageRenderService::render()`. The command carries
 Host identifiers/defaults plus optional breadcrumbs.
 `RenderSeoPageCommand::$schemas` accepts values that implement
-`JsonSerializable`. A `JsonLdBuilderInterface` builder does not implement
-`JsonSerializable` and cannot be passed directly; materialize it with `toArray()`
-and wrap the result in a `JsonLdSchemaDTO` first. The returned
+`JsonSerializable`. The JSON-LD builders of the package implement it, so you can
+pass them directly, next to schema DTOs. The returned
 `SeoPagePayloadDTO` carries metadata and generated schema DTOs;
 `SeoHeadHtmlRenderer::renderPayload()` can produce the head HTML. Optional
 redirect resolution returns a `RedirectDecisionDTO` for the Host to apply. It
 remains the Host's responsibility to map that domain decision to an HTTP response.
 
 ```php
-use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 use Maatify\Seo\Page\Command\RenderSeoPageCommand;
 
-$productSchemaBuilder = (new ProductJsonLdBuilder())->setName($product->name);
-$productSchema = new JsonLdSchemaDTO($productSchemaBuilder->toArray());
+$productSchema = (new ProductJsonLdBuilder())->setName($product->name);
 
 $payload = $seoPageRenderService->render(new RenderSeoPageCommand(
     entityType: 'product',

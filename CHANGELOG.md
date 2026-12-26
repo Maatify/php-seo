@@ -145,6 +145,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed (breaking):** A JSON-LD builder that contains itself, for example two builders that refer to each other, now throws `JsonLdBuildException` from `toArray()` and `toJson()`. The same applies to an array in a builder that contains itself through a PHP reference. They previously used all the memory and stopped the process. `toArray()` now also throws for an array or nested builders with more than 512 levels, which `json_encode()` does not write by default.
 - **Fixed (breaking):** `MerchantCenterDiagnosticsService` now rejects an account name that is not `accounts/{account}`, and a product name that is not `accounts/{account}/products/{product}`, before it calls the transport. These are the formats that Google publishes.
 - **Fixed (breaking):** `MerchantCenterDiagnosticsService` now rejects a `pageSize` above 2147483647 before it calls the transport, because Google defines it as an `int32`.
+- **Added:** JSON-LD builders can be passed directly to `FluentSeoBuilder::schema()` and `schemas()`, `JsonLdScriptRenderer`, `SeoHeadHtmlRenderer`, `RenderSeoPageCommand::$schemas`, and the `extraSchemas` option of the page presets. `AbstractJsonLdBuilder` now implements `JsonSerializable`. `toArray()` and `JsonLdSchemaDTO` still work.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

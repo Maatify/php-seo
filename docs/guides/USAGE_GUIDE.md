@@ -329,6 +329,9 @@ Use `FluentSeoBuilder` when one call site owns a compact per-page chain. Use a
 `MetaTagsDTO` and individual renderers when the Host already has DTO data or
 needs to place head sections separately.
 
+`schema()` and `schemas()` accept a JSON-LD builder, a `JsonLdSchemaDTO`, or an array.
+They read a builder when you call them, so a later change to it has no effect on the page.
+
 The builder also exposes `renderDto()` when the Host needs individual output
 sections.
 
@@ -352,14 +355,12 @@ use Maatify\Seo\JsonLd\Builder\WebSiteJsonLdBuilder;
 
 $organizationSchema = (new OrganizationJsonLdBuilder())
     ->setName('Maatify SEO')
-    ->setUrl('https://example.com')
-    ->toArray();
+    ->setUrl('https://example.com');
 
 $websiteSchema = (new WebSiteJsonLdBuilder())
     ->setName('Example Homepage')
     ->setUrl('https://example.com')
-    ->setSearchAction('https://example.com/search?q={search_term_string}')
-    ->toArray();
+    ->setSearchAction('https://example.com/search?q={search_term_string}');
 
 $homepageSeo = (new FluentSeoBuilder())
     ->title('Example Homepage')
@@ -419,7 +420,7 @@ $productBuilder
     ->setAggregateRating(4.9, 150);
 
 $renderer = new JsonLdScriptRenderer();
-echo $renderer->render($productBuilder->toArray());
+echo $renderer->render($productBuilder);
 ```
 
 ```html
@@ -557,7 +558,7 @@ echo $renderer->render($schemaDto);
 ```
 
 The renderer returns a `<script type="application/ld+json">` string. Builders
-produce schema-shaped data; `toArray()` exposes that data,
+produce schema-shaped data and can be passed to the renderer as they are; `toArray()` exposes that data,
 `JsonLdSchemaDTO` is the package's serializable wrapper, and
 `JsonLdScriptRenderer` encodes and HTML-safe renders it. Generation and the
 package's scoped structural/property-range checks do not establish Google Rich
@@ -601,7 +602,7 @@ $product = (new ProductJsonLdBuilder())
     ->setMpn('PW-01')
     ->setOffers($offer);
 
-echo (new JsonLdScriptRenderer())->render($product->toArray());
+echo (new JsonLdScriptRenderer())->render($product);
 ```
 
 The runnable [`advanced-product-structured-data.php`](../../examples/advanced-product-structured-data.php)
@@ -635,7 +636,7 @@ $product = (new ProductJsonLdBuilder())
     ->setName('Widget Collection')
     ->setOffers($aggregateOffer);
 
-echo (new JsonLdScriptRenderer())->render($product->toArray());
+echo (new JsonLdScriptRenderer())->render($product);
 ```
 
 The same fixture emits this AggregateOffer when given the input above:
@@ -662,7 +663,7 @@ $product = (new ProductJsonLdBuilder())
     ->addOffer($offer2)
     ->addOffer(['@type' => 'Offer', 'price' => '24.99', 'priceCurrency' => 'EUR']);
 
-echo (new JsonLdScriptRenderer())->render($product->toArray());
+echo (new JsonLdScriptRenderer())->render($product);
 ```
 
 This exact `addOffer()` sequence in the runnable fixture returns:
@@ -697,7 +698,7 @@ $productGroup = (new ProductGroupJsonLdBuilder())
     ->setVariesBy(['https://schema.org/color', 'https://schema.org/size'])
     ->setHasVariant($redVariant, $blueVariant);
 
-echo (new JsonLdScriptRenderer())->render($productGroup->toArray());
+echo (new JsonLdScriptRenderer())->render($productGroup);
 ```
 
 The fixture renders this ProductGroup for those exact inputs:
@@ -720,7 +721,7 @@ $childProduct = (new ProductJsonLdBuilder())
     ->setSize('L')
     ->setIsVariantOf('TSHIRT-BASE');
 
-echo (new JsonLdScriptRenderer())->render($childProduct->toArray());
+echo (new JsonLdScriptRenderer())->render($childProduct);
 ```
 
 That exact child-variant input returns this JSON-LD script:
@@ -1784,22 +1785,19 @@ Host-supplied page data; the Host chooses the route and delivers the result.
 
 Use `SeoPageRenderService` when a Host wants a single service call to combine `MetaGeneratorService` output with supplied JSON-LD schemas and optional breadcrumb data. A `RenderSeoPageCommand` carries Host entity identifiers and defaults plus those inputs. `render()` returns a `SeoPagePayloadDTO` containing `MetaTagsDTO` and generated schema DTOs; it does not return an HTTP response or write template output. A `SeoHeadHtmlRenderer` can render that payload after composition.
 
-`RenderSeoPageCommand::$schemas` accepts values that implement `JsonSerializable`. A `JsonLdBuilderInterface` builder does not implement `JsonSerializable` and cannot be passed directly; materialize its array and wrap it in a `JsonLdSchemaDTO` before passing it to the command.
+`RenderSeoPageCommand::$schemas` accepts values that implement `JsonSerializable`. The JSON-LD builders of the package implement it, so you can pass them directly, next to schema DTOs.
 
 The executed fixture constructs `$seoPageRenderService` with an empty in-memory
 override repository, `SchemaGeneratorService`, and a Host URL generator that
 maps this page to `https://example.com/en/page/about`.
 
 ```php
-use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\JsonLd\DTO\WebPageSchemaDTO;
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\Page\Mapper\SeoHeadHtmlRenderer;
 use Maatify\Seo\Page\Command\RenderSeoPageCommand;
 
-$productSchemaBuilder = (new ProductJsonLdBuilder())->setName('Example Product');
-$productSchema = new JsonLdSchemaDTO($productSchemaBuilder->toArray());
-// A single serializable schema can be passed as schemas: [$productSchema].
+$productSchema = (new ProductJsonLdBuilder())->setName('Example Product');
 
 $payload = $seoPageRenderService->render(new RenderSeoPageCommand(
     entityType: 'page',
@@ -1857,11 +1855,7 @@ this serialized payload for the exact command above:
 }
 ```
 
-The Product builder is materialized as
-`new JsonLdSchemaDTO($productSchemaBuilder->toArray())` before it enters
-`RenderSeoPageCommand::$schemas`, which accepts `JsonSerializable` values.
-`JsonLdBuilderInterface` builders themselves are not `JsonSerializable` and
-cannot be passed directly. The service composes the package payload; the Host
+The service reads the Product builder when it renders the page. It composes the package payload; the Host
 renders/places it and sends the HTTP response.
 
 The renderer is a presentation step over the service payload. Use the lower-level builders and renderers directly when the Host needs a custom composition. Optional redirect resolution returns a domain redirect decision for the Host to apply; the Host still delivers the HTTP response.

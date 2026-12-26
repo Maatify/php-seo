@@ -8,6 +8,7 @@ use Maatify\Seo\Exception\SeoInvalidArgumentException;
 use Maatify\Seo\JsonLd\Builder\ArticleJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\BreadcrumbJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\ItemListJsonLdBuilder;
+use Maatify\Seo\JsonLd\Builder\JsonLdBuilderInterface;
 use Maatify\Seo\JsonLd\Builder\ProductJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\WebPageJsonLdBuilder;
 use Maatify\Seo\JsonLd\Builder\WebSiteJsonLdBuilder;
@@ -477,6 +478,10 @@ final class SeoPagePresetFactory
             if ($schema instanceof JsonLdSchemaDTO) {
                 $schemas[] = $schema;
                 continue;
+            }
+
+            if ($schema instanceof JsonLdBuilderInterface) {
+                $schema = $schema->toArray();
             }
 
             if (!is_array($schema) || $schema === [] || array_is_list($schema)) {

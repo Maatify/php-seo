@@ -24,7 +24,6 @@ use Maatify\Seo\SeoOverride\Command\UpdateSeoOverrideCommand;
 use Maatify\Seo\Contract\HostUrlGeneratorInterface;
 use Maatify\Seo\SeoOverride\Repository\SeoOverrideRepositoryInterface;
 use Maatify\Seo\SeoOverride\DTO\SeoOverrideDTO;
-use Maatify\Seo\JsonLd\DTO\JsonLdSchemaDTO;
 use Maatify\Seo\JsonLd\DTO\WebPageSchemaDTO;
 use Maatify\Seo\Metadata\Service\MetaGeneratorService;
 use Maatify\Seo\JsonLd\Service\SchemaGeneratorService;
@@ -113,8 +112,7 @@ $overrideQueryService = new SeoOverrideQueryService(new EmptySeoOverrideReposito
 $metaGeneratorService = new MetaGeneratorService($overrideQueryService, new ExampleHostUrlGenerator());
 $schemaGeneratorService = new SchemaGeneratorService();
 $seoPageRenderService = new SeoPageRenderService($metaGeneratorService, $schemaGeneratorService);
-$productBuilder = (new ProductJsonLdBuilder())->setName('Example Product');
-$productSchema = new JsonLdSchemaDTO($productBuilder->toArray());
+$productSchema = (new ProductJsonLdBuilder())->setName('Example Product');
 
 $command = new RenderSeoPageCommand(
     entityType: 'page',
