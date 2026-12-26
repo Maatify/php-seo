@@ -77,6 +77,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `RedirectManagerService` and `SeoPageRenderService` now throw `SeoConfigurationException` (status 500, not safe to show) when a method needs an optional service that they did not receive. They threw `SeoConflictException` with status 409 before.
 - **Fixed:** `SearchConsoleInspectionService` now accepts non-ASCII characters in the path and query of `inspectionUrl`, and an underscore in its host, like the rest of the package. It sends `inspectionUrl` percent-encoded and `siteUrl` as given.
 - **Changed (breaking):** `CanonicalUrlBuilder` now puts the path before the query and fragment of the base URL. The base `https://example.com/a?x=1` with the path `b` gives `https://example.com/a/b?x=1` instead of `https://example.com/a?x=1/b`.
+- **Changed (breaking):** `RobotsRuleDTO` now rejects `#` in `userAgent` and `additionalUserAgents` with `SeoErrorCode::INVALID_VALUE`. Crawlers read the rest of the name as a comment, so the rule applied to another crawler.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
