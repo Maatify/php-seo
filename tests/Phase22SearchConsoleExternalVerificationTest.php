@@ -154,6 +154,18 @@ assertSameValue22('rich results verdict', 'PASS', $result->richResultsResult?->v
 assertSameValue22('transport called once', 1, $transport->calls);
 assertSameValue22('request forwarded', $request, $transport->receivedRequest);
 
+$canonicalResponse = phase22BaseResponse();
+$canonicalResponse['inspectionResult']['indexStatusResult']['googleCanonical'] = 'https://example.com/google-selected';
+$canonicalResponse['inspectionResult']['indexStatusResult']['userCanonical'] = 'https://example.com/user-declared';
+$canonicalResult = (new SearchConsoleInspectionService(phase22Service($canonicalResponse), new SearchConsoleResponseMapper()))->inspect($request);
+assertSameValue22('Google-selected canonical', 'https://example.com/google-selected', $canonicalResult->indexStatusResult->googleCanonical);
+assertSameValue22('user-declared canonical', 'https://example.com/user-declared', $canonicalResult->indexStatusResult->userCanonical);
+$canonicalJson = $canonicalResult->indexStatusResult->jsonSerialize();
+assertSameValue22('serialized canonicals', ['https://example.com/google-selected', 'https://example.com/user-declared'], [
+    $canonicalJson['google_canonical'],
+    $canonicalJson['user_canonical'],
+]);
+
 $paddedTransport = phase22Service(phase22BaseResponse());
 (new SearchConsoleInspectionService($paddedTransport, new SearchConsoleResponseMapper()))->inspect(
     new SearchConsoleInspectionRequestDTO(" https://example.com/page\n", "\tsc-domain:example.com ", ' en-US '),
