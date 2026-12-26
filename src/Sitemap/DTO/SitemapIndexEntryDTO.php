@@ -18,7 +18,7 @@ final readonly class SitemapIndexEntryDTO implements \JsonSerializable
         }
         SitemapUrlMapper::toSitemapUrl($this->loc);
         if ($this->lastmod !== null && !SitemapUrlDTO::isValidLastmod($this->lastmod)) {
-            throw SeoInvalidArgumentException::emptyField('lastmod');
+            throw SeoInvalidArgumentException::invalidValue('lastmod', 'must be YYYY-MM-DD or a full date and time with a time zone.');
         }
     }
 

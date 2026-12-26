@@ -20,7 +20,7 @@ final readonly class SitemapGenerationResultDTO implements \JsonSerializable
             throw SeoInvalidArgumentException::invalidId('entryCount');
         }
         if ($this->type !== 'urlset' && $this->type !== 'sitemapindex') {
-            throw SeoInvalidArgumentException::emptyField('type');
+            throw SeoInvalidArgumentException::invalidValue('type', 'must be urlset or sitemapindex.');
         }
     }
 

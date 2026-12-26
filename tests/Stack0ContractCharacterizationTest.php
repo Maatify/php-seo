@@ -201,13 +201,13 @@ $generator = new SitemapGeneratorService();
 stack0AssertThrows(
     'typed-only URL sitemap generator rejects raw-array URL entries',
     static fn() => $generator->generateUrlSitemap([['loc' => 'https://example.com/raw-url-entry']]),
-    'Field [urls] must not be empty.',
+    'Field [urls] is invalid: must contain only SitemapUrlDTO objects.',
     SeoInvalidArgumentException::class,
 );
 stack0AssertThrows(
     'typed-only sitemap index generator rejects raw-array index entries',
     static fn() => $generator->generateSitemapIndex([['loc' => 'https://example.com/raw-index-entry.xml']]),
-    'Field [entries] must not be empty.',
+    'Field [entries] is invalid: must contain only SitemapIndexEntryDTO objects.',
     SeoInvalidArgumentException::class,
 );
 

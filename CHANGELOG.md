@@ -81,6 +81,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** `GoogleRobotsMetaValidator` no longer reports `robots_meta_noindex_with_other_canonical` for two different non-ASCII hosts, which PHP reads as the same host on some systems.
 - **Changed (breaking):** `GoogleHreflangClusterValidator` now reports `hreflang_region_ignored_by_google` for the reserved region codes `EU`, `UN`, and `UK`, such as `en-UK`, which Google ignores. It previously reported nothing. Generation still accepts them.
 - **Changed (breaking):** `SitemapProtocolValidator` and `GoogleSitemapValidator` now normalize dot segments and percent-encoding before they compare a path with the directory of the Sitemap. `/maps/../out/s.xml` is now outside `/maps/`, and `/%6Daps/s.xml` is inside it.
+- **Changed (breaking):** Sitemap DTOs, renderers, and `SitemapGeneratorService` now report a value that is present but invalid, such as the `lastmod` `2026-13-45`, with `SeoErrorCode::INVALID_VALUE` and the accepted values. They said that the field must not be empty, with `INVALID_EMPTY_FIELD`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14
