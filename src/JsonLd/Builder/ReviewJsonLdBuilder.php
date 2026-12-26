@@ -40,7 +40,7 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
         $ratings = $this->normalizeTypedValues($value, 'Rating', 'ratingValue');
         $bounds = array_filter(['bestRating' => $bestRating, 'worstRating' => $worstRating], static fn(?float $bound): bool => $bound !== null);
 
-        $withBounds = static function (mixed $item) use ($bounds): mixed {
+        $withBounds = function (mixed $item) use ($bounds): mixed {
             if ($item instanceof JsonLdBuilderInterface && $bounds !== []) {
                 // Leave the caller's builder unchanged.
                 $item = clone $item;
@@ -49,7 +49,12 @@ final class ReviewJsonLdBuilder extends AbstractJsonLdBuilder
                 }
             }
 
-            return is_array($item) ? array_replace($item, $bounds) : $item;
+            if (!is_array($item) || $bounds === []) {
+                return $item;
+            }
+
+            /** @var array<string, mixed> $item */
+            return $this->defaultTypedValue(array_replace($item, $bounds), 'Rating');
         };
 
         return $this->set('reviewRating', is_array($ratings) && array_is_list($ratings) ? array_map($withBounds, $ratings) : $withBounds($ratings));

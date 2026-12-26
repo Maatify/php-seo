@@ -96,9 +96,11 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
 
     private function normalizeStep(mixed $step): mixed
     {
-        if (is_array($step) && !isset($step['@type'])) {
-            $step['@type'] = 'HowToStep';
+        if (!is_array($step)) {
+            return $step;
         }
-        return $step;
+
+        /** @var array<string, mixed> $step */
+        return $this->defaultTypedValue($step, 'HowToStep');
     }
 }

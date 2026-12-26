@@ -62,14 +62,13 @@ final class FAQPageJsonLdBuilder extends AbstractJsonLdBuilder
             return $question;
         }
 
-        if (!isset($question['@type'])) {
-            $question['@type'] = 'Question';
+        if (isset($question['acceptedAnswer']) && is_array($question['acceptedAnswer'])) {
+            /** @var array<string, mixed> $answer */
+            $answer = $question['acceptedAnswer'];
+            $question['acceptedAnswer'] = $this->defaultTypedValue($answer, 'Answer');
         }
 
-        if (isset($question['acceptedAnswer']) && is_array($question['acceptedAnswer']) && !isset($question['acceptedAnswer']['@type'])) {
-            $question['acceptedAnswer']['@type'] = 'Answer';
-        }
-
-        return $question;
+        /** @var array<string, mixed> $question */
+        return $this->defaultTypedValue($question, 'Question');
     }
 }
