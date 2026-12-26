@@ -295,8 +295,7 @@ final class JsonLdSemanticValidator
     public static function isValueObject(array $value): bool
     {
         return array_key_exists('@value', $value)
-            && array_diff(array_keys($value), ['@value', '@type', '@language', '@direction', '@index', '@context']) === []
-            && (!array_key_exists('@type', $value) || (is_string($value['@type']) && trim($value['@type']) !== ''));
+            && array_diff(array_keys($value), ['@value', '@type', '@language', '@direction', '@index', '@context']) === [];
     }
 
     /**

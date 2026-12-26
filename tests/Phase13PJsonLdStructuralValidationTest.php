@@ -290,6 +290,11 @@ foreach ([
 ] as $code => $node) {
     assertIssue13P('malformed value object still reports ' . $code, SeoMetaValidator::validate(validMeta13P($node)), $code);
 }
+foreach ([['@json'], ['Text', 'URL'], [], '', ' ', 42] as $valueType) {
+    $result = SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'name' => ['@value' => [1], '@type' => $valueType]]));
+    assertSameValue13P('a value object has one datatype', [['json_ld_invalid_type', 'jsonLd.name.@type']], array_map(static fn($issue): array => [$issue->code, $issue->field], $result->issues));
+}
+assertNoStructuralIssues13P('a value object may have a null datatype', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'name' => ['@value' => 'x', '@type' => null]])));
 foreach ([['@value' => ['a']], ['@value' => ['a' => 1]], ['@value' => []], ['@value' => ['a'], '@type' => 'https://schema.org/Text']] as $value) {
     assertIssue13P('a value object holds one scalar', SeoMetaValidator::validate(validMeta13P(['@type' => 'Product', 'name' => $value])), 'json_ld_invalid_property', 'jsonLd.name.@value');
 }
