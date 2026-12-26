@@ -112,6 +112,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `GoogleRobotsMetaValidator` now reports another rule inside an `unavailable_after` value, as in `unavailable_after: 2030-01-01, noindex`, as `robots_meta_rule_inside_unavailable_after` (warning). It previously gave no sign that the validator did not read `noindex`.
 - **Changed (breaking):** `GoogleVideoSitemapValidator` now reports a video, player, or thumbnail URL with a protocol other than HTTP and FTP, such as `rtmp://`, as `google_video_protocol_unsupported` (warning).
 - **Changed (breaking):** `GoogleNewsSitemapValidator` now reports an uppercase publication language, such as `EN`, as `google_news_language_invalid`. The News sitemap schema of Google allows lowercase letters only.
+- **Fixed:** The message of `sitemap_location_scope_unverified` no longer says that no evidence was supplied when the caller supplied `unknown`.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

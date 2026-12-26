@@ -496,6 +496,7 @@ stack4AssertSame('unknown cross-submission evidence is the same as missing evide
     stack4UrlDocument([stack4Url('https://other.example.com/other')], $location),
     stack4Evidence(['sitemaps.cross_submission_authority' => [0 => 'unknown']]),
 )));
+stack4AssertSame('the scope message is true for missing and unknown evidence', 'The URL Sitemap entry is outside the document location scope, and the cross-submission authority is unknown.', $unknownScope->diagnostics[0]->message);
 stack4AssertSame('authorized cross-submission has no scope diagnostic', [], stack4Codes($authorizedScope));
 stack4AssertSame('unauthorized cross-submission is only a violation', ['sitemap_location_scope_violation'], stack4Codes($unauthorizedScope));
 stack4AssertSame('a URL in scope has no scope diagnostic', [], stack4Codes($withinScope));
