@@ -4,7 +4,7 @@ CI validates the library against current Composer dependencies, the declared pla
 
 ## Prerequisites
 
-Local parity requires PHP 8.2 or newer with the `xmlwriter` extension, Composer 2, Bash, `curl`, `tar`, `rsync`, and either `sha256sum` or `shasum`. Running real persistence Integration or Consumer Verification additionally requires `pdo_mysql` and a local MySQL service with a dedicated `_test` database and non-production user. The repository does not track `composer.lock`; dependency checks resolve a fresh compatible set.
+Local parity requires PHP 8.2 or newer with the extensions that [composer.json](../composer.json) requires, plus `dom` and `simplexml` for the tests, Composer 2, Bash, `curl`, `tar`, `rsync`, and either `sha256sum` or `shasum`. Running real persistence Integration or Consumer Verification additionally requires `pdo_mysql` and a local MySQL service with a dedicated `_test` database and non-production user. The repository does not track `composer.lock`; dependency checks resolve a fresh compatible set.
 
 ## Current dependencies
 

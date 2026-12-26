@@ -20,7 +20,7 @@ composer update --no-interaction --prefer-dist --no-progress
 composer check-platform-reqs
 ```
 
-Use PHP 8.2 or newer with `ext-json`, `ext-pdo`, and `ext-xmlwriter`, Composer 2, Bash, `curl`, `tar`, `rsync`, and `sha256sum` or `shasum`. The runtime Composer requirements are also listed in [composer.json](composer.json).
+Use PHP 8.2 or newer with `ext-ctype`, `ext-filter`, `ext-json`, `ext-pdo`, and `ext-xmlwriter`, Composer 2, Bash, `curl`, `tar`, `rsync`, and `sha256sum` or `shasum`. The runtime Composer requirements are also listed in [composer.json](composer.json). The tests also need `ext-dom` and `ext-simplexml`.
 
 ## Local Verification
 

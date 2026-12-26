@@ -52,7 +52,7 @@ The package remains **Pre-Stable**. The Release Candidate represented by this re
 ## Requirements
 
 - PHP `^8.2`
-- PHP extensions: `ext-json`, `ext-pdo`, and `ext-xmlwriter`
+- PHP extensions: `ext-ctype`, `ext-filter`, `ext-json`, `ext-pdo`, and `ext-xmlwriter`
 - Runtime package: `maatify/exceptions ^1.0`
 - Optional integration: `spatie/schema-org`
 - The persistence adapters use MySQL-compatible schemas through PDO. CI's MySQL `8.4.11` image is a reproducibility fixture, not a declared minimum supported MySQL version.
