@@ -101,9 +101,15 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         return $this->set('image', $image);
     }
 
-    public function setCategory(string $category): static
+    /**
+     * Text is a category of the site. An object is a `CategoryCode` with `inCodeSet` and `codeValue`, for a Google product
+     * category. A list can hold both.
+     *
+     * @param string|array<string, mixed>|list<mixed>|JsonLdBuilderInterface $category
+     */
+    public function setCategory(string|array|JsonLdBuilderInterface $category): static
     {
-        return $this->set('category', $category);
+        return $this->set('category', $this->typeNodesAndKeepText($category, 'CategoryCode'));
     }
 
     /**
