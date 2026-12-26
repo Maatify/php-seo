@@ -47,6 +47,18 @@ same('summary_large_image', $social->jsonSerialize()['twitter_card'], 'Social DT
 
 $meta = new MetaTagsDTO('Preset Title', 'Preset Description', 'https://example.com/preset', 'index, follow', openGraphTitle: 'OG Title', openGraphUrl: 'https://example.com/og', openGraphType: 'article', openGraphImage: 'https://example.com/og.jpg', twitterCard: 'summary_large_image');
 $preset = new SeoPagePresetOutputDTO($meta, 'https://example.com/preset', 'index, follow');
+foreach ([
+    'https://example.com/مقال/فستان?q=1#x' => 'example.com/مقال/فستان',
+    'https://مثال.example/صفحة' => 'مثال.example/صفحة',
+    'https://user@example.com:8443/a' => 'example.com/a',
+    'https://example.com?q=1' => 'example.com',
+    'https://[::1]:8080/a' => '[::1]/a',
+    'ftp://example.com/a' => 'example.com/a',
+    '/relative/مقال' => '/relative/مقال',
+    'https:///a' => 'https:///a',
+] as $previewUrl => $expectedDisplayUrl) {
+    same($expectedDisplayUrl, SerpPreviewFactory::fromArray(['title' => 'Title', 'url' => $previewUrl])->displayUrl, "SERP display URL of {$previewUrl}");
+}
 same('example.com/preset', SerpPreviewFactory::fromPreset($preset)->displayUrl, 'SERP factory builds from SeoPagePresetOutputDTO');
 same('OG Title', SocialPreviewFactory::fromPreset($preset, 'Example')->title, 'Social factory builds from SeoPagePresetOutputDTO');
 

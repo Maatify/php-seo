@@ -97,6 +97,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `SearchConsoleInspectionService` now throws `SearchConsoleInvalidRequestException` for an `inspectionUrl` outside the `siteUrl` property, because Google requires the URL to be under the property. A `siteUrl` with a non-ASCII host is not checked. It previously sent the request.
 - **Changed (breaking):** `SearchConsoleInspectionService` now throws `SearchConsoleInvalidRequestException` for a `languageCode` that does not have the shape of a BCP 47 language tag, such as `en_US`. It previously sent the request.
 - **Fixed:** `SearchConsoleInspectionService` now accepts an underscore in an `sc-domain:` property, such as `sc-domain:my_shop.example.com`, as it does in URLs. For a non-ASCII `sc-domain:` property, the error message now asks for the Punycode form.
+- **Fixed:** `SerpPreviewFactory` now keeps the exact bytes of a non-ASCII host and path in `displayUrl`. On some systems, such as macOS, an Arabic path was corrupted.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

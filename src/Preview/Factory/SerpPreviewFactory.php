@@ -45,17 +45,13 @@ final class SerpPreviewFactory
         if ($url === null || $url === '') {
             return null;
         }
-        $parts = parse_url($url);
-        if (!is_array($parts)) {
+
+        // parse_url() changes the bytes of non-ASCII characters on some systems.
+        if (preg_match('~\A(?:[a-z][a-z0-9+.-]*:)?//(?:[^/?#]*@)?+(\[[^]]*]|[^:/?#]+)(?::[^/?#]*)?((?:/[^?#]*)?)(?:[?#]|\z)~i', $url, $matches) !== 1) {
             return $url;
         }
 
-        $host = $parts['host'] ?? null;
-        if ($host === null) {
-            return $url;
-        }
-
-        return $host . ($parts['path'] ?? '');
+        return $matches[1] . $matches[2];
     }
 
     /** @return list<string> */
