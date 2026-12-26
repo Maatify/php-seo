@@ -79,6 +79,7 @@ All notable changes to this project will be documented in this file.
 - **Changed (breaking):** `CanonicalUrlBuilder` now puts the path before the query and fragment of the base URL. The base `https://example.com/a?x=1` with the path `b` gives `https://example.com/a/b?x=1` instead of `https://example.com/a?x=1/b`.
 - **Changed (breaking):** `RobotsRuleDTO` now rejects `#` in `userAgent` and `additionalUserAgents` with `SeoErrorCode::INVALID_VALUE`. Crawlers read the rest of the name as a comment, so the rule applied to another crawler.
 - **Fixed:** `GoogleRobotsMetaValidator` no longer reports `robots_meta_noindex_with_other_canonical` for two different non-ASCII hosts, which PHP reads as the same host on some systems.
+- **Changed (breaking):** `GoogleHreflangClusterValidator` now reports `hreflang_region_ignored_by_google` for the reserved region codes `EU`, `UN`, and `UK`, such as `en-UK`, which Google ignores. It previously reported nothing. Generation still accepts them.
 - **Added:** `llms.txt`, a navigation entry point for AI consumers that links to the canonical package documentation.
 
 ## [1.0.0-rc.2] - 2026-09-14

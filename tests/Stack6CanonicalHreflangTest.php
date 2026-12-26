@@ -149,6 +149,14 @@ foreach (['en' => 0, 'EN-us' => 0, 'zh-Hant' => 0, 'zh-Hans-US' => 0, 'X-Default
     stack6AssertSame("Google support for {$googleTag}", array_fill(0, $expectedCount, 'hreflang_tag_unsupported_by_google'), stack6Codes($googleTagResult));
 }
 
+foreach (['en-UK', 'en-eu', 'EN-un', 'en-Latn-UK', 'en-GB', 'uk', 'uk-UA', 'en'] as $regionTag) {
+    $regionResult = $hreflangValidator->validate(new HreflangValidationClusterDTO([
+        new HreflangValidationPageDTO('https://example.com/a', [new HreflangValidationLinkDTO($regionTag, 'https://example.com/a')]),
+    ]));
+    $isReserved = in_array($regionTag, ['en-UK', 'en-eu', 'EN-un', 'en-Latn-UK'], true);
+    stack6AssertSame("Google reserved region in {$regionTag}", $isReserved ? ['hreflang_region_ignored_by_google'] : [], stack6Codes($regionResult));
+}
+
 $partialSet = $hreflangValidator->validate(new HreflangValidationClusterDTO([
     new HreflangValidationPageDTO('https://example.com/en', [new HreflangValidationLinkDTO('en', 'https://example.com/en'), new HreflangValidationLinkDTO('fr', 'https://example.com/fr')]),
     new HreflangValidationPageDTO('https://example.com/fr', [new HreflangValidationLinkDTO('en', 'https://example.com/en'), new HreflangValidationLinkDTO('fr', 'https://example.com/fr'), new HreflangValidationLinkDTO('de', 'https://example.com/de')]),
