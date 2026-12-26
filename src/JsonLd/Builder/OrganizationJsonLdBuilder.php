@@ -104,16 +104,7 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
 
     public function addSameAs(string $url): static
     {
-        $sameAs = $this->get('sameAs');
-        if (!is_array($sameAs)) {
-            $sameAs = [];
-        }
-
-        /** @var array<int, string> $normalizedSameAs */
-        $normalizedSameAs = array_values(array_filter($sameAs, 'is_string'));
-        $normalizedSameAs[] = $url;
-
-        return $this->setSameAs($normalizedSameAs);
+        return $this->appendValue('sameAs', $url);
     }
 
     /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $contactPoint */
@@ -125,18 +116,7 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<string, mixed>|JsonLdBuilderInterface $contactPoint */
     public function addContactPoint(array|JsonLdBuilderInterface $contactPoint): static
     {
-        $contactPoints = $this->get('contactPoint');
-        if ($contactPoints instanceof JsonLdBuilderInterface) {
-            $contactPoints = [$contactPoints];
-        } elseif (!is_array($contactPoints)) {
-            $contactPoints = [];
-        } elseif (self::isAssociativeArray($contactPoints)) {
-            $contactPoints = [$contactPoints];
-        }
-
-        $contactPoints[] = $this->defaultTypedValue($contactPoint, 'ContactPoint');
-
-        return $this->set('contactPoint', $contactPoints);
+        return $this->appendValue('contactPoint', $this->defaultTypedValue($contactPoint, 'ContactPoint'));
     }
 
     /** @param array<string, mixed>|list<mixed>|JsonLdBuilderInterface $address */
@@ -249,16 +229,6 @@ final class OrganizationJsonLdBuilder extends AbstractJsonLdBuilder
     public function setHasMerchantReturnPolicy(array|JsonLdBuilderInterface $hasMerchantReturnPolicy): static
     {
         return $this->set('hasMerchantReturnPolicy', $this->normalizeTypedValues($hasMerchantReturnPolicy, 'MerchantReturnPolicy'));
-    }
-
-    /** @param array<mixed> $value */
-    private static function isAssociativeArray(array $value): bool
-    {
-        if ($value === []) {
-            return false;
-        }
-
-        return array_keys($value) !== range(0, count($value) - 1);
     }
 
     private static function normalizeType(string $type): string

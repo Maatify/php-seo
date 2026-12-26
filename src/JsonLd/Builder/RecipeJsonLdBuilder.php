@@ -118,14 +118,4 @@ final class RecipeJsonLdBuilder extends AbstractJsonLdBuilder
         }
         return $this->defaultTypedValue($instruction, 'HowToStep');
     }
-
-    private function appendValue(string $key, mixed $value): static
-    {
-        $values = $this->get($key);
-        if (!is_array($values)) {
-            $values = [];
-        }
-        $values[] = $value;
-        return $this->set($key, $values);
-    }
 }

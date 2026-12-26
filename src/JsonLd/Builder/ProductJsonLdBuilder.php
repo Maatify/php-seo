@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 use Maatify\Seo\JsonLd\Exception\JsonLdBuildException;
 
 final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     private bool $hasExplicitOffers = false;
+
+    /** True while `offers` holds the offer that setPrice() and the other scalar setters created. */
+    private bool $hasImplicitOffer = false;
 
     public function __construct()
     {
@@ -155,23 +161,19 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param array<int|string, mixed>|JsonLdBuilderInterface $offer */
     public function addOffer(array|JsonLdBuilderInterface $offer): static
     {
-        if (!$this->hasExplicitOffers) {
-            $this->set('offers', $offer);
-            $this->hasExplicitOffers = true;
+        $offers = $this->hasImplicitOffer ? [] : $this->existingValues('offers');
+        $this->hasExplicitOffers = true;
 
-            return $this;
+        return $this->set('offers', $offers === [] ? $offer : [...$offers, $offer]);
+    }
+
+    public function set(string $key, mixed $value): static
+    {
+        if ($key === 'offers') {
+            $this->hasImplicitOffer = false;
         }
 
-        $offers = $this->get('offers');
-        if ($offers === null) {
-            $offers = $offer;
-        } elseif (is_array($offers) && array_is_list($offers)) {
-            $offers[] = $offer;
-        } else {
-            $offers = [$offers, $offer];
-        }
-
-        return $this->set('offers', $offers);
+        return parent::set($key, $value);
     }
 
     public function remove(string $key): static
@@ -180,6 +182,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
 
         if ($key === 'offers') {
             $this->hasExplicitOffers = false;
+            $this->hasImplicitOffer = false;
         }
 
         return $this;
@@ -196,12 +199,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
 
     public function addReview(string $author, int|float $rating, string $reviewBody): static
     {
-        $reviews = $this->get('review');
-        if (!is_array($reviews)) {
-            $reviews = [];
-        }
-
-        $reviews[] = [
+        return $this->appendValue('review', [
             '@type' => 'Review',
             'author' => [
                 '@type' => 'Person',
@@ -212,9 +210,7 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
                 'ratingValue' => $rating,
             ],
             'reviewBody' => $reviewBody,
-        ];
-
-        return $this->set('review', $reviews);
+        ]);
     }
 
     private function setOfferField(string $key, mixed $value): static
@@ -224,12 +220,15 @@ final class ProductJsonLdBuilder extends AbstractJsonLdBuilder
         }
 
         $offer = $this->get('offers');
+        $isImplicitOffer = $this->hasImplicitOffer || !is_array($offer);
         if (!is_array($offer)) {
             $offer = ['@type' => 'Offer'];
         }
 
         $offer[$key] = $value;
+        $this->set('offers', $offer);
+        $this->hasImplicitOffer = $isImplicitOffer;
 
-        return $this->set('offers', $offer);
+        return $this;
     }
 }

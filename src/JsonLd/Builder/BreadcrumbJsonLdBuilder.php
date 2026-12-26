@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Maatify\Seo\JsonLd\Builder;
 
 use Maatify\Seo\Exception\SeoInvalidArgumentException;
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
 
 final class BreadcrumbJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -22,10 +25,7 @@ final class BreadcrumbJsonLdBuilder extends AbstractJsonLdBuilder
      */
     public function addItem(string $name, ?string $url = null): static
     {
-        $items = $this->get('itemListElement');
-        if (!is_array($items)) {
-            $items = [];
-        }
+        $items = $this->existingValues('itemListElement');
 
         $previous = $items === [] ? null : $items[array_key_last($items)];
         if (is_array($previous) && !array_key_exists('item', $previous)) {

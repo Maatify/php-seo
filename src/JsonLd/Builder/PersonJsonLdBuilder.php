@@ -58,16 +58,7 @@ final class PersonJsonLdBuilder extends AbstractJsonLdBuilder
 
     public function addSameAs(string $url): static
     {
-        $sameAs = $this->get('sameAs');
-        if (!is_array($sameAs)) {
-            $sameAs = [];
-        }
-
-        /** @var array<int, string> $normalizedSameAs */
-        $normalizedSameAs = array_values(array_filter($sameAs, 'is_string'));
-        $normalizedSameAs[] = $url;
-
-        return $this->setSameAs($normalizedSameAs);
+        return $this->appendValue('sameAs', $url);
     }
 
     public function setEmail(string $email): static

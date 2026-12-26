@@ -25,7 +25,7 @@ Scalar methods like `setPrice()` and `setCurrency()` on `ProductJsonLdBuilder` m
 -   `setOffers()` with no arguments is a no-op and does NOT trigger explicit state.
 -   `setOffers([])` (an empty array) is a no-op and does NOT trigger explicit state.
 -   A non-empty explicit input to `setOffers(...)` activates explicit state and replaces existing legacy offer data.
--   `addOffer(...)` always activates explicit state.
+-   `addOffer(...)` always activates explicit state. It replaces an offer that the scalar methods created, and keeps offers from `setOffers()`, `addOffer()`, or `set('offers', ...)`.
 -   **Strict Boundary:** Once explicit state is activated, calling a legacy scalar offer helper like `setPrice()` will immediately throw a `JsonLdBuildException`. You cannot mix states.
 -   **Reversal:** Calling `remove('offers')` deletes the explicit data and resets explicit state back to `false`.
 

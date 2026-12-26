@@ -175,26 +175,4 @@ final class DatasetJsonLdBuilder extends AbstractJsonLdBuilder
     {
         return $this->defaultTypedValue($distribution, 'DataDownload');
     }
-
-    /** @param array<string, mixed>|JsonLdBuilderInterface $value */
-    private function appendValue(string $key, array|JsonLdBuilderInterface $value): static
-    {
-        $values = $this->get($key);
-        if ($values instanceof JsonLdBuilderInterface) {
-            $values = [$values];
-        } elseif (!is_array($values)) {
-            $values = [];
-        } elseif (isset($values['@type'])) {
-            /** @var array<string, mixed> $existingValue */
-            $existingValue = $values;
-            $values = [$existingValue];
-        } else {
-            /** @var list<array<string, mixed>> $values */
-            $values = array_values($values);
-        }
-
-        $values[] = $value;
-
-        return $this->set($key, $values);
-    }
 }

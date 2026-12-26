@@ -66,7 +66,7 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
             $step['image'] = $image;
         }
 
-        $normalizedSteps = array_map($this->normalizeStep(...), $this->existingNodes('step'));
+        $normalizedSteps = array_map($this->normalizeStep(...), $this->existingValues('step'));
         $normalizedSteps[] = $step;
 
         return $this->set('step', $normalizedSteps);
@@ -91,17 +91,10 @@ final class HowToJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<string, mixed>|JsonLdBuilderInterface $value */
     private function appendTypedValue(string $key, string|array|JsonLdBuilderInterface $value, string $type): static
     {
-        $values = $this->existingNodes($key);
-        $values[] = $this->normalizeTypedValue($value, $type, 'name');
-
-        return $this->set($key, $values);
+        return $this->appendValue($key, $this->normalizeTypedValue($value, $type, 'name'));
     }
 
-    /**
-     * @param array<array-key, mixed>|JsonLdBuilderInterface $step
-     * @return array<array-key, mixed>|JsonLdBuilderInterface
-     */
-    private function normalizeStep(array|JsonLdBuilderInterface $step): array|JsonLdBuilderInterface
+    private function normalizeStep(mixed $step): mixed
     {
         if (is_array($step) && !isset($step['@type'])) {
             $step['@type'] = 'HowToStep';

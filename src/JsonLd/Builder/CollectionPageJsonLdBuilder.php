@@ -73,9 +73,7 @@ final class CollectionPageJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<string, mixed>|JsonLdBuilderInterface $part */
     public function addHasPart(string|array|JsonLdBuilderInterface $part): static
     {
-        $normalized = $this->existingNodes('hasPart');
-        $normalized[] = $this->normalizeTypedValue($part, 'WebPage', 'url');
-        return $this->set('hasPart', $normalized);
+        return $this->appendValue('hasPart', $this->normalizeTypedValue($part, 'WebPage', 'url'));
     }
 
 }

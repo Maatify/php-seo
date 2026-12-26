@@ -86,4 +86,65 @@ jsonLdValueListAssertSame(
     (new ReviewJsonLdBuilder())->setReviewRating(['ratingValue' => 4, 'bestRating' => 10])->toArray()['reviewRating'],
 );
 
+// Every add method must keep whatever the property holds, whichever builder owns it.
+$checkedAdders = 0;
+foreach (glob(dirname(__DIR__) . '/src/JsonLd/Builder/*JsonLdBuilder.php') ?: [] as $file) {
+    $class = 'Maatify\\Seo\\JsonLd\\Builder\\' . basename($file, '.php');
+    if (!is_subclass_of($class, AbstractJsonLdBuilder::class)) {
+        continue;
+    }
+
+    foreach ((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+        if (!str_starts_with($method->getName(), 'add') || $method->getName() === 'addItems') {
+            continue;
+        }
+
+        $arguments = [];
+        foreach (array_slice($method->getParameters(), 0, $method->getNumberOfRequiredParameters()) as $parameter) {
+            $type = (string) $parameter->getType();
+            $arguments[] = str_contains($type, 'array') ? ['name' => 'New'] : (str_contains($type, 'int') ? 5 : 'New');
+        }
+        $add = static function (array $stored) use ($class, $method, $arguments): array {
+            $builder = new $class();
+            foreach ($stored as $key => $value) {
+                $builder->set((string) $key, $value);
+            }
+            $method->invokeArgs($builder, $arguments);
+
+            return $builder->toArray();
+        };
+
+        $empty = (new $class())->toArray();
+        $added = array_filter($add([]), static fn(mixed $value, int|string $key): bool => $value !== ($empty[$key] ?? null), ARRAY_FILTER_USE_BOTH);
+        $property = (string) array_key_first($added);
+        $new = $added[$property] ?? null;
+        $new = is_array($new) && array_is_list($new) ? $new[0] : $new;
+
+        foreach ([
+            'a text' => ['Old', ['Old']],
+            'a builder' => [(new OrganizationJsonLdBuilder())->setName('Old'), [['@type' => 'Organization', 'name' => 'Old']]],
+            'a node' => [['@type' => 'Thing', 'item' => 'Old'], [['@type' => 'Thing', 'item' => 'Old']]],
+            'a list' => [['Old', ['@type' => 'Thing', 'item' => 'Older']], ['Old', ['@type' => 'Thing', 'item' => 'Older']]],
+        ] as $label => [$old, $kept]) {
+            if (is_array($new) && isset($new['position'])) {
+                $new['position'] = count($kept) + 1;
+            }
+            jsonLdValueListAssertSame("{$class}::{$method->getName()} keeps {$label}", [...$kept, $new], $add([$property => $old])[$property]);
+        }
+
+        $values = $add([$property => ['item' => 'Old']])[$property];
+        jsonLdValueListAssertSame("{$class}::{$method->getName()} keeps a node without a type", 'Old', is_array($values) && is_array($values[0] ?? null) ? $values[0]['item'] ?? null : null);
+        ++$checkedAdders;
+    }
+}
+if ($checkedAdders < 20) {
+    throw new RuntimeException("Expected to check at least 20 add methods, checked {$checkedAdders}.");
+}
+
+jsonLdValueListAssertSame(
+    'a list with gaps in its keys stays a list',
+    ['https://example.com/a', 'https://example.com/b', 'https://example.com/c'],
+    (new OrganizationJsonLdBuilder())->setSameAs([2 => 'https://example.com/a', 5 => 'https://example.com/b'])->addSameAs('https://example.com/c')->toArray()['sameAs'],
+);
+
 echo "JSON-LD value list tests passed ({$checkedSetters} setters).\n";

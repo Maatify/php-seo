@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Maatify\Seo\JsonLd\Builder;
 
+use Maatify\Seo\JsonLd\Builder\Concerns\HasTypedValueNormalization;
+
 final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
 {
+    use HasTypedValueNormalization;
+
     public function __construct()
     {
         parent::__construct([
@@ -27,17 +31,7 @@ final class ItemListJsonLdBuilder extends AbstractJsonLdBuilder
     /** @param string|array<string, mixed>|JsonLdBuilderInterface $item */
     public function addItem(string|array|JsonLdBuilderInterface $item, ?string $name = null): static
     {
-        $items = $this->get('itemListElement');
-        $normalizedItems = [];
-        if (is_array($items)) {
-            foreach ($items as $existingItem) {
-                if (is_array($existingItem)) {
-                    $normalizedItems[] = $existingItem;
-                }
-            }
-        }
-        $normalizedItems[] = $this->normalizeItem($item, count($normalizedItems) + 1, $name);
-        return $this->set('itemListElement', $normalizedItems);
+        return $this->appendValue('itemListElement', $this->normalizeItem($item, count($this->existingValues('itemListElement')) + 1, $name));
     }
 
     /** @param array<int, string|array<string, mixed>|JsonLdBuilderInterface> $items */
